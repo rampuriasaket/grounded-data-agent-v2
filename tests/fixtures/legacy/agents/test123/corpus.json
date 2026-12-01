@@ -1,0 +1,21 @@
+[
+  {
+    "id": "96ef80705c",
+    "status": "approved",
+    "rating": "up",
+    "created_at": 1793675371.4393432,
+    "question": "What are the top 5 refund reasons by refund amount, and what share of net revenue was refunded in Cyber Week?",
+    "session_id": "ae553997b7f7",
+    "message_id": "1",
+    "context_summary": "The user asked for the top 5 refund reasons by refund amount and the share of net revenue refunded during Cyber Week. The assistant answered with a SQL-based breakdown, plus a data-freshness warning about a stalled refund load. The user rated the reply helpful.",
+    "response_summary": "The answer ranked refund reasons by processed refund amount for order lines sold in the Cyber Week window, and expressed each reason's share of total Cyber Week refunds. It computed the refunded share as total refunds divided by net revenue after discount and before refunds, and filtered out test transactions and non-completed order statuses. It flagged that refund data had not loaded recently, so refund figures and the refunded share may be understated, and it stated the scope of period, population, and data-as-of time.",
+    "queries": [
+      {
+        "sql": "SELECT\n  *\nFROM (\n  WITH cw_lines AS (\n    SELECT\n      s.order_item_id,\n      CAST(s.net_line_amount AS REAL) AS net_line_amount\n    FROM gold_sales_mart AS s\n    JOIN dim_date AS d\n      ON d.date_key = s.order_date\n    WHERE\n      d.campaign_phase = 'CYBER_WEEK'\n      AND s.order_date BETWEEN '2026-11-30' AND '2026-12-04'\n      AND s.is_test_transaction = 0\n      AND s.order_status IN ('COMPLETED', 'SHIPPED', 'DELIVERED')\n      AND s.order_date BETWEEN '2026-11-19' AND '2026-12-26'\n  ), refund_by_line_reason AS (\n    SELECT\n      r.order_item_id,\n      r.refund_reason_code,\n      SUM(r.refund_amount) AS refund_amount\n    FROM gold_refunds_mart AS r\n    WHERE\n      r.refund_status = 'PROCESSED'\n    GROUP BY\n      r.order_item_id,\n      r.refund_reason_code\n  ), reason_totals AS (\n    SELECT\n      rl.refund_reason_code,\n      SUM(rl.refund_amount) AS refund_amount\n    FROM refund_by_line_reason AS rl\n    JOIN cw_lines AS c\n      ON c.order_item_id = rl.order_item_id\n    GROUP BY\n      rl.refund_reason_code\n  ), top5 AS (\n    SELECT\n      refund_reason_code,\n      refund_amount\n    FROM reason_totals\n    ORDER BY\n      refund_amount DESC\n    LIMIT 5\n  ), totals AS (\n    SELECT\n      (\n        SELECT\n          SUM(net_line_amount)\n        FROM cw_lines\n      ) AS net_revenue,\n      (\n        SELECT\n          SUM(refund_amount)\n        FROM reason_totals\n      ) AS total_refunded\n  )\n  SELECT\n    'TOP_REASON' AS row_type,\n    t.refund_reason_code AS refund_reason_code,\n    ROUND(t.refund_amount, 2) AS refund_amount,\n    ROUND(t.refund_amount * 1.0 / totals.total_refunded, 4) AS share_of_cw_refunds,\n    NULL AS net_revenue,\n    NULL AS refund_share_of_net_revenue\n  FROM top5 AS t\n  CROSS JOIN totals\n  UNION ALL\n  SELECT\n    'OVERALL',\n    NULL,\n    ROUND(total_refunded, 2),\n    NULL,\n    ROUND(net_revenue, 2),\n    ROUND(total_refunded * 1.0 / net_revenue, 4)\n  FROM totals\n  ORDER BY\n    row_type,\n    refund_amount DESC\n) AS q\nLIMIT 500",
+        "purpose": "Ranks the top 5 refund reasons by processed refund amount for Cyber Week order lines, and computes total refunds and refunded share of net revenue."
+      }
+    ],
+    "reviewed_at": 1793675802.523635,
+    "edited_at": 1793675802.523638
+  }
+]

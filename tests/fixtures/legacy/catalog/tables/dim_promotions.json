@@ -1,0 +1,121 @@
+{
+  "name": "dim_promotions",
+  "fqn": "dim_promotions",
+  "kind": "dim",
+  "entity": "Promotion",
+  "pk": "promo_code",
+  "classification": "INTERNAL_GENERAL",
+  "rows": "14",
+  "desc": "Promotion definitions: discount type and value, validity window, channel scope.",
+  "columns": [
+    {
+      "name": "promo_code",
+      "type": "TEXT",
+      "desc": "Promotion code customers enter or are auto-applied",
+      "synonyms": [
+        "coupon code",
+        "discount code"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "promo_name",
+      "type": "TEXT",
+      "desc": "Human-readable promotion name",
+      "synonyms": [
+        "campaign",
+        "offer"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "discount_type",
+      "type": "TEXT",
+      "desc": "PERCENT or FIXED",
+      "synonyms": [
+        "type"
+      ],
+      "pii": false,
+      "valueSyn": {
+        "PERCENT": [
+          "percentage off"
+        ],
+        "FIXED": [
+          "dollar off",
+          "amount off"
+        ]
+      }
+    },
+    {
+      "name": "discount_value",
+      "type": "REAL",
+      "desc": "Percent (e.g. 25) or dollars off",
+      "synonyms": [
+        "discount size"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "start_date",
+      "type": "TEXT",
+      "desc": "First valid day",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "end_date",
+      "type": "TEXT",
+      "desc": "Last valid day",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "channel_scope",
+      "type": "TEXT",
+      "desc": "Where the promo is valid",
+      "synonyms": [
+        "eligible channel"
+      ],
+      "pii": false,
+      "valueSyn": {
+        "ALL": [],
+        "DIGITAL": [
+          "online only"
+        ],
+        "STORE": [
+          "in-store only"
+        ],
+        "APP": [
+          "app only"
+        ]
+      }
+    },
+    {
+      "name": "min_spend",
+      "type": "REAL",
+      "desc": "Minimum order subtotal required",
+      "synonyms": [
+        "threshold"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    }
+  ],
+  "filters": [],
+  "ops": {
+    "owner": "Dana Cole (CMO)",
+    "team": "Growth Data Squad",
+    "slack": "#growth-data",
+    "pagerduty": "",
+    "sla": 1560,
+    "job": "job_dims_daily",
+    "notes": [
+      "Promo definitions maintained by Marketing Ops."
+    ]
+  }
+}

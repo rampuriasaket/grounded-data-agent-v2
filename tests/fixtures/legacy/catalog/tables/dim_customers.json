@@ -1,0 +1,164 @@
+{
+  "name": "dim_customers",
+  "fqn": "dim_customers",
+  "kind": "dim",
+  "entity": "Customer",
+  "pk": "customer_id",
+  "classification": "PII_RESTRICTED",
+  "rows": "2.6K",
+  "desc": "Customer profile and loyalty tier. Contains PII (name, email, phone, address): never project those columns; analyze by customer_id.",
+  "columns": [
+    {
+      "name": "customer_id",
+      "type": "TEXT",
+      "desc": "Unique customer identifier",
+      "synonyms": [
+        "account id",
+        "shopper id",
+        "member id"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "first_name",
+      "type": "TEXT",
+      "desc": "Given name",
+      "synonyms": [],
+      "pii": true,
+      "valueSyn": {}
+    },
+    {
+      "name": "last_name",
+      "type": "TEXT",
+      "desc": "Family name",
+      "synonyms": [],
+      "pii": true,
+      "valueSyn": {}
+    },
+    {
+      "name": "customer_email",
+      "type": "TEXT",
+      "desc": "Contact email",
+      "synonyms": [
+        "email"
+      ],
+      "pii": true,
+      "valueSyn": {}
+    },
+    {
+      "name": "phone_number",
+      "type": "TEXT",
+      "desc": "Contact phone",
+      "synonyms": [
+        "phone"
+      ],
+      "pii": true,
+      "valueSyn": {}
+    },
+    {
+      "name": "shipping_address",
+      "type": "TEXT",
+      "desc": "Full default shipping address",
+      "synonyms": [
+        "address"
+      ],
+      "pii": true,
+      "valueSyn": {}
+    },
+    {
+      "name": "city",
+      "type": "TEXT",
+      "desc": "Home city",
+      "synonyms": [
+        "town"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "state",
+      "type": "TEXT",
+      "desc": "Home US state (2-letter)",
+      "synonyms": [
+        "home state"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "signup_date",
+      "type": "TEXT",
+      "desc": "Date the customer joined",
+      "synonyms": [
+        "join date",
+        "registration date"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "loyalty_tier",
+      "type": "TEXT",
+      "desc": "Loyalty programme tier",
+      "synonyms": [
+        "rewards level",
+        "member tier",
+        "loyalty status"
+      ],
+      "pii": false,
+      "valueSyn": {
+        "PLATINUM": [
+          "top tier",
+          "vip",
+          "black card"
+        ],
+        "GOLD": [
+          "gold tier",
+          "premier"
+        ],
+        "SILVER": [
+          "silver tier"
+        ],
+        "BASIC": [
+          "standard",
+          "base tier",
+          "non-member"
+        ]
+      }
+    },
+    {
+      "name": "marketing_opt_in",
+      "type": "INT",
+      "desc": "1 if the customer consented to marketing",
+      "synonyms": [
+        "opted in",
+        "subscribed"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    }
+  ],
+  "filters": [
+    {
+      "name": "exclude_qa_customer",
+      "type": "mandatory",
+      "sql": "customer_id <> 'C-TEST-001'",
+      "aliases": [],
+      "id": "f_dim_customers_exclude_qa_customer",
+      "description": ""
+    }
+  ],
+  "ops": {
+    "owner": "Priya Nair (VP Customer & Loyalty)",
+    "team": "Identity & Core Data Platform",
+    "slack": "#ask-identity-data",
+    "pagerduty": "",
+    "sla": 1560,
+    "job": "job_dims_daily",
+    "notes": [
+      "Loyalty tiers refreshed nightly from the CDP.",
+      "Raw PII access requires Unity Catalog elevation."
+    ]
+  }
+}

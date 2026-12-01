@@ -1,0 +1,26 @@
+<section id="setup" data-transition="fade" style="background:#F7F6F1;color:#161A2B;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:64px;font-weight:600;line-height:1.1">How each run was scored</h2>
+<div style="display:flex;gap:32px">
+<div style="flex:1;background:#FCFBF8;border:1px solid #E2E0D8;border-radius:16px;padding:36px;display:flex;flex-direction:column;gap:18px">
+<p style="font-size:34px;font-weight:600;color:#4F46E5">Held constant</p>
+<ul style="font-size:30px;line-height:1.4;color:#161A2B">
+<li>Same model, Claude Sonnet 5.5</li>
+<li>Same agent loop and instructions (M6 adds one line: check data health first)</li>
+<li>Same eight tables, same data</li>
+<li>Same question, three runs per level</li>
+</ul>
+</div>
+<div style="flex:1;background:#FCFBF8;border:1px solid #E2E0D8;border-radius:16px;padding:36px;display:flex;flex-direction:column;gap:18px">
+<p style="font-size:34px;font-weight:600;color:#4F46E5">Four points per run</p>
+<ul style="font-size:30px;line-height:1.4;color:#161A2B">
+<li>Top 5 reasons with amounts, within $1</li>
+<li>Refund total, $16,924.18, within $1</li>
+<li>Headline share is 5.76%, within 0.06</li>
+<li>Net revenue after refunds is stated, with the right headline</li>
+</ul>
+</div>
+</div>
+<p style="font-size:28px;line-height:1.4;color:#4A5163">Scored automatically against ground-truth SQL. The rules were tightened once after a first look (rounding, and judging the headline share, not any percentage mentioned in passing). The trend is the same under both versions.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#5A6175">Grounding maturity study · 4 / 13</p>
+<aside>The system prompt is identical at every level except M6, which adds one sentence telling the agent to check data health before answering, because the health tool exists only at M6. Under the first scorer the mean scores were 0.33, 0.33, 1.33, 2.0, 4.0, 4.0 for M1 to M6. Under the final scorer: 0.67, 0.67, 1.33, 2.0, 4.0, 4.0. Both are non-decreasing and the same shape. Both scorers and every raw answer are in the study folder.</aside>
+</section>

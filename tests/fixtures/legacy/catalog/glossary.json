@@ -1,0 +1,218 @@
+[
+  {
+    "id": "g_thanksgiving_week",
+    "term": "Thanksgiving week",
+    "def": "Monday 2026-11-23 through Sunday 2026-11-29 (dim_date.is_thanksgiving_week = 1). Thanksgiving Day itself is 2026-11-26; stores are closed.",
+    "synonyms": [
+      "tg week",
+      "holiday week"
+    ],
+    "tables": [
+      "dim_date",
+      "gold_orders_mart",
+      "gold_sales_mart"
+    ]
+  },
+  {
+    "id": "g_black_friday",
+    "term": "Black Friday",
+    "def": "Friday 2026-11-27 (dim_date.is_black_friday = 1). Single-day filter on order_date.",
+    "synonyms": [
+      "bf"
+    ],
+    "tables": [
+      "dim_date",
+      "gold_orders_mart",
+      "gold_sales_mart"
+    ]
+  },
+  {
+    "id": "g_cyber_monday",
+    "term": "Cyber Monday",
+    "def": "Monday 2026-11-30 (dim_date.is_cyber_monday = 1). Mostly digital.",
+    "synonyms": [
+      "cm"
+    ],
+    "tables": [
+      "dim_date",
+      "gold_orders_mart"
+    ]
+  },
+  {
+    "id": "g_cyber_week",
+    "term": "Cyber Week",
+    "def": "Monday 2026-11-30 through Friday 2026-12-04 (dim_date.campaign_phase = 'CYBER_WEEK').",
+    "synonyms": [
+      "cyber 5"
+    ],
+    "tables": [
+      "dim_date"
+    ]
+  },
+  {
+    "id": "g_black_friday_weekend",
+    "term": "Black Friday weekend",
+    "def": "Friday 2026-11-27 through Monday 2026-11-30.",
+    "synonyms": [
+      "bfcm",
+      "black friday through cyber monday"
+    ],
+    "tables": [
+      "dim_date",
+      "gold_orders_mart"
+    ]
+  },
+  {
+    "id": "g_campaign_window",
+    "term": "Campaign window",
+    "def": "2026-11-19 to 2026-12-26: one week before Thanksgiving through the 30-day return window. Enforced as a mandatory filter on the marts. Orders in this dataset run to 2026-12-13.",
+    "synonyms": [
+      "campaign period",
+      "holiday season"
+    ],
+    "tables": [
+      "gold_orders_mart",
+      "gold_sales_mart",
+      "gold_refunds_mart"
+    ]
+  },
+  {
+    "id": "g_return_window",
+    "term": "Return window",
+    "def": "Customers can return items up to 30 days after purchase.",
+    "synonyms": [
+      "returns window",
+      "return policy"
+    ],
+    "tables": [
+      "gold_refunds_mart"
+    ]
+  },
+  {
+    "id": "g_vip",
+    "term": "VIP",
+    "def": "Customers with loyalty_tier = 'PLATINUM'.",
+    "synonyms": [
+      "top tier",
+      "black card",
+      "best customers"
+    ],
+    "tables": [
+      "dim_customers"
+    ]
+  },
+  {
+    "id": "g_gross_vs_net_sales",
+    "term": "Gross vs. net sales",
+    "def": "Gross sales = order_total (paid after discounts, before refunds). GMV = pre-discount list value. Net sales = gross sales minus PROCESSED refunds.",
+    "synonyms": [
+      "revenue definition"
+    ],
+    "tables": [
+      "gold_orders_mart",
+      "gold_refunds_mart"
+    ]
+  },
+  {
+    "id": "g_digital",
+    "term": "Digital",
+    "def": "Orders placed on the website or mobile app: channel_type IN ('WEB','MOBILE_APP').",
+    "synonyms": [
+      "online",
+      "ecommerce"
+    ],
+    "tables": [
+      "gold_orders_mart",
+      "gold_sales_mart"
+    ]
+  },
+  {
+    "id": "g_doorbuster",
+    "term": "Doorbuster",
+    "def": "Deeply discounted Electronics promoted for Black Friday (code BFSTORE30 in stores, BF25 everywhere).",
+    "synonyms": [
+      "doorbusters",
+      "loss leader"
+    ],
+    "tables": [
+      "dim_products",
+      "gold_orders_mart"
+    ]
+  },
+  {
+    "id": "g_stockout",
+    "term": "Stockout",
+    "def": "A store-product snapshot row with on_hand_units = 0 (is_stockout = 1). Only the four weekly snapshot dates exist.",
+    "synonyms": [
+      "out of stock",
+      "oos"
+    ],
+    "tables": [
+      "fact_inventory_snapshot"
+    ]
+  },
+  {
+    "id": "g_low_stock",
+    "term": "Low stock",
+    "def": "on_hand_units at or below the reorder point (is_below_reorder_point = 1).",
+    "synonyms": [
+      "needs reorder",
+      "running low"
+    ],
+    "tables": [
+      "fact_inventory_snapshot"
+    ]
+  },
+  {
+    "id": "g_active_customer",
+    "term": "Active customer",
+    "def": "A customer with at least one valid order in the period (customer_id not null).",
+    "synonyms": [
+      "buyer",
+      "purchasing customer"
+    ],
+    "tables": [
+      "gold_orders_mart",
+      "dim_customers"
+    ]
+  },
+  {
+    "id": "g_repeat_customer",
+    "term": "Repeat customer",
+    "def": "A customer with two or more valid orders in the period.",
+    "synonyms": [
+      "returning customer",
+      "repeat buyer"
+    ],
+    "tables": [
+      "gold_orders_mart",
+      "dim_customers"
+    ]
+  },
+  {
+    "id": "g_roas",
+    "term": "ROAS",
+    "def": "Return on ad spend = attributed revenue / ad spend, per marketing channel. Attributed revenue = order_total of digital orders whose utm_channel equals the ad channel.",
+    "synonyms": [
+      "return on ad spend"
+    ],
+    "tables": [
+      "fact_ad_spend",
+      "gold_orders_mart"
+    ]
+  },
+  {
+    "id": "g_refund_attribution",
+    "term": "Refund attribution",
+    "def": "A refund belongs to the period in which its ORDER was placed (gold_sales_mart.order_date), not the period in which the refund was processed (gold_refunds_mart.refund_date). Use this for every 'refunds in <period>' question. Net revenue (net_sales) is sales after refunds on the same order lines.",
+    "synonyms": [
+      "refunds in a period",
+      "refund timing",
+      "refunded in cyber week"
+    ],
+    "tables": [
+      "gold_sales_mart",
+      "gold_refunds_mart"
+    ]
+  }
+]

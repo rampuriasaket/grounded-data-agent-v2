@@ -1,0 +1,134 @@
+{
+  "name": "fact_inventory_snapshot",
+  "fqn": "fact_inventory_snapshot",
+  "kind": "fact",
+  "entity": "InventorySnapshot",
+  "pk": "",
+  "classification": "INTERNAL_GENERAL",
+  "rows": "4.6K",
+  "desc": "Weekly on-hand inventory by store and tracked product (snapshots on 11-22, 11-29, 12-06, 12-13). Compare like snapshot dates; do not sum across dates.",
+  "columns": [
+    {
+      "name": "snapshot_date",
+      "type": "TEXT",
+      "desc": "Snapshot day",
+      "synonyms": [
+        "as of date",
+        "inventory date"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "store_id",
+      "type": "TEXT",
+      "desc": "FK to dim_stores",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "product_id",
+      "type": "TEXT",
+      "desc": "FK to dim_products",
+      "synonyms": [
+        "sku"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "on_hand_units",
+      "type": "INT",
+      "desc": "Units physically on hand",
+      "synonyms": [
+        "stock",
+        "inventory",
+        "units on hand"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "reorder_point",
+      "type": "INT",
+      "desc": "Threshold that triggers replenishment",
+      "synonyms": [
+        "reorder level",
+        "min stock"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "on_order_units",
+      "type": "INT",
+      "desc": "Units on open purchase orders",
+      "synonyms": [
+        "incoming",
+        "inbound"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "is_stockout",
+      "type": "TEXT",
+      "desc": "1 if on_hand_units = 0",
+      "synonyms": [
+        "out of stock",
+        "stockout"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "is_below_reorder_point",
+      "type": "TEXT",
+      "desc": "1 if on_hand_units <= reorder_point",
+      "synonyms": [
+        "low stock",
+        "needs reorder"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    }
+  ],
+  "filters": [
+    {
+      "name": "stockout",
+      "type": "semantic",
+      "sql": "is_stockout = 1",
+      "aliases": [
+        "out of stock",
+        "sold out",
+        "zero stock"
+      ],
+      "id": "f_fact_inventory_snapshot_stockout",
+      "description": ""
+    },
+    {
+      "name": "low_stock",
+      "type": "semantic",
+      "sql": "is_below_reorder_point = 1",
+      "aliases": [
+        "low stock",
+        "running low",
+        "needs reorder"
+      ],
+      "id": "f_fact_inventory_snapshot_low_stock",
+      "description": ""
+    }
+  ],
+  "ops": {
+    "owner": "Marcus Lee (VP Store Operations)",
+    "team": "Store Systems Data Squad",
+    "slack": "#retail-ops-stores",
+    "pagerduty": "",
+    "sla": 10200,
+    "job": "job_inventory_snapshot",
+    "notes": [
+      "Weekly Sunday snapshot from the warehouse management system."
+    ]
+  }
+}

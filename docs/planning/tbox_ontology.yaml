@@ -1,0 +1,214 @@
+version: "3.0"
+domain: "retail_thanksgiving_2026"
+description: "Unified Semantic & Operational Ontology for Thanksgiving 2026 Campaign and Lakehouse Platform"
+
+domain_parameters:
+  campaign_window:
+    start_date: "2026-11-19"
+    end_date: "2026-12-26"
+    rationale: "Captures 1 week prior to Thanksgiving through 30 days post-holiday return window."
+  max_return_window_days: 30
+
+entities:
+  - name: Order
+    mapped_table: "prod.thanksgiving.gold_sales_mart"
+    primary_key: "order_id"
+    description: "Line-item and header sales transactions recorded during the campaign window."
+    data_classification: "CONFIDENTIAL_FINANCIAL"
+    contains_pii: false
+    
+    mandatory_filters:
+      - name: "exclude_qa_records"
+        sql: "is_test_transaction = FALSE"
+      - name: "valid_checkout_statuses"
+        sql: "order_status IN ('COMPLETED', 'SHIPPED', 'DELIVERED')"
+      - name: "campaign_date_bounds"
+        sql: "order_date BETWEEN '2026-11-19' AND '2026-12-26'"
+
+    semantic_predicates:
+      - label: "digital_channel"
+        aliases: ["online", "web", "app", "ecommerce", "dotcom"]
+        sql: "channel_type IN ('WEB', 'MOBILE_APP')"
+      - label: "physical_store"
+        aliases: ["brick and mortar", "in store", "retail location", "pos"]
+        sql: "channel_type = 'RETAIL_STORE'"
+      - label: "promotional_order"
+        aliases: ["discounted", "holiday deal", "promo applied", "on sale"]
+        sql: "discount_applied_amount > 0 AND promo_code IS NOT NULL"
+
+    attributes:
+      - name: "order_id"
+        type: "STRING"
+        synonyms: ["order number", "receipt id", "transaction id", "order #"]
+      - name: "order_date"
+        type: "DATE"
+        synonyms: ["purchase date", "sale date", "checkout date"]
+      - name: "gross_amount"
+        type: "DECIMAL(18,2)"
+        synonyms: ["gmv", "gross sales", "topline", "order value", "total spend"]
+      - name: "channel_type"
+        type: "STRING"
+        synonyms: ["channel", "sales route", "medium"]
+        value_synonyms:
+          RETAIL_STORE: ["store", "physical", "register"]
+          WEB: ["website", "desktop"]
+          MOBILE_APP: ["ios", "android", "app"]
+      - name: "product_id"
+        type: "STRING"
+        synonyms: ["sku", "item id", "item code"]
+
+    relationships:
+      - predicate: "placedBy"
+        target: "Customer"
+        join_clause: "gold_sales_mart.customer_id = dim_customers.customer_id"
+        confidence: 1.0
+      - predicate: "refundedBy"
+        target: "Refund"
+        join_clause: "gold_sales_mart.order_id = gold_refunds_mart.original_order_id"
+        cardinality: "one-to-many"
+      - predicate: "containsProduct"
+        target: "Product"
+        join_clause: "gold_sales_mart.product_id = dim_products.product_id"
+        confidence: 1.0
+
+  - name: Refund
+    mapped_table: "prod.thanksgiving.gold_refunds_mart"
+    primary_key: "refund_id"
+    description: "Settled returns and charge reversals processed within 30 days of campaign purchases."
+    data_classification: "CONFIDENTIAL_FINANCIAL"
+    contains_pii: false
+
+    mandatory_filters:
+      - name: "processed_refunds_only"
+        sql: "refund_status = 'PROCESSED'"
+
+    semantic_predicates:
+      - label: "full_refund"
+        aliases: ["complete return", "100% returned"]
+        sql: "is_full_refund = TRUE"
+
+    attributes:
+      - name: "refund_id"
+        type: "STRING"
+        synonyms: ["return id", "rma number", "reversal id"]
+      - name: "refund_amount"
+        type: "DECIMAL(18,2)"
+        synonyms: ["returned money", "refund dollars", "chargeback amount"]
+      - name: "refund_reason_code"
+        type: "STRING"
+        synonyms: ["return reason", "why returned", "rma reason"]
+        value_synonyms:
+          DEFECTIVE_ITEM: ["broken", "damaged", "dead on arrival", "faulty"]
+          BUYERS_REMORSE: ["unwanted", "changed mind", "unwanted gift"]
+          WRONG_SIZE: ["too tight", "too loose", "fit issue"]
+
+    relationships:
+      - predicate: "originatesFrom"
+        target: "Order"
+        join_clause: "gold_refunds_mart.original_order_id = gold_sales_mart.order_id"
+
+  - name: Product
+    mapped_table: "prod.thanksgiving.dim_products"
+    primary_key: "product_id"
+    description: "Product catalog hierarchy and categories."
+    data_classification: "INTERNAL_GENERAL"
+    contains_pii: false
+
+    attributes:
+      - name: "product_id"
+        type: "STRING"
+        synonyms: ["sku", "item number"]
+      - name: "category"
+        type: "STRING"
+        synonyms: ["department", "product line", "merchandise group"]
+        value_synonyms:
+          Electronics: ["consumer tech", "gadgets", "appliances", "audio video"]
+          Apparel: ["clothing", "garments", "fashion"]
+
+  - name: Customer
+    mapped_table: "prod.thanksgiving.dim_customers"
+    primary_key: "customer_id"
+    description: "Retail customer profile and loyalty tier records."
+    data_classification: "PII_RESTRICTED"
+    contains_pii: true
+    pii_attributes: ["customer_email", "shipping_address", "phone_number"]
+
+    attributes:
+      - name: "customer_id"
+        type: "STRING"
+        synonyms: ["account id", "shopper id", "member id"]
+      - name: "loyalty_tier"
+        type: "STRING"
+        synonyms: ["rewards level", "member tier", "loyalty status"]
+        value_synonyms:
+          PLATINUM: ["top tier", "vip", "black card"]
+          GOLD: ["gold tier", "premier"]
+
+metrics:
+  - name: "net_sales"
+    synonyms: ["net revenue", "bottom line sales", "actual sales"]
+    formula: "SUM(gold_sales_mart.gross_amount) - COALESCE(SUM(gold_refunds_mart.refund_amount), 0)"
+    required_tables: ["gold_sales_mart", "gold_refunds_mart"]
+    canonical_join: "gold_sales_mart.order_id = gold_refunds_mart.original_order_id"
+
+  - name: "refund_rate"
+    synonyms: ["return rate", "percentage returned"]
+    formula: "COUNT(DISTINCT gold_refunds_mart.original_order_id) * 1.0 / NULLIF(COUNT(DISTINCT gold_sales_mart.order_id), 0)"
+    required_tables: ["gold_sales_mart", "gold_refunds_mart"]
+    canonical_join: "gold_sales_mart.order_id = gold_refunds_mart.original_order_id"
+
+operational_meta_model:
+  classes:
+    - Table
+    - Job
+    - Schedule
+    - Incident
+    - Ticket
+    - Runbook
+    - DomainOwner
+    - PlatformTeam
+    - NotificationChannel
+    - SecurityClassification
+
+  relationship_rules:
+    - predicate: "materializedBy"
+      domain: "Table"
+      range: "Job"
+    - predicate: "governedBy"
+      domain: "Job"
+      range: "Schedule"
+    - predicate: "hasExecutionIncident"
+      domain: "Job"
+      range: "Incident"
+    - predicate: "trackedIn"
+      domain: "Incident"
+      range: "Ticket"
+    - predicate: "mitigatedBy"
+      domain: "Incident"
+      range: "Runbook"
+    - predicate: "hasClassification"
+      domain: "Table"
+      range: "SecurityClassification"
+    - predicate: "ownedByBusiness"
+      domain: "Table"
+      range: "DomainOwner"
+    - predicate: "maintainedByPlatform"
+      domain: "Job"
+      range: "PlatformTeam"
+    - predicate: "escalatesTo"
+      domain: "Incident"
+      range: "NotificationChannel"
+
+  security_levels:
+    - code: "PII_RESTRICTED"
+      rules: "Contains identifiable consumer attributes. Projections must be masked or restricted."
+    - code: "CONFIDENTIAL_FINANCIAL"
+      rules: "Material non-public revenue or margin figures. Restrict to authorized internal roles."
+    - code: "INTERNAL_GENERAL"
+      rules: "De-identified operational or dimension reference data."
+
+  agent_traversal_axioms:
+    - axiom: "DataFreshnessCheck"
+      rule: "BEFORE running a metric query targeting Table T, verify that Job J materializing T has no Incident with status='OPEN' and SLA is within threshold."
+    - axiom: "ImpactPropagation"
+      rule: "IF Table A dependsOn Table B via Metric M, AND Table B is materializedBy Job J with an OPEN Incident, THEN Metric M must be flagged UNTRUSTED."

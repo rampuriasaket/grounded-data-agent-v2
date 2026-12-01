@@ -1,0 +1,73 @@
+{
+  "id": "customer_loyalty",
+  "name": "Customer & Loyalty Insights",
+  "color": "#be185d",
+  "desc": "Who is buying: loyalty tiers, repeat behaviour and customer value. PII is always protected.",
+  "model": "claude-sonnet-5-5",
+  "source": "SQLite · retail.db",
+  "instructions": "You are a grounded analyst for Customer & Loyalty.\n- Answer only from governed tables in this agent's ontology. Never guess column or table names.\n- Resolve business words (synonyms, glossary terms, value synonyms) through the ontology tools before writing SQL.\n- Mandatory filters are enforced by the platform; still explain which filters and date range you used.\n- Run the governance health check before any metric query. Always answer with the data currently available; if a source table is degraded or has an open incident, show the incident clearly as a warning next to the numbers.\n- Never project PII (names, email, phone, address). Aggregate by customer_id.\n- Cite the tables, filters, date range and as-of time behind every number.\n- dim_customers is PII_RESTRICTED. If asked for contact details, explain the restriction and offer customer_id lists instead.\n- Guest checkouts have NULL customer_id; they are excluded from customer-level metrics (say so).",
+  "guard": {
+    "blockPii": true,
+    "requireGovernance": true,
+    "injectFilters": true,
+    "maxRows": 200,
+    "governanceMode": "warn"
+  },
+  "suggestions": [
+    "How many unique customers bought during Thanksgiving week and how much did they spend on average?",
+    "Which loyalty tier contributed the most revenue on Black Friday?",
+    "What share of customers placed more than one order during the campaign?",
+    "Which states have the most PLATINUM customers who ordered?"
+  ],
+  "samples": [
+    {
+      "question": "Customers per loyalty tier",
+      "sql": "SELECT loyalty_tier, COUNT(*) AS customers FROM dim_customers GROUP BY loyalty_tier ORDER BY customers DESC"
+    },
+    {
+      "question": "Average order value by loyalty tier",
+      "sql": "SELECT c.loyalty_tier, ROUND(SUM(o.order_total) / COUNT(DISTINCT o.order_id), 2) AS aov\nFROM gold_orders_mart o JOIN dim_customers c ON c.customer_id = o.customer_id\nGROUP BY c.loyalty_tier"
+    }
+  ],
+  "evals": [
+    {
+      "id": "ev_unique_customers_tgweek",
+      "question": "How many unique customers ordered during Thanksgiving week?",
+      "sql": "SELECT COUNT(DISTINCT customer_id) AS customers FROM gold_orders_mart WHERE order_date BETWEEN '2026-11-23' AND '2026-11-29' AND customer_id IS NOT NULL",
+      "notes": ""
+    },
+    {
+      "id": "ev_platinum_buyers",
+      "question": "How many PLATINUM customers placed at least one order during the campaign?",
+      "sql": "SELECT COUNT(DISTINCT o.customer_id) AS platinum_customers\nFROM gold_orders_mart o JOIN dim_customers c ON c.customer_id = o.customer_id WHERE c.loyalty_tier = 'PLATINUM'",
+      "notes": ""
+    },
+    {
+      "id": "ev_guest_orders",
+      "question": "How many guest-checkout orders were there?",
+      "sql": "SELECT COUNT(*) AS guest_orders FROM gold_orders_mart WHERE customer_id IS NULL",
+      "notes": ""
+    }
+  ],
+  "mcp_servers": [],
+  "tables": [
+    "dim_customers",
+    "gold_orders_mart",
+    "gold_sales_mart",
+    "dim_products",
+    "dim_date"
+  ],
+  "disabled": {
+    "columns": [],
+    "filters": [],
+    "measures": [],
+    "joins": [],
+    "glossary": []
+  },
+  "extras": {
+    "filters": [],
+    "measures": [],
+    "glossary": [],
+    "joins": []
+  }
+}

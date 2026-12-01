@@ -1,0 +1,1 @@
+{"build": 17, "built_at": 1794883421.5295439, "sources": {"agent": "0ca36b2bc10da05bea712ed0696ab42b4cd526de", "catalog": "46", "schema": "74d3e1c97b8e", "feedback": "97d170e1550e", "format": 4}, "reason": "the catalog or Data Ops changed", "ontology_version": 1, "nodes": 132, "edges": 175, "violations": 0, "warnings": 0}

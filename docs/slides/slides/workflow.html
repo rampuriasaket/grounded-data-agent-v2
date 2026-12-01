@@ -1,0 +1,100 @@
+<section id="workflow" style="background:#F6F4EE;color:#1B2430;font-family:'DM Sans', Arial, sans-serif;padding:64px 128px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<h1 style="font-size:50px;font-weight:700;line-height:1.1;color:#1B2430">One data question, step by step</h1>
+<p style="font-size:26px;color:#4F5A67">Left: what the deep agent does in one call. Right: how the SQL Architect uses the KG.</p>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:stretch;gap:12px">
+
+<div style="width:860px;display:flex;flex-direction:column;gap:8px;padding:24px;background:#FFFDF8;border:1px solid #DDD8CB;border-radius:16px">
+<p style="font-size:24px;font-weight:700;color:#4F5A67;letter-spacing:1px;text-transform:uppercase">Whole call</p>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:14px;padding:8px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="width:44px;background:#1B2430;border-radius:999px;padding:4px 0"><p style="font-size:24px;font-weight:700;color:#F6F4EE;text-align:center">0</p></div>
+<div style="flex:1"><p style="font-size:24px;color:#1B2430">Load agent, rebuild KG if inputs changed</p></div>
+<p style="width:190px;font-size:24px;font-weight:700;color:#1B2430;background:#DDD8CB;border-radius:999px;padding:2px 0;text-align:center">SERVER</p>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:14px;padding:8px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="width:44px;background:#1B2430;border-radius:999px;padding:4px 0"><p style="font-size:24px;font-weight:700;color:#F6F4EE;text-align:center">1</p></div>
+<div style="flex:1"><p style="font-size:24px;color:#1B2430">Classify: data, exploratory, operational</p></div>
+<p style="width:190px;font-size:24px;font-weight:700;color:#F6F4EE;background:#1B2430;border-radius:999px;padding:2px 0;text-align:center">DEEP AGENT</p>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:14px;padding:8px 14px;background:#D3EAE4;border:2px solid #0F766E;border-radius:12px">
+<div style="width:44px;background:#0F766E;border-radius:999px;padding:4px 0"><p style="font-size:24px;font-weight:700;color:#F6F4EE;text-align:center">2</p></div>
+<div style="flex:1"><p style="font-size:24px;font-weight:700;color:#10312D">Delegate: write and validate the SQL</p></div>
+<p style="width:190px;font-size:24px;font-weight:700;color:#1B2430;border:2px solid #1B2430;border-radius:999px;padding:0;text-align:center">SUBAGENT</p>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:14px;padding:8px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="width:44px;background:#1B2430;border-radius:999px;padding:4px 0"><p style="font-size:24px;font-weight:700;color:#F6F4EE;text-align:center">3</p></div>
+<div style="flex:1"><p style="font-size:24px;color:#1B2430">Delegate: check health of tables used</p></div>
+<p style="width:190px;font-size:24px;font-weight:700;color:#1B2430;border:2px solid #1B2430;border-radius:999px;padding:0;text-align:center">SUBAGENT</p>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:14px;padding:8px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="width:44px;background:#1B2430;border-radius:999px;padding:4px 0"><p style="font-size:24px;font-weight:700;color:#F6F4EE;text-align:center">4</p></div>
+<div style="flex:1"><p style="font-size:24px;color:#1B2430">Run the SQL through the code guard</p></div>
+<p style="width:190px;font-size:24px;font-weight:700;color:#F6F4EE;background:#4F5A67;border-radius:999px;padding:2px 0;text-align:center">CODE GUARD</p>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:14px;padding:8px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="width:44px;background:#1B2430;border-radius:999px;padding:4px 0"><p style="font-size:24px;font-weight:700;color:#F6F4EE;text-align:center">5</p></div>
+<div style="flex:1"><p style="font-size:24px;color:#1B2430">Quality gate: may loop back to step 2</p></div>
+<p style="width:190px;font-size:24px;font-weight:700;color:#1B2430;border:2px dashed #7A8491;border-radius:999px;padding:0;text-align:center">HAIKU CALL</p>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:14px;padding:8px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="width:44px;background:#1B2430;border-radius:999px;padding:4px 0"><p style="font-size:24px;font-weight:700;color:#F6F4EE;text-align:center">6</p></div>
+<div style="flex:1"><p style="font-size:24px;color:#1B2430">Write the answer from the real rows</p></div>
+<p style="width:190px;font-size:24px;font-weight:700;color:#1B2430;border:2px dashed #7A8491;border-radius:999px;padding:0;text-align:center">HAIKU CALL</p>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:14px;padding:8px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="width:44px;background:#1B2430;border-radius:999px;padding:4px 0"><p style="font-size:24px;font-weight:700;color:#F6F4EE;text-align:center">7</p></div>
+<div style="flex:1"><p style="font-size:24px;color:#1B2430">Attach SQL, rows, badge, sources</p></div>
+<p style="width:190px;font-size:24px;font-weight:700;color:#1B2430;background:#DDD8CB;border-radius:999px;padding:2px 0;text-align:center">SERVER</p>
+</div>
+</div>
+
+<div style="width:792px;display:flex;flex-direction:column;gap:8px;padding:24px;background:#FFFDF8;border:2px solid #0F766E;border-radius:16px">
+<p style="font-size:24px;font-weight:700;color:#0B4F49;letter-spacing:1px;text-transform:uppercase">Inside step 2: SQL Architect</p>
+
+<div style="display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="display:flex;flex-direction:row;align-items:center;gap:12px"><p style="font-size:28px;font-weight:700;color:#1B2430">2a  get_sample_queries</p><p style="font-size:24px;font-weight:700;color:#1B2430;border:2px solid #7A8491;border-radius:999px;padding:0 14px">ASSET METADATA</p></div>
+<p style="font-size:24px;color:#2E3945">Similar saved question with reference SQL</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:#D3EAE4;border:2px solid #0F766E;border-radius:12px">
+<div style="display:flex;flex-direction:row;align-items:center;gap:12px"><p style="font-size:28px;font-weight:700;color:#10312D">2b  resolve_term</p><p style="font-size:24px;font-weight:700;color:#F6F4EE;background:#0F766E;border-radius:999px;padding:0 14px">KG</p></div>
+<p style="font-size:24px;color:#10312D">Maps each business word to metric, value or column</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:#D3EAE4;border:2px solid #0F766E;border-radius:12px">
+<div style="display:flex;flex-direction:row;align-items:center;gap:12px"><p style="font-size:28px;font-weight:700;color:#10312D">2c  get_metric</p><p style="font-size:24px;font-weight:700;color:#F6F4EE;background:#0F766E;border-radius:999px;padding:0 14px">KG + ASSET METADATA</p></div>
+<p style="font-size:24px;color:#10312D">Governed formula and canonical SQL</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="display:flex;flex-direction:row;align-items:center;gap:12px"><p style="font-size:28px;font-weight:700;color:#1B2430">2d  get_table_schema</p><p style="font-size:24px;font-weight:700;color:#1B2430;border:2px solid #7A8491;border-radius:999px;padding:0 14px">ASSET METADATA</p></div>
+<p style="font-size:24px;color:#2E3945">Grain, exact column names, PII flags</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:#D3EAE4;border:2px solid #0F766E;border-radius:12px">
+<div style="display:flex;flex-direction:row;align-items:center;gap:12px"><p style="font-size:28px;font-weight:700;color:#10312D">2e  find_join_path</p><p style="font-size:24px;font-weight:700;color:#F6F4EE;background:#0F766E;border-radius:999px;padding:0 14px">KG</p></div>
+<p style="font-size:24px;color:#10312D">Shortest join path, clauses, fan-out warnings</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:2px;padding:10px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="display:flex;flex-direction:row;align-items:center;gap:12px"><p style="font-size:28px;font-weight:700;color:#1B2430">2f  validate_sql</p><p style="font-size:24px;font-weight:700;color:#1B2430;border:2px solid #7A8491;border-radius:999px;padding:0 14px">ASSET METADATA</p></div>
+<p style="font-size:24px;color:#2E3945">Fix and retry up to 3 times, then report SQL</p>
+</div>
+</div>
+
+</div>
+
+<div style="padding:12px 20px;background:#E4E2F8;border:2px solid #4338CA;border-radius:12px"><p style="font-size:26px;color:#1B2430"><b style="color:#2A2486">Ontology:</b> the Architect never reads it. It only queries the graph the ontology validated.</p></div>
+
+<aside>One data question, end to end. Step 0: the server returns the cached agent, or rebuilds it and its knowledge graph if the agent config, catalog, ontology or live feed changed. Step 1: the supervisor, which is the deep agent, classifies the question as data, exploratory or operational. Step 2: it delegates to the SQL Architect subagent, which works in its own context. Inside, three of the six tools read the knowledge graph: resolve_term maps business words to metrics, values and columns, get_metric adds join paths from the graph to the governed formula, and find_join_path walks the joinsTo edges and warns about fan-out. The rest read the asset metadata directly (tables, columns, joins, filters) with exact-name lookups. The Architect returns validated SQL plus the TABLES and METRICS it used. Step 3: the supervisor delegates to the Data Ops subagent, which reads the live feed file on every call. Step 4: the supervisor runs the SQL through the code guard, which injects mandatory filters and blocks PII. Step 5: a single Haiku call checks the result and can send the supervisor back to step 2. Step 6: another Haiku call writes the answer from the real rows. Step 7: the server attaches the SQL, rows, badge and the list of sources itself. The ontology is not read by any agent. It validated the graph when it was built.</aside>
+</section>

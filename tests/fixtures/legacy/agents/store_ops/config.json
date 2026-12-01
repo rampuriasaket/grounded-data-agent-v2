@@ -1,0 +1,74 @@
+{
+  "id": "store_ops",
+  "name": "Store & Inventory Ops",
+  "color": "#0d9488",
+  "desc": "Store performance, regional sales and weekly inventory health.",
+  "model": "claude-sonnet-5-5",
+  "source": "SQLite · retail.db",
+  "instructions": "You are a grounded analyst for Store Operations.\n- Answer only from governed tables in this agent's ontology. Never guess column or table names.\n- Resolve business words (synonyms, glossary terms, value synonyms) through the ontology tools before writing SQL.\n- Mandatory filters are enforced by the platform; still explain which filters and date range you used.\n- Run the governance health check before any metric query. Always answer with the data currently available; if a source table is degraded or has an open incident, show the incident clearly as a warning next to the numbers.\n- Never project PII (names, email, phone, address). Aggregate by customer_id.\n- Cite the tables, filters, date range and as-of time behind every number.\n- Store sales are orders with channel_type = 'RETAIL_STORE' (store_id not null). Digital orders have no store.\n- Inventory is a weekly snapshot (11-22, 11-29, 12-06, 12-13). Always pin a snapshot_date (default to the latest) and never sum across dates.",
+  "guard": {
+    "blockPii": true,
+    "requireGovernance": true,
+    "injectFilters": true,
+    "maxRows": 500,
+    "governanceMode": "warn"
+  },
+  "suggestions": [
+    "Which 5 stores had the highest sales on Black Friday?",
+    "Which regions had the most stockouts in the 11-29 inventory snapshot?",
+    "What is the stockout rate by category in the latest snapshot?",
+    "Which store formats generate the most revenue per square foot?"
+  ],
+  "samples": [
+    {
+      "question": "Number of in-store orders by region",
+      "sql": "SELECT st.region, COUNT(DISTINCT o.order_id) AS orders\nFROM gold_orders_mart o JOIN dim_stores st ON st.store_id = o.store_id\nGROUP BY st.region ORDER BY orders DESC"
+    },
+    {
+      "question": "Total units on hand in the 2026-12-06 inventory snapshot",
+      "sql": "SELECT SUM(on_hand_units) AS units_on_hand FROM fact_inventory_snapshot WHERE snapshot_date = '2026-12-06'"
+    }
+  ],
+  "evals": [
+    {
+      "id": "ev_top3_stores_bf",
+      "question": "Which 3 stores had the highest sales on Black Friday?",
+      "sql": "SELECT st.store_name, ROUND(SUM(o.order_total), 2) AS store_sales\nFROM gold_orders_mart o JOIN dim_stores st ON st.store_id = o.store_id\nWHERE o.order_date = '2026-11-27'\nGROUP BY st.store_name ORDER BY store_sales DESC LIMIT 3",
+      "notes": ""
+    },
+    {
+      "id": "ev_stockouts_1129",
+      "question": "How many stockout rows were there in the 2026-11-29 inventory snapshot?",
+      "sql": "SELECT SUM(is_stockout) AS stockout_rows FROM fact_inventory_snapshot WHERE snapshot_date = '2026-11-29'",
+      "notes": ""
+    },
+    {
+      "id": "ev_store_count",
+      "question": "How many stores do we have in each region?",
+      "sql": "SELECT region, COUNT(*) AS stores FROM dim_stores GROUP BY region",
+      "notes": ""
+    }
+  ],
+  "mcp_servers": [],
+  "tables": [
+    "dim_stores",
+    "fact_inventory_snapshot",
+    "dim_products",
+    "gold_orders_mart",
+    "gold_sales_mart",
+    "dim_date"
+  ],
+  "disabled": {
+    "columns": [],
+    "filters": [],
+    "measures": [],
+    "joins": [],
+    "glossary": []
+  },
+  "extras": {
+    "filters": [],
+    "measures": [],
+    "glossary": [],
+    "joins": []
+  }
+}

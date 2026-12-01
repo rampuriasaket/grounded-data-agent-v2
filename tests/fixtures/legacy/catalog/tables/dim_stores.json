@@ -1,0 +1,129 @@
+{
+  "name": "dim_stores",
+  "fqn": "dim_stores",
+  "kind": "dim",
+  "entity": "Store",
+  "pk": "store_id",
+  "classification": "INTERNAL_GENERAL",
+  "rows": "25",
+  "desc": "Physical store locations, region and format.",
+  "columns": [
+    {
+      "name": "store_id",
+      "type": "TEXT",
+      "desc": "Unique store identifier",
+      "synonyms": [
+        "location id",
+        "store number"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "store_name",
+      "type": "TEXT",
+      "desc": "Store display name",
+      "synonyms": [
+        "store",
+        "location"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "region",
+      "type": "TEXT",
+      "desc": "Sales region",
+      "synonyms": [
+        "territory",
+        "area"
+      ],
+      "pii": false,
+      "valueSyn": {
+        "Northeast": [
+          "ne"
+        ],
+        "Southeast": [
+          "se"
+        ],
+        "Midwest": [
+          "mw"
+        ],
+        "Southwest": [
+          "sw"
+        ],
+        "West": []
+      }
+    },
+    {
+      "name": "state",
+      "type": "TEXT",
+      "desc": "US state (2-letter)",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "city",
+      "type": "TEXT",
+      "desc": "City",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "store_format",
+      "type": "TEXT",
+      "desc": "Store format",
+      "synonyms": [
+        "format",
+        "store type"
+      ],
+      "pii": false,
+      "valueSyn": {
+        "Mall": [],
+        "Standalone": [
+          "freestanding"
+        ],
+        "Outlet": [],
+        "Strip Center": [
+          "strip mall"
+        ]
+      }
+    },
+    {
+      "name": "opened_date",
+      "type": "TEXT",
+      "desc": "Date the store opened",
+      "synonyms": [
+        "opening date"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "square_feet",
+      "type": "INT",
+      "desc": "Selling space in square feet",
+      "synonyms": [
+        "sq ft",
+        "store size",
+        "size"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    }
+  ],
+  "filters": [],
+  "ops": {
+    "owner": "Marcus Lee (VP Store Operations)",
+    "team": "Store Systems Data Squad",
+    "slack": "#retail-ops-stores",
+    "pagerduty": "",
+    "sla": 1560,
+    "job": "job_dims_daily",
+    "notes": [
+      "Store master from the real-estate system."
+    ]
+  }
+}

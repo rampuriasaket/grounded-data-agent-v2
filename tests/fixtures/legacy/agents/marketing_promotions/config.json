@@ -1,0 +1,73 @@
+{
+  "id": "marketing_promotions",
+  "name": "Marketing & Promotions",
+  "color": "#c2410c",
+  "desc": "Ad spend, ROAS by channel and promotion performance.",
+  "model": "claude-sonnet-5-5",
+  "source": "SQLite · retail.db",
+  "instructions": "You are a grounded analyst for Marketing & Promotions.\n- Answer only from governed tables in this agent's ontology. Never guess column or table names.\n- Resolve business words (synonyms, glossary terms, value synonyms) through the ontology tools before writing SQL.\n- Mandatory filters are enforced by the platform; still explain which filters and date range you used.\n- Run the governance health check before any metric query. Always answer with the data currently available; if a source table is degraded or has an open incident, show the incident clearly as a warning next to the numbers.\n- Never project PII (names, email, phone, address). Aggregate by customer_id.\n- Cite the tables, filters, date range and as-of time behind every number.\n- Attribution is last-touch via orders.utm_channel (digital orders only); store orders have no marketing channel.\n- Spend and revenue only join at (channel, day) grain: aggregate each side first, then join. Never join raw rows (many-to-many fan-out).\n- When ad spend data is stale, state the age of the data next to any ROAS or CPA figure.",
+  "guard": {
+    "blockPii": true,
+    "requireGovernance": true,
+    "injectFilters": true,
+    "maxRows": 500,
+    "governanceMode": "warn"
+  },
+  "suggestions": [
+    "What was ROAS by marketing channel during the campaign?",
+    "Which promotions drove the most revenue on Black Friday weekend?",
+    "How much did we spend on Paid Social each week and what was the cost per order?",
+    "What share of orders used a promo code on Cyber Monday vs a normal Monday?"
+  ],
+  "samples": [
+    {
+      "question": "Orders by marketing channel",
+      "sql": "SELECT utm_channel, COUNT(DISTINCT order_id) AS orders FROM gold_orders_mart WHERE utm_channel IS NOT NULL GROUP BY utm_channel ORDER BY orders DESC"
+    },
+    {
+      "question": "Impressions and clicks by campaign",
+      "sql": "SELECT campaign_name, SUM(impressions) AS impressions, SUM(clicks) AS clicks FROM fact_ad_spend GROUP BY campaign_name ORDER BY clicks DESC"
+    }
+  ],
+  "evals": [
+    {
+      "id": "ev_spend_by_channel",
+      "question": "What was total ad spend by channel?",
+      "sql": "SELECT channel, ROUND(SUM(spend), 2) AS total_spend FROM fact_ad_spend GROUP BY channel ORDER BY total_spend DESC",
+      "notes": ""
+    },
+    {
+      "id": "ev_save50_orders",
+      "question": "How many orders used the SAVE50 promo code?",
+      "sql": "SELECT COUNT(DISTINCT order_id) AS orders FROM gold_orders_mart WHERE promo_code = 'SAVE50'",
+      "notes": ""
+    },
+    {
+      "id": "ev_cm_promo_share",
+      "question": "What share of Cyber Monday orders used a promo code?",
+      "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN promo_code IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*), 1) AS promo_share_pct FROM gold_orders_mart WHERE order_date = '2026-11-30'",
+      "notes": ""
+    }
+  ],
+  "mcp_servers": [],
+  "tables": [
+    "fact_ad_spend",
+    "dim_promotions",
+    "gold_orders_mart",
+    "gold_sales_mart",
+    "dim_date"
+  ],
+  "disabled": {
+    "columns": [],
+    "filters": [],
+    "measures": [],
+    "joins": [],
+    "glossary": []
+  },
+  "extras": {
+    "filters": [],
+    "measures": [],
+    "glossary": [],
+    "joins": []
+  }
+}

@@ -1,0 +1,589 @@
+{
+ "ids": {
+  "attr.column.description": {
+   "key": "description",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.column.synonyms": {
+   "key": "synonyms",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.column.table": {
+   "key": "table",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.column.type": {
+   "key": "type",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.column.value_synonyms": {
+   "key": "valueSynonyms",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.communication.address": {
+   "key": "address",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.communication.description": {
+   "key": "description",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.communication.kind": {
+   "key": "kind",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.communication.purpose": {
+   "key": "purpose",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.data_ops.health": {
+   "key": "health",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.data_ops.health_note": {
+   "key": "healthNote",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.data_ops.health_updated_at": {
+   "key": "healthUpdatedAt",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.data_ops.ops_instructions": {
+   "key": "opsInstructions",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.domain.description": {
+   "key": "description",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.filter.aliases": {
+   "key": "aliases",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.filter.sql": {
+   "key": "sql",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.filter.table": {
+   "key": "table",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.filter.type": {
+   "key": "type",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.filter.when_to_apply": {
+   "key": "whenToApply",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.glossary_term.definition": {
+   "key": "definition",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.glossary_term.synonyms": {
+   "key": "synonyms",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.incident.external_id": {
+   "key": "externalId",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.incident.impact": {
+   "key": "impact",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.incident.resolved_at": {
+   "key": "resolvedAt",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.incident.severity": {
+   "key": "severity",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.incident.started_at": {
+   "key": "startedAt",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.incident.status": {
+   "key": "status",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.incident.summary": {
+   "key": "summary",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.job.engine": {
+   "key": "engine",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.job.last_run_at": {
+   "key": "lastRunAt",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.job.last_run_outcome": {
+   "key": "lastRunOutcome",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.job.schedule": {
+   "key": "schedule",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.job.timezone": {
+   "key": "timezone",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.knowledge_item.description": {
+   "key": "description",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.knowledge_item.kind": {
+   "key": "kind",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.knowledge_item.store": {
+   "key": "store",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.knowledge_item.updated_at": {
+   "key": "updatedAt",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.knowledge_item.url": {
+   "key": "url",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.metric.additivity": {
+   "key": "additivity",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.metric.description": {
+   "key": "description",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.metric.formula": {
+   "key": "formula",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.metric.kind": {
+   "key": "kind",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.metric.required_tables": {
+   "key": "requiredTables",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.metric.sql": {
+   "key": "sql",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.metric.synonyms": {
+   "key": "synonyms",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.org_unit.description": {
+   "key": "description",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.org_unit.unit_type": {
+   "key": "unitType",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.person.title": {
+   "key": "title",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.sample_query.entry": {
+   "key": "entry",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.sample_query.purpose": {
+   "key": "purpose",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.sample_query.question": {
+   "key": "question",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.sample_query.source": {
+   "key": "source",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.sample_query.sql": {
+   "key": "sql",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.table.defining_sql": {
+   "key": "definingSql",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.table.description": {
+   "key": "description",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.table.entity": {
+   "key": "entity",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.table.fqn": {
+   "key": "fqn",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.table.kind": {
+   "key": "kind",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.table.primary_key": {
+   "key": "primaryKey",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "attr.table.rows": {
+   "key": "rows",
+   "kind": "attribute",
+   "status": "active"
+  },
+  "cls.column": {
+   "key": "column",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.communication": {
+   "key": "communication",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.data_ops": {
+   "key": "data_ops",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.domain": {
+   "key": "domain",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.filter": {
+   "key": "filter",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.glossary_term": {
+   "key": "glossary_term",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.incident": {
+   "key": "incident",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.job": {
+   "key": "job",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.knowledge_item": {
+   "key": "knowledge_item",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.metric": {
+   "key": "metric",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.org_unit": {
+   "key": "org_unit",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.person": {
+   "key": "person",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.sample_query": {
+   "key": "sample_query",
+   "kind": "entity",
+   "status": "active"
+  },
+  "cls.table": {
+   "key": "table",
+   "kind": "entity",
+   "status": "active"
+  },
+  "rattr.built_from.transform": {
+   "key": "transform",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.column_built_from.expression": {
+   "key": "expression",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.grain_column.position": {
+   "key": "position",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.has_column.ordinal": {
+   "key": "ordinal",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.has_incident.since": {
+   "key": "since",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.joins_to.card": {
+   "key": "card",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.joins_to.clause": {
+   "key": "clause",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.joins_to.from_columns": {
+   "key": "fromColumns",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.joins_to.name": {
+   "key": "name",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.joins_to.notes": {
+   "key": "notes",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.joins_to.pos": {
+   "key": "pos",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.joins_to.to_columns": {
+   "key": "toColumns",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.joins_to.type": {
+   "key": "type",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rattr.member_of.role": {
+   "key": "role",
+   "kind": "relationship attribute",
+   "status": "active"
+  },
+  "rel.built_from": {
+   "key": "BUILT_FROM",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.column_built_from": {
+   "key": "COLUMN_BUILT_FROM",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.contact_via": {
+   "key": "CONTACT_VIA",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.demonstrates_metric": {
+   "key": "DEMONSTRATES_METRIC",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.demonstrates_term": {
+   "key": "DEMONSTRATES_TERM",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.depends_on": {
+   "key": "DEPENDS_ON",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.derived_from_metric": {
+   "key": "DERIVED_FROM_METRIC",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.documented_by": {
+   "key": "DOCUMENTED_BY",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.grain_column": {
+   "key": "GRAIN_COLUMN",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.has_column": {
+   "key": "HAS_COLUMN",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.has_dataops": {
+   "key": "HAS_DATAOPS",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.has_filter": {
+   "key": "HAS_FILTER",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.has_incident": {
+   "key": "HAS_INCIDENT",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.has_job": {
+   "key": "HAS_JOB",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.has_knowledge": {
+   "key": "HAS_KNOWLEDGE",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.in_domain": {
+   "key": "IN_DOMAIN",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.joins_to": {
+   "key": "JOINS_TO",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.member_of": {
+   "key": "MEMBER_OF",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.owned_by": {
+   "key": "OWNED_BY",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.part_of": {
+   "key": "PART_OF",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.reads": {
+   "key": "READS",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.refers_to": {
+   "key": "REFERS_TO",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.related_to": {
+   "key": "RELATED_TO",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.relates_to_table": {
+   "key": "RELATES_TO_TABLE",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.serves_metric": {
+   "key": "SERVES_METRIC",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.stewarded_by": {
+   "key": "STEWARDED_BY",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.sub_unit_of": {
+   "key": "SUB_UNIT_OF",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.uses_table": {
+   "key": "USES_TABLE",
+   "kind": "relationship",
+   "status": "active"
+  },
+  "rel.writes": {
+   "key": "WRITES",
+   "kind": "relationship",
+   "status": "active"
+  }
+ }
+}

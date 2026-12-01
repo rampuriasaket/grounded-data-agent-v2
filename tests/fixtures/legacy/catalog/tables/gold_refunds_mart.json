@@ -1,0 +1,231 @@
+{
+  "name": "gold_refunds_mart",
+  "fqn": "gold_refunds_mart",
+  "kind": "mart",
+  "entity": "Refund",
+  "pk": "refund_id",
+  "classification": "CONFIDENTIAL_FINANCIAL",
+  "rows": "571",
+  "desc": "Returns and refunds (one row per returned order line). One order can have several refund rows, so aggregate to order grain before joining to orders.",
+  "columns": [
+    {
+      "name": "refund_id",
+      "type": "TEXT",
+      "desc": "Unique refund identifier",
+      "synonyms": [
+        "return id",
+        "rma number",
+        "reversal id"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "original_order_id",
+      "type": "TEXT",
+      "desc": "FK to gold_orders_mart.order_id",
+      "synonyms": [
+        "order id"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "order_item_id",
+      "type": "TEXT",
+      "desc": "FK to gold_sales_mart.order_item_id",
+      "synonyms": [
+        "line id"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "refund_date",
+      "type": "TEXT",
+      "desc": "Date the return was processed or requested",
+      "synonyms": [
+        "return date"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "return_ts",
+      "type": "TEXT",
+      "desc": "Timestamp of the return",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "refund_reason_code",
+      "type": "TEXT",
+      "desc": "Why the item was returned",
+      "synonyms": [
+        "return reason",
+        "why returned",
+        "rma reason"
+      ],
+      "pii": false,
+      "valueSyn": {
+        "DEFECTIVE_ITEM": [
+          "broken",
+          "damaged",
+          "dead on arrival",
+          "faulty"
+        ],
+        "BUYERS_REMORSE": [
+          "unwanted",
+          "changed mind"
+        ],
+        "WRONG_SIZE": [
+          "too tight",
+          "too loose",
+          "fit issue",
+          "wrong fit"
+        ],
+        "NOT_AS_DESCRIBED": [
+          "misleading",
+          "not as advertised"
+        ],
+        "GIFT_RETURN": [
+          "unwanted gift"
+        ],
+        "LATE_DELIVERY": [
+          "arrived late",
+          "too slow"
+        ]
+      }
+    },
+    {
+      "name": "quantity_returned",
+      "type": "INT",
+      "desc": "Units returned",
+      "synonyms": [
+        "returned units"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "refund_amount",
+      "type": "REAL",
+      "desc": "Money returned to the customer",
+      "synonyms": [
+        "returned money",
+        "refund dollars",
+        "chargeback amount"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "refund_status",
+      "type": "TEXT",
+      "desc": "Processing status of the refund",
+      "synonyms": [
+        "status"
+      ],
+      "pii": false,
+      "valueSyn": {
+        "PROCESSED": [
+          "settled",
+          "completed"
+        ],
+        "PENDING": [
+          "in review"
+        ],
+        "REJECTED": [
+          "denied",
+          "declined"
+        ]
+      }
+    },
+    {
+      "name": "return_channel",
+      "type": "TEXT",
+      "desc": "How the item came back",
+      "synonyms": [
+        "return method"
+      ],
+      "pii": false,
+      "valueSyn": {
+        "STORE": [
+          "in store",
+          "drop off"
+        ],
+        "MAIL": [
+          "shipped back",
+          "postal"
+        ]
+      }
+    },
+    {
+      "name": "is_full_refund",
+      "type": "TEXT",
+      "desc": "1 if refunds cover the whole order value",
+      "synonyms": [
+        "complete return"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    }
+  ],
+  "filters": [
+    {
+      "name": "processed_refunds_only",
+      "type": "mandatory",
+      "sql": "refund_status = 'PROCESSED'",
+      "aliases": [],
+      "id": "f_gold_refunds_mart_processed_refunds_only",
+      "description": ""
+    },
+    {
+      "name": "full_refund",
+      "type": "semantic",
+      "sql": "is_full_refund = 1",
+      "aliases": [
+        "complete return",
+        "100% returned",
+        "fully refunded"
+      ],
+      "id": "f_gold_refunds_mart_full_refund",
+      "description": ""
+    },
+    {
+      "name": "store_return",
+      "type": "semantic",
+      "sql": "return_channel = 'STORE'",
+      "aliases": [
+        "returned in store",
+        "in-store return"
+      ],
+      "id": "f_gold_refunds_mart_store_return",
+      "description": ""
+    },
+    {
+      "name": "mail_return",
+      "type": "semantic",
+      "sql": "return_channel = 'MAIL'",
+      "aliases": [
+        "mailed back",
+        "shipped back"
+      ],
+      "id": "f_gold_refunds_mart_mail_return",
+      "description": ""
+    }
+  ],
+  "ops": {
+    "owner": "Sarah Jenkins (VP Merchandising)",
+    "team": "Data Platform POS Squad",
+    "slack": "#retail-ops-thanksgiving",
+    "pagerduty": "PD_TG_REFUNDS_INGEST",
+    "sla": 60,
+    "job": "job_refunds_ingest",
+    "notes": [
+      "In-store POS drop-offs during Cyber Week cause a known spike in refunds between 08:00 and 11:00 EST.",
+      "Schema patch applied for stringified decimals from register gateway POS_US_EAST_04."
+    ]
+  }
+}

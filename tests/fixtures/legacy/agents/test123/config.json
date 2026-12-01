@@ -1,0 +1,50 @@
+{
+  "model": "claude-sonnet-5-5",
+  "source": "SQLite · retail.db",
+  "instructions": "You are a grounded data analyst. Answer only from governed tables in the ontology, resolve business terms first, and never project PII.",
+  "guard": {
+    "blockPii": true,
+    "requireGovernance": true,
+    "governanceMode": "warn",
+    "injectFilters": true,
+    "maxRows": 500
+  },
+  "suggestions": [],
+  "tables": [
+    "dim_date",
+    "gold_refunds_mart",
+    "gold_sales_mart"
+  ],
+  "name": "Test123",
+  "desc": "Test123",
+  "color": "#0369a1",
+  "disabled": {
+    "columns": [],
+    "filters": [],
+    "measures": [],
+    "joins": [],
+    "glossary": []
+  },
+  "extras": {
+    "filters": [],
+    "measures": [],
+    "glossary": [],
+    "joins": []
+  },
+  "samples": [
+    {
+      "question": "",
+      "sql": ""
+    }
+  ],
+  "evals": [
+    {
+      "id": "ev_9b88e3",
+      "question": "What are the top 5 refund reasons by refund amount, and what share of net revenue was refunded in Cyber Week?",
+      "sql": "WITH s AS (\n  SELECT order_item_id, SUM(CAST(net_line_amount AS REAL)) AS sales\n  FROM gold_sales_mart\n  WHERE order_date BETWEEN '2026-11-30' AND '2026-12-04'\n  GROUP BY order_item_id\n),\nr AS (\n  SELECT order_item_id, SUM(refund_amount) AS refunds\n  FROM gold_refunds_mart\n  GROUP BY order_item_id\n),\ntot AS (\n  SELECT SUM(COALESCE(r.refunds, 0)) AS total_refunds,\n         SUM(s.sales) - SUM(COALESCE(r.refunds, 0)) AS net_sales\n  FROM s LEFT JOIN r ON r.order_item_id = s.order_item_id\n),\nby_reason AS (\n  SELECT rr.refund_reason_code, SUM(rr.refund_amount) AS refund_amount\n  FROM gold_sales_mart s2\n  JOIN gold_refunds_mart rr ON rr.order_item_id = s2.order_item_id\n  WHERE s2.order_date BETWEEN '2026-11-30' AND '2026-12-04'\n  GROUP BY rr.refund_reason_code\n  ORDER BY refund_amount DESC\n  LIMIT 5\n)\nSELECT b.refund_reason_code,\n       ROUND(b.refund_amount, 2) AS refund_amount,\n       ROUND(t.total_refunds, 2) AS total_refunds,\n       ROUND(t.net_sales, 2) AS net_sales,\n       ROUND(t.total_refunds * 100.0 / t.net_sales, 2) AS refund_share_of_net_sales_pct\nFROM by_reason b CROSS JOIN tot t\nORDER BY b.refund_amount DESC",
+      "notes": "Drift regression (see docs/use_case_definition_drift.md). Pinned definitions: refunds attributed to the ORDER date; net revenue = sales after refunds (net_sales). Expected: refunds 16,924.18, net revenue 293,820.69, share 5.76%."
+    }
+  ],
+  "mcp_servers": [],
+  "id": "test123"
+}

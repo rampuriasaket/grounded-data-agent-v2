@@ -1,0 +1,75 @@
+<section id="architecture" style="background:#F6F4EE;color:#1B2430;font-family:'DM Sans', Arial, sans-serif;padding:64px 128px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<h1 style="font-size:50px;font-weight:700;line-height:1.1;color:#1B2430">Grounded deep agent: where the ontology and the KG sit</h1>
+<p style="font-size:26px;color:#4F5A67">The ontology is applied when the graph is built. The agent queries the graph at run time.</p>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:stretch;gap:12px">
+
+<div style="width:500px;display:flex;flex-direction:column;gap:14px;padding:24px;background:#FFFDF8;border:1px solid #DDD8CB;border-radius:16px">
+<p style="font-size:24px;font-weight:700;color:#4F5A67;letter-spacing:1px;text-transform:uppercase">Build time</p>
+<div style="display:flex;flex-direction:column;gap:6px;padding:14px;background:#E4E2F8;border:2px solid #4338CA;border-radius:12px">
+<p style="font-size:30px;font-weight:700;color:#2A2486">Ontology</p>
+<p style="font-size:24px;color:#1B2430">15 classes, 17 relations. Defines what may exist and how things may relate.</p>
+<p style="font-size:24px;color:#1B2430">Validates the KG. It is not in the agent’s prompt.</p>
+</div>
+<div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px">
+<x-shape kind="arrow-down" style="width:28px;height:36px;background:#4338CA"></x-shape>
+<p style="font-size:24px;font-weight:700;color:#2A2486">validates</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;padding:14px;background:#D3EAE4;border:2px solid #0F766E;border-radius:12px">
+<p style="font-size:30px;font-weight:700;color:#0B4F49">Knowledge Graph</p>
+<p style="font-size:24px;color:#1B2430">Instances in memory: semantic, data, ops and governance nodes.</p>
+<p style="font-size:24px;color:#1B2430">Built from the catalog, agent config and live feed.</p>
+<p style="font-size:24px;color:#1B2430">Rebuilt when any of them, or the ontology, changes.</p>
+</div>
+</div>
+
+<div style="width:40px;align-self:center"><x-shape kind="arrow-right" style="width:40px;height:40px;background:#0F766E"></x-shape></div>
+
+<div style="width:600px;display:flex;flex-direction:column;gap:10px;padding:24px;background:#FFFDF8;border:1px solid #DDD8CB;border-radius:16px">
+<p style="font-size:24px;font-weight:700;color:#4F5A67;letter-spacing:1px;text-transform:uppercase">Run time: deepagents</p>
+<div style="display:flex;flex-direction:column;gap:4px;padding:10px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="display:flex;flex-direction:row;align-items:center;gap:12px"><p style="font-size:30px;font-weight:700;color:#1B2430">Supervisor</p><p style="font-size:24px;font-weight:700;color:#F6F4EE;background:#1B2430;padding:2px 14px;border-radius:999px">DEEP AGENT · Sonnet</p></div>
+<p style="font-size:24px;color:#4F5A67">Classifies, delegates, runs the SQL</p>
+<p style="font-size:24px;color:#1B2430"><b style="color:#0B4F49">KG tools:</b> none, it delegates every lookup</p>
+<p style="font-size:24px;color:#1B2430"><b>Other:</b> run_database, evaluate_result</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:0 0 0 16px;border-left:4px solid #1B2430">
+<div style="display:flex;flex-direction:column;gap:4px;padding:10px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="display:flex;flex-direction:row;align-items:center;gap:12px"><p style="font-size:30px;font-weight:700;color:#1B2430">SQL Architect</p><p style="font-size:24px;font-weight:700;color:#1B2430;border:2px solid #1B2430;padding:0 14px;border-radius:999px">SUBAGENT · Sonnet</p></div>
+<p style="font-size:24px;color:#4F5A67">Resolves terms, writes the SQL</p>
+<p style="font-size:24px;color:#1B2430"><b style="color:#0B4F49">KG tools:</b> resolve_term, find_join_path, get_metric</p>
+<p style="font-size:24px;color:#1B2430"><b>Other:</b> get_sample_queries, validate_sql</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px;padding:10px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="display:flex;flex-direction:row;align-items:center;gap:12px"><p style="font-size:30px;font-weight:700;color:#1B2430">KG Explorer</p><p style="font-size:24px;font-weight:700;color:#1B2430;border:2px solid #1B2430;padding:0 14px;border-radius:999px">SUBAGENT · Haiku</p></div>
+<p style="font-size:24px;color:#4F5A67">Answers exploratory questions, no SQL</p>
+<p style="font-size:24px;color:#1B2430"><b style="color:#0B4F49">KG tools:</b> kg_search, kg_neighbors</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px;padding:10px 14px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px">
+<div style="display:flex;flex-direction:row;align-items:center;gap:12px"><p style="font-size:30px;font-weight:700;color:#1B2430">Data Ops</p><p style="font-size:24px;font-weight:700;color:#1B2430;border:2px solid #1B2430;padding:0 14px;border-radius:999px">SUBAGENT · Haiku</p></div>
+<p style="font-size:24px;color:#4F5A67">Checks health, owners, incidents</p>
+<p style="font-size:24px;color:#1B2430"><b style="color:#0B4F49">KG tools:</b> kg_neighbors</p>
+<p style="font-size:24px;color:#1B2430"><b style="color:#8A5A00">Live feed:</b> check_table_health</p>
+</div>
+</div>
+</div>
+
+<div style="width:40px;align-self:center"><x-shape kind="arrow-right" style="width:40px;height:40px;background:#4F5A67"></x-shape></div>
+
+<div style="width:400px;display:flex;flex-direction:column;gap:12px;padding:24px;background:#FFFDF8;border:2px dashed #7A8491;border-radius:16px">
+<p style="font-size:24px;font-weight:700;color:#4F5A67;letter-spacing:1px;text-transform:uppercase">Enforced in code</p>
+<div style="padding:12px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px"><p style="font-size:24px;color:#1B2430">SQL guard: read-only, allowed tables, no PII</p></div>
+<div style="padding:12px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px"><p style="font-size:24px;color:#1B2430">Mandatory filters injected into the SQL</p></div>
+<div style="padding:12px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px"><p style="font-size:24px;color:#1B2430">Health check forced if the model skips it</p></div>
+<div style="padding:12px;background:#FFFFFF;border:1px solid #DDD8CB;border-radius:12px"><p style="font-size:24px;color:#1B2430">Answer numbers come from the real rows</p></div>
+<p style="font-size:24px;color:#4F5A67">Models choose the next tool. Tools never decide meaning.</p>
+</div>
+
+</div>
+
+<p style="font-size:24px;color:#4F5A67">Synthetic data. KG search is keyword scoring, not vectors. Evaluator and formatter are single Haiku calls, not agents.</p>
+
+<aside>Left to right. Build time: the ontology is a YAML schema of 15 classes and 17 relations across four groups (data, semantic, ops, governance). The Knowledge Graph holds the instances, built from the catalog, the agent config and the live feed, and validated against the ontology. The ontology is not in the agent’s prompt; it shapes and validates the graph, and any change to it rebuilds the agent. Run time: a supervisor and three subagents run as a deepagents graph: the SQL Architect for data questions, the KG Explorer for exploratory questions, and Data Ops for health, owners and incidents. The supervisor itself has no KG tools and delegates every lookup. The subagents reach the KG only through tools (search, term resolution, join paths, neighbors). Semantics and operations sit in the same graph, which is the M6 idea. Data Ops reads the live feed file directly on every call so health is never stale. Guardrails are enforced in code, not in prompts. The ontology validates the graph but does not generate it: the mapping from catalog fields to classes lives in the builder code. Concept demo on synthetic data.</aside>
+</section>

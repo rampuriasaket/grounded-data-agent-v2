@@ -1,0 +1,24 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.idea/
+# SQLite: agents.db (app state, connections, agents, catalog) and retail.db (sample data) ARE checked in so a fresh clone is ready to run.
+# Only the per-machine conversation state is ignored.
+data/checkpoints.db*
+data/*.db-shm
+data/*.db-wal
+.DS_Store
+# onboarding: connection settings and the key that encrypts their passwords
+data/platform/connections.json
+data/platform/.secret_key
+
+# the one-time import archives the old files here
+data/_legacy_json/
+
+# per-machine secrets and leftovers
+data/platform/
+data/_legacy_json/
+data/graphs/**/.lock
+.env

@@ -1,0 +1,15 @@
+deepagents
+langchain
+langchain-anthropic
+langgraph
+langgraph-checkpoint-sqlite
+fastapi
+uvicorn[standard]
+networkx
+sqlglot
+python-dotenv
+pydantic
+pytest
+httpx
+psycopg[binary]
+cryptography

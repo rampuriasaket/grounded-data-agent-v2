@@ -1,0 +1,159 @@
+{
+  "name": "dim_products",
+  "fqn": "dim_products",
+  "kind": "dim",
+  "entity": "Product",
+  "pk": "product_id",
+  "classification": "INTERNAL_GENERAL",
+  "rows": "406",
+  "desc": "Product catalog: category hierarchy, brand, cost and list price.",
+  "columns": [
+    {
+      "name": "product_id",
+      "type": "TEXT",
+      "desc": "Unique product identifier",
+      "synonyms": [
+        "sku",
+        "item number",
+        "item id"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "sku",
+      "type": "TEXT",
+      "desc": "Merchandising SKU code",
+      "synonyms": [
+        "item code"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "product_name",
+      "type": "TEXT",
+      "desc": "Display name",
+      "synonyms": [
+        "item name",
+        "title"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "category",
+      "type": "TEXT",
+      "desc": "Top-level merchandise category",
+      "synonyms": [
+        "department",
+        "product line",
+        "merchandise group"
+      ],
+      "pii": false,
+      "valueSyn": {
+        "Electronics": [
+          "consumer tech",
+          "gadgets",
+          "audio video",
+          "tech"
+        ],
+        "Apparel": [
+          "clothing",
+          "garments",
+          "fashion"
+        ],
+        "Home & Kitchen": [
+          "home",
+          "kitchen",
+          "housewares"
+        ],
+        "Toys": [
+          "games",
+          "kids"
+        ],
+        "Beauty": [
+          "cosmetics",
+          "personal care"
+        ],
+        "Sports & Outdoors": [
+          "sports",
+          "outdoors",
+          "fitness"
+        ],
+        "Grocery & Gourmet": [
+          "grocery",
+          "food",
+          "gourmet"
+        ]
+      }
+    },
+    {
+      "name": "subcategory",
+      "type": "TEXT",
+      "desc": "Second-level category",
+      "synonyms": [
+        "sub category",
+        "product type"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "brand",
+      "type": "TEXT",
+      "desc": "Brand / manufacturer",
+      "synonyms": [
+        "manufacturer",
+        "label"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "unit_cost",
+      "type": "REAL",
+      "desc": "Landed cost per unit",
+      "synonyms": [
+        "cost",
+        "cogs"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "list_price",
+      "type": "REAL",
+      "desc": "Regular selling price",
+      "synonyms": [
+        "msrp",
+        "price"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "margin_pct",
+      "type": "TEXT",
+      "desc": "(list_price - unit_cost) / list_price",
+      "synonyms": [
+        "margin",
+        "gross margin"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    }
+  ],
+  "filters": [],
+  "ops": {
+    "owner": "Sarah Jenkins (VP Merchandising)",
+    "team": "Merchandising Analytics Squad",
+    "slack": "#retail-ops-merch",
+    "pagerduty": "",
+    "sla": 1560,
+    "job": "job_dims_daily",
+    "notes": [
+      "Product catalog synced daily from SAP ERP."
+    ]
+  }
+}

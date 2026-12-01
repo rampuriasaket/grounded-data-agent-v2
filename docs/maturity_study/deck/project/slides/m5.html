@@ -1,0 +1,21 @@
+<section id="m5" data-transition="fade" style="background:#F7F6F1;color:#161A2B;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:30px">
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:64px;font-weight:600;line-height:1.1">M5: exact and repeatable</h2>
+<div style="background:#161B30;border-radius:16px;padding:28px 36px;display:flex;flex-direction:column;gap:2px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.55;color:#E6E8F2">WHERE order_date BETWEEN '2026-11-30' AND '2026-12-04'   <span style="color:#8FD0A8">← from the glossary</span></p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.55;color:#E6E8F2">SUM(s.sales) - SUM(COALESCE(r.refunds, 0)) AS net_sales   <span style="color:#8FD0A8">← the metric</span></p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.55;color:#E6E8F2">SUM(COALESCE(r.refunds, 0)) * 100.0 /</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.55;color:#E6E8F2">  (SUM(s.sales) - SUM(COALESCE(r.refunds, 0))) AS pct_of_net</p>
+</div>
+<div style="display:flex;gap:28px">
+<div style="flex:1;background:#FCFBF8;border:1px solid #E2E0D8;border-radius:16px;padding:30px 34px;display:flex;flex-direction:column;gap:12px">
+<p style="font-size:32px;font-weight:600;color:#4F46E5">Right in 3 of 3 runs</p>
+<p style="font-size:28px;line-height:1.4;color:#161A2B">5.76%, 5.76% and 5.8% (the same figure, rounded). Top 5 reasons and net revenue of $293,820.69 exact.</p>
+</div>
+<div style="flex:1;background:#FCFBF8;border:1px solid #E2E0D8;border-radius:16px;padding:30px 34px;display:flex;flex-direction:column;gap:12px">
+<p style="font-size:32px;font-weight:600;color:#4F46E5">It used a definition, not a guess</p>
+<p style="font-size:28px;line-height:1.4;color:#161A2B">The same query also computed the before-refunds share. The governed metric told it which one is net revenue.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#5A6175">Grounding maturity study · 10 / 13 · annotations added; the SQL is the model’s own</p>
+<aside>Query from run 1, reformatted. All three M5 runs wrote the explicit Cyber Week dates they got from the glossary, attributed refunds to the order date, and divided by sales after refunds.</aside>
+</section>

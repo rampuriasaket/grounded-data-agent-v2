@@ -1,0 +1,58 @@
+<section id="maturity" style="background:#F6F4EE;color:#1B2430;font-family:'DM Sans', Arial, sans-serif;padding:96px 128px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="font-size:64px;font-weight:700;line-height:1.1;color:#1B2430">Domain Agent Maturity Model</h1>
+<p style="font-size:28px;color:#4F5A67">Each level adds something the one below cannot do. Teal marks where ontology and operations come in.</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;padding:12px 28px;background:#FFFDF8;border:1px solid #DDD8CB;border-radius:14px">
+<div style="width:96px;background:#1B2430;border-radius:999px;padding:6px 0"><p style="font-size:28px;font-weight:700;color:#F6F4EE;text-align:center">M1</p></div>
+<div style="width:560px"><p style="font-size:28px;font-weight:700;color:#1B2430">Table and column names, types</p></div>
+<div style="flex:1"><p style="font-size:28px;color:#2E3945">Writes SQL when the question uses schema words</p></div>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;padding:12px 28px;background:#FFFDF8;border:1px solid #DDD8CB;border-radius:14px">
+<div style="width:96px;background:#1B2430;border-radius:999px;padding:6px 0"><p style="font-size:28px;font-weight:700;color:#F6F4EE;text-align:center">M2</p></div>
+<div style="width:560px"><p style="font-size:28px;font-weight:700;color:#1B2430">Descriptions + vector search</p></div>
+<div style="flex:1"><p style="font-size:28px;color:#2E3945">Finds the right tables when wording differs</p></div>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;padding:12px 28px;background:#FFFDF8;border:1px solid #DDD8CB;border-radius:14px">
+<div style="width:96px;background:#1B2430;border-radius:999px;padding:6px 0"><p style="font-size:28px;font-weight:700;color:#F6F4EE;text-align:center">M3</p></div>
+<div style="width:560px"><p style="font-size:28px;font-weight:700;color:#1B2430">Joins, filters, sample queries</p></div>
+<div style="flex:1"><p style="font-size:28px;color:#2E3945">Gets join paths and conventions right</p></div>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;padding:12px 28px;background:#FFFDF8;border:1px solid #DDD8CB;border-radius:14px">
+<div style="width:96px;background:#1B2430;border-radius:999px;padding:6px 0"><p style="font-size:28px;font-weight:700;color:#F6F4EE;text-align:center">M4</p></div>
+<div style="width:560px"><p style="font-size:28px;font-weight:700;color:#1B2430">Glossary, selective synonyms</p></div>
+<div style="flex:1"><p style="font-size:28px;color:#2E3945">Maps business language the model cannot infer</p></div>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;padding:12px 28px;background:#D3EAE4;border:2px solid #0F766E;border-radius:14px">
+<div style="width:96px;background:#0F766E;border-radius:999px;padding:6px 0"><p style="font-size:28px;font-weight:700;color:#F6F4EE;text-align:center">M5</p></div>
+<div style="width:560px"><p style="font-size:28px;font-weight:700;color:#10312D">Ontology + knowledge graph</p></div>
+<div style="flex:1"><p style="font-size:28px;color:#10312D">Reasons over entities and relationships</p></div>
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;padding:12px 28px;background:#0F766E;border:2px solid #0F766E;border-radius:14px">
+<div style="width:96px;background:#F6F4EE;border-radius:999px;padding:6px 0"><p style="font-size:28px;font-weight:700;color:#0B4F49;text-align:center">M6</p></div>
+<div style="width:560px"><p style="font-size:28px;font-weight:700;color:#F6F4EE">Operations in the same ontology</p></div>
+<div style="flex:1"><p style="font-size:28px;color:#F6F4EE">Knows trust, owners, freshness, escalation</p></div>
+</div>
+
+</div>
+
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;padding:12px 28px;border:2px dashed #7A8491;border-radius:14px">
+<div style="width:96px"><p style="font-size:28px;font-weight:700;color:#4F5A67;text-align:center">Evals</p></div>
+<div style="flex:1"><p style="font-size:28px;color:#2E3945">Benchmarking runs at every level. It measures each step; it is not a rung.</p></div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:4px;padding:0 4px">
+<p style="font-size:24px;font-weight:700;color:#0F766E;letter-spacing:1px;text-transform:uppercase">The M6 test</p>
+<p style="font-size:30px;font-weight:500;color:#1B2430">“The revenue number looks wrong this morning. Why, and who do I tell?”</p>
+</div>
+
+<aside>One idea: each level is justified by what it adds over the one below. M1 to M4 are context depth. M5 adds semantics through an ontology and knowledge graph. M6 puts operational context (jobs, infrastructure, owners, freshness, escalation) in the same ontology, so the agent has one plane to look at. Evals apply at every level. The M6 test question cannot be answered by M1 to M5: they know what revenue means, not whether the pipeline ran or who owns it. Concept slide; the reference implementation uses synthetic data.</aside>
+</section>

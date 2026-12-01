@@ -1,0 +1,63 @@
+{
+  "name": "raw_inventory_snapshots",
+  "fqn": "raw_inventory_snapshots",
+  "kind": "raw",
+  "entity": "",
+  "pk": "",
+  "classification": "INTERNAL_GENERAL",
+  "rows": "4.6K",
+  "desc": "",
+  "columns": [
+    {
+      "name": "snapshot_date",
+      "type": "TEXT",
+      "desc": "",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "store_id",
+      "type": "TEXT",
+      "desc": "",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "product_id",
+      "type": "TEXT",
+      "desc": "",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "on_hand_units",
+      "type": "INTEGER",
+      "desc": "",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "reorder_point",
+      "type": "INTEGER",
+      "desc": "",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "on_order_units",
+      "type": "INTEGER",
+      "desc": "",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    }
+  ],
+  "filters": [],
+  "ops": {},
+  "connection": "c_49cae3"
+}

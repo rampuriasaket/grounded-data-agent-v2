@@ -1,0 +1,163 @@
+{
+  "@context": {
+    "tg": "https://retail.internal/metadata/thanksgiving2026#",
+    "name": "tg:name",
+    "type": "tg:type",
+    "data_classification": "tg:data_classification",
+    "contains_pii": "tg:contains_pii",
+    "pii_attributes": "tg:pii_attributes",
+    "domain_owner": "tg:domain_owner",
+    "platform_team": "tg:platform_team",
+    "slack_channel": "tg:slack_channel",
+    "pagerduty_service": "tg:pagerduty_service",
+    "freshness_sla_minutes": "tg:freshness_sla_minutes",
+    "operational_notes": "tg:operational_notes",
+    "materializedBy": {
+      "@type": "@id",
+      "@id": "tg:materializedBy"
+    },
+    "governedBy": {
+      "@type": "@id",
+      "@id": "tg:governedBy"
+    },
+    "hasExecutionIncident": {
+      "@type": "@id",
+      "@id": "tg:hasExecutionIncident"
+    },
+    "trackedIn": {
+      "@type": "@id",
+      "@id": "tg:trackedIn"
+    },
+    "mitigatedBy": {
+      "@type": "@id",
+      "@id": "tg:mitigatedBy"
+    }
+  },
+  "@graph": [
+    {
+      "@id": "urn:table:prod.thanksgiving.dim_customers",
+      "type": "Table",
+      "name": "dim_customers",
+      "data_classification": "PII_RESTRICTED",
+      "contains_pii": true,
+      "pii_attributes": [
+        "customer_email",
+        "shipping_address",
+        "phone_number"
+      ],
+      "domain_owner": "Sarah Jenkins (VP Merchandising)",
+      "platform_team": "Identity & Core Data Platform",
+      "slack_channel": "#ask-identity-data",
+      "freshness_sla_minutes": 1440,
+      "operational_notes": [
+        "Customer loyalty tiers refreshed nightly via batch snapshot from Braze/CDP.",
+        "PII hashing active on customer_email; raw plaintext access requires Databricks Unity Catalog elevation."
+      ]
+    },
+    {
+      "@id": "urn:table:prod.thanksgiving.dim_products",
+      "type": "Table",
+      "name": "dim_products",
+      "data_classification": "INTERNAL_GENERAL",
+      "contains_pii": false,
+      "domain_owner": "Sarah Jenkins (VP Merchandising)",
+      "platform_team": "Merchandising Analytics Squad",
+      "slack_channel": "#retail-ops-merch",
+      "freshness_sla_minutes": 1440,
+      "operational_notes": [
+        "Product catalog hierarchies synced daily from SAP ERP."
+      ]
+    },
+    {
+      "@id": "urn:table:prod.thanksgiving.gold_sales_mart",
+      "type": "Table",
+      "name": "gold_sales_mart",
+      "data_classification": "CONFIDENTIAL_FINANCIAL",
+      "contains_pii": false,
+      "domain_owner": "Sarah Jenkins (VP Merchandising)",
+      "platform_team": "Retail Ingestion & Marts Squad",
+      "slack_channel": "#retail-ops-thanksgiving",
+      "pagerduty_service": "PD_TG_SALES_ENGINE",
+      "freshness_sla_minutes": 120,
+      "materializedBy": "urn:job:tg_sales_daily_refresh",
+      "operational_notes": [
+        "Excludes canceled/test transactions automatically via TBox mandatory filter.",
+        "POS store data partitions stream with up to a 45-minute arrival lag; e-commerce orders are near-real-time."
+      ]
+    },
+    {
+      "@id": "urn:table:prod.thanksgiving.gold_refunds_mart",
+      "type": "Table",
+      "name": "gold_refunds_mart",
+      "data_classification": "CONFIDENTIAL_FINANCIAL",
+      "contains_pii": false,
+      "domain_owner": "Sarah Jenkins (VP Merchandising)",
+      "platform_team": "Data Platform POS Squad",
+      "slack_channel": "#retail-ops-thanksgiving",
+      "pagerduty_service": "PD_TG_REFUNDS_INGEST",
+      "freshness_sla_minutes": 60,
+      "materializedBy": "urn:job:tg_refunds_hourly_ingest",
+      "operational_notes": [
+        "In-store POS drop-offs during Cyber Week produce a known spike in batch refunds between 08:00 and 11:00 EST.",
+        "Active schema patch applied on 2026-11-27 to handle stringified decimals from Register Gateway POS_US_EAST_04."
+      ]
+    },
+    {
+      "@id": "urn:job:tg_sales_daily_refresh",
+      "type": "Job",
+      "name": "Thanksgiving Sales Daily Mart Aggregation",
+      "engine": "Databricks Photon Workflows",
+      "last_run_status": "SUCCESS",
+      "last_run_timestamp": "2026-11-27T04:15:00Z",
+      "governedBy": "urn:schedule:cron_daily_02_00"
+    },
+    {
+      "@id": "urn:job:tg_refunds_hourly_ingest",
+      "type": "Job",
+      "name": "Thanksgiving Hourly POS & Digital Refunds Ingestion",
+      "engine": "Databricks Photon Workflows",
+      "last_run_status": "FAILED",
+      "last_run_timestamp": "2026-11-27T08:14:22Z",
+      "governedBy": "urn:schedule:cron_hourly",
+      "hasExecutionIncident": "urn:incident:INC-89211"
+    },
+    {
+      "@id": "urn:schedule:cron_daily_02_00",
+      "type": "Schedule",
+      "cron_expression": "0 2 * * *",
+      "timezone": "America/New_York"
+    },
+    {
+      "@id": "urn:schedule:cron_hourly",
+      "type": "Schedule",
+      "cron_expression": "0 * * * *",
+      "timezone": "America/New_York"
+    },
+    {
+      "@id": "urn:incident:INC-89211",
+      "type": "Incident",
+      "severity": "P1",
+      "status": "OPEN",
+      "error_type": "SchemaMismatchException",
+      "error_message": "Unexpected string payload in field 'refund_amount' from Register Gateway POS_US_EAST_04",
+      "created_at": "2026-11-27T08:16:05Z",
+      "trackedIn": "urn:ticket:DATA-4092",
+      "mitigatedBy": "urn:runbook:tg-pos-refund-recovery"
+    },
+    {
+      "@id": "urn:ticket:DATA-4092",
+      "type": "Ticket",
+      "system": "Jira",
+      "key": "DATA-4092",
+      "summary": "Fix schema mismatch in tg_refunds_hourly_ingest job",
+      "assigned_team": "Data Platform On-Call",
+      "ticket_status": "IN_PROGRESS"
+    },
+    {
+      "@id": "urn:runbook:tg-pos-refund-recovery",
+      "type": "Runbook",
+      "url": "https://wiki.retail.internal/ops/runbooks/tg2026-refund-quarantine-recovery.md",
+      "action_summary": "Quarantine bad POS JSON records to DLQ, enable permissive casting in DLT pipeline, trigger manual catchup backfill."
+    }
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "name": "gold_orders_mart",
+  "fqn": "gold_orders_mart",
+  "kind": "mart",
+  "entity": "Order",
+  "pk": "order_id",
+  "classification": "CONFIDENTIAL_FINANCIAL",
+  "rows": "4.8K",
+  "desc": "Order-header grain (one row per order): totals, channel, customer, promo. Use for order counts, AOV and revenue. Includes test and cancelled orders; mandatory filters remove them.",
+  "columns": [
+    {
+      "name": "order_id",
+      "type": "TEXT",
+      "desc": "Unique order identifier",
+      "synonyms": [
+        "order number",
+        "receipt id",
+        "transaction id",
+        "order #"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "order_date",
+      "type": "TEXT",
+      "desc": "Calendar date the order was placed (YYYY-MM-DD)",
+      "synonyms": [
+        "purchase date",
+        "sale date",
+        "checkout date"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "order_ts",
+      "type": "TEXT",
+      "desc": "Timestamp the order was placed",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "customer_id",
+      "type": "TEXT",
+      "desc": "FK to dim_customers; NULL for guest checkouts",
+      "synonyms": [
+        "shopper id",
+        "account id",
+        "member id"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "store_id",
+      "type": "TEXT",
+      "desc": "FK to dim_stores; NULL for web / app orders",
+      "synonyms": [
+        "location id"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "channel_type",
+      "type": "TEXT",
+      "desc": "Sales route",
+      "synonyms": [
+        "channel",
+        "sales route",
+        "medium"
+      ],
+      "pii": false,
+      "valueSyn": {
+        "RETAIL_STORE": [
+          "store",
+          "physical",
+          "register",
+          "in-store"
+        ],
+        "WEB": [
+          "website",
+          "desktop",
+          "dotcom"
+        ],
+        "MOBILE_APP": [
+          "ios",
+          "android",
+          "app"
+        ]
+      }
+    },
+    {
+      "name": "utm_channel",
+      "type": "TEXT",
+      "desc": "Marketing channel credited for digital orders (NULL for store orders)",
+      "synonyms": [
+        "attribution channel",
+        "traffic source",
+        "marketing channel"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "promo_code",
+      "type": "TEXT",
+      "desc": "Promotion code applied, if any",
+      "synonyms": [
+        "coupon",
+        "discount code"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "order_status",
+      "type": "TEXT",
+      "desc": "Fulfilment status",
+      "synonyms": [
+        "status"
+      ],
+      "pii": false,
+      "valueSyn": {
+        "COMPLETED": [
+          "done",
+          "fulfilled"
+        ],
+        "SHIPPED": [
+          "in transit"
+        ],
+        "DELIVERED": [
+          "arrived"
+        ],
+        "CANCELLED": [
+          "canceled",
+          "voided"
+        ],
+        "PENDING": [
+          "not yet shipped",
+          "processing"
+        ]
+      }
+    },
+    {
+      "name": "is_test_transaction",
+      "type": "INT",
+      "desc": "1 if QA / synthetic order",
+      "synonyms": [
+        "qa record",
+        "test order"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "line_count",
+      "type": "TEXT",
+      "desc": "Number of line items in the order",
+      "synonyms": [
+        "lines",
+        "items per order"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "units",
+      "type": "TEXT",
+      "desc": "Total units across all lines",
+      "synonyms": [
+        "quantity",
+        "items"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "gross_amount",
+      "type": "TEXT",
+      "desc": "Pre-discount value of the order at list price",
+      "synonyms": [
+        "gmv",
+        "list value",
+        "gross merchandise value"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "discount_applied_amount",
+      "type": "TEXT",
+      "desc": "Total discount applied to the order",
+      "synonyms": [
+        "discount",
+        "markdown"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "order_total",
+      "type": "TEXT",
+      "desc": "Amount the customer paid for the order after discounts, before refunds",
+      "synonyms": [
+        "gross sales",
+        "revenue",
+        "sales",
+        "topline",
+        "order value",
+        "total spend"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    }
+  ],
+  "filters": [
+    {
+      "name": "exclude_qa_records",
+      "type": "mandatory",
+      "sql": "is_test_transaction = 0",
+      "aliases": [],
+      "id": "f_gold_orders_mart_exclude_qa_records",
+      "description": ""
+    },
+    {
+      "name": "valid_checkout_statuses",
+      "type": "mandatory",
+      "sql": "order_status IN ('COMPLETED', 'SHIPPED', 'DELIVERED')",
+      "aliases": [],
+      "id": "f_gold_orders_mart_valid_checkout_statuses",
+      "description": ""
+    },
+    {
+      "name": "campaign_date_bounds",
+      "type": "mandatory",
+      "sql": "order_date BETWEEN '2026-11-19' AND '2026-12-26'",
+      "aliases": [],
+      "id": "f_gold_orders_mart_campaign_date_bounds",
+      "description": ""
+    },
+    {
+      "name": "digital_channel",
+      "type": "semantic",
+      "sql": "channel_type IN ('WEB', 'MOBILE_APP')",
+      "aliases": [
+        "online",
+        "web",
+        "app",
+        "ecommerce",
+        "dotcom",
+        "digital"
+      ],
+      "id": "f_gold_orders_mart_digital_channel",
+      "description": ""
+    },
+    {
+      "name": "physical_store",
+      "type": "semantic",
+      "sql": "channel_type = 'RETAIL_STORE'",
+      "aliases": [
+        "brick and mortar",
+        "in store",
+        "retail location",
+        "pos",
+        "stores"
+      ],
+      "id": "f_gold_orders_mart_physical_store",
+      "description": ""
+    },
+    {
+      "name": "promotional_order",
+      "type": "semantic",
+      "sql": "discount_applied_amount > 0 AND promo_code IS NOT NULL",
+      "aliases": [
+        "discounted",
+        "holiday deal",
+        "promo applied",
+        "on sale",
+        "promotional"
+      ],
+      "id": "f_gold_orders_mart_promotional_order",
+      "description": ""
+    },
+    {
+      "name": "guest_checkout",
+      "type": "semantic",
+      "sql": "customer_id IS NULL",
+      "aliases": [
+        "guest",
+        "anonymous",
+        "no account"
+      ],
+      "id": "f_gold_orders_mart_guest_checkout",
+      "description": ""
+    },
+    {
+      "name": "high_value_order",
+      "type": "semantic",
+      "sql": "order_total >= 250",
+      "aliases": [
+        "big ticket",
+        "large order",
+        "high value"
+      ],
+      "id": "f_gold_orders_mart_high_value_order",
+      "description": ""
+    }
+  ],
+  "ops": {
+    "owner": "Sarah Jenkins (VP Merchandising)",
+    "team": "Retail Ingestion & Marts Squad",
+    "slack": "#retail-ops-thanksgiving",
+    "pagerduty": "PD_TG_SALES_ENGINE",
+    "sla": 1560,
+    "job": "job_sales_marts",
+    "notes": [
+      "POS store data streams in with up to a 45-minute arrival lag; e-commerce orders are near-real-time.",
+      "Excludes nothing: test and cancelled orders are removed by the mandatory filters."
+    ]
+  }
+}

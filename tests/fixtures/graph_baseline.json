@@ -1,0 +1,7952 @@
+{
+"customer_loyalty": {
+"edges": [
+[
+"g:Active customer",
+"c:dim_customers.customer_id",
+"refersTo",
+"refersTo"
+],
+[
+"g:Active customer",
+"c:gold_orders_mart.customer_id",
+"refersTo",
+"refersTo"
+],
+[
+"g:Active customer",
+"c:gold_sales_mart.customer_id",
+"refersTo",
+"refersTo"
+],
+[
+"g:Active customer",
+"t:dim_customers",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Active customer",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"c:dim_date.is_black_friday",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"c:gold_orders_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"c:gold_sales_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday weekend",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday weekend",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Campaign window",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Campaign window",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Monday",
+"c:dim_date.is_cyber_monday",
+"refersTo",
+"refersTo"
+],
+[
+"g:Cyber Monday",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Monday",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Week",
+"c:dim_date.campaign_phase",
+"refersTo",
+"refersTo"
+],
+[
+"g:Cyber Week",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Digital",
+"c:gold_orders_mart.channel_type",
+"refersTo",
+"refersTo"
+],
+[
+"g:Digital",
+"c:gold_sales_mart.channel_type",
+"refersTo",
+"refersTo"
+],
+[
+"g:Digital",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Digital",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Doorbuster",
+"t:dim_products",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Doorbuster",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Gross vs. net sales",
+"c:gold_orders_mart.order_total",
+"refersTo",
+"refersTo"
+],
+[
+"g:Gross vs. net sales",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:ROAS",
+"c:gold_orders_mart.order_total",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"c:gold_orders_mart.utm_channel",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"c:gold_sales_mart.utm_channel",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Refund attribution",
+"c:gold_orders_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Refund attribution",
+"c:gold_sales_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Refund attribution",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Repeat customer",
+"t:dim_customers",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Repeat customer",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"c:dim_date.is_thanksgiving_week",
+"refersTo",
+"refersTo"
+],
+[
+"g:Thanksgiving week",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:VIP",
+"c:dim_customers.loyalty_tier",
+"refersTo",
+"refersTo"
+],
+[
+"g:VIP",
+"t:dim_customers",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"j:job_dims_daily",
+"dj:job_dims_daily",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"j:job_sales_marts",
+"dj:job_sales_marts",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"m:active_customers",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:aov",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:attributed_revenue",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:discount_rate",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:discounts",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:gmv",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:gross_sales",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:orders",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:orders_per_customer",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:promo_orders",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:promo_revenue",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:repeat_customer_rate",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:revenue_per_customer",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:store_orders",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:units_sold",
+"t:gold_sales_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"sq:0",
+"t:dim_customers",
+"usesTable",
+"usesTable"
+],
+[
+"sq:1",
+"t:dim_customers",
+"usesTable",
+"usesTable"
+],
+[
+"sq:1",
+"t:gold_orders_mart",
+"usesTable",
+"usesTable"
+],
+[
+"t:dim_customers",
+"c:dim_customers.city",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.customer_email",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.customer_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.first_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.last_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.loyalty_tier",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.marketing_opt_in",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.phone_number",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.shipping_address",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.signup_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.state",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"d:dim_customers",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_customers",
+"f:dim_customers.exclude_qa_customer",
+"hasFilter",
+"mandatory"
+],
+[
+"t:dim_customers",
+"j:job_dims_daily",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:dim_date",
+"c:dim_date.campaign_phase",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.date_key",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.day_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.day_of_week_num",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.full_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_black_friday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_cyber_monday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_small_business_saturday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_thanksgiving_day",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_thanksgiving_week",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_weekend",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"d:dim_date",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_products",
+"c:dim_products.brand",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.category",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.list_price",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.margin_pct",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.product_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.product_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.sku",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.subcategory",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.unit_cost",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"d:dim_products",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_products",
+"j:job_dims_daily",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.channel_type",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.customer_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.discount_applied_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.gross_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.is_test_transaction",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.line_count",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_status",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_total",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_ts",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.promo_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.store_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.units",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.utm_channel",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"d:gold_orders_mart",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.campaign_date_bounds",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.digital_channel",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.exclude_qa_records",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.guest_checkout",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.high_value_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.physical_store",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.promotional_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.valid_checkout_statuses",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_orders_mart",
+"j:job_sales_marts",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_orders_mart",
+"t:dim_customers",
+"joinsTo",
+"placedBy"
+],
+[
+"t:gold_orders_mart",
+"t:dim_date",
+"joinsTo",
+"placedOn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.channel_type",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.customer_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.discount_applied_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.gross_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.is_test_transaction",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.net_line_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_item_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_status",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_ts",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.product_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.promo_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.quantity",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.store_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.unit_price",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.utm_channel",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"d:gold_sales_mart",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.campaign_date_bounds",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.digital_channel",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.exclude_qa_records",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.physical_store",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.promotional_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.valid_checkout_statuses",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"j:job_sales_marts",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_sales_mart",
+"t:dim_customers",
+"joinsTo",
+"placedBy"
+],
+[
+"t:gold_sales_mart",
+"t:dim_date",
+"joinsTo",
+"placedOn"
+],
+[
+"t:gold_sales_mart",
+"t:dim_products",
+"joinsTo",
+"containsProduct"
+],
+[
+"t:gold_sales_mart",
+"t:gold_orders_mart",
+"joinsTo",
+"partOf"
+]
+],
+"nodes": {
+"c:dim_customers.city": [
+"Column",
+"city",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.customer_email": [
+"Column",
+"customer_email",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.customer_id": [
+"Column",
+"customer_id",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.first_name": [
+"Column",
+"first_name",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.last_name": [
+"Column",
+"last_name",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.loyalty_tier": [
+"Column",
+"loyalty_tier",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.marketing_opt_in": [
+"Column",
+"marketing_opt_in",
+"dim_customers \u00b7 INT"
+],
+"c:dim_customers.phone_number": [
+"Column",
+"phone_number",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.shipping_address": [
+"Column",
+"shipping_address",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.signup_date": [
+"Column",
+"signup_date",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.state": [
+"Column",
+"state",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_date.campaign_phase": [
+"Column",
+"campaign_phase",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.date_key": [
+"Column",
+"date_key",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.day_name": [
+"Column",
+"day_name",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.day_of_week_num": [
+"Column",
+"day_of_week_num",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.full_date": [
+"Column",
+"full_date",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_black_friday": [
+"Column",
+"is_black_friday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_cyber_monday": [
+"Column",
+"is_cyber_monday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_small_business_saturday": [
+"Column",
+"is_small_business_saturday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_thanksgiving_day": [
+"Column",
+"is_thanksgiving_day",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_thanksgiving_week": [
+"Column",
+"is_thanksgiving_week",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_weekend": [
+"Column",
+"is_weekend",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_products.brand": [
+"Column",
+"brand",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.category": [
+"Column",
+"category",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.list_price": [
+"Column",
+"list_price",
+"dim_products \u00b7 REAL"
+],
+"c:dim_products.margin_pct": [
+"Column",
+"margin_pct",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.product_id": [
+"Column",
+"product_id",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.product_name": [
+"Column",
+"product_name",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.sku": [
+"Column",
+"sku",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.subcategory": [
+"Column",
+"subcategory",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.unit_cost": [
+"Column",
+"unit_cost",
+"dim_products \u00b7 REAL"
+],
+"c:gold_orders_mart.channel_type": [
+"Column",
+"channel_type",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.customer_id": [
+"Column",
+"customer_id",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.discount_applied_amount": [
+"Column",
+"discount_applied_amount",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.gross_amount": [
+"Column",
+"gross_amount",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.is_test_transaction": [
+"Column",
+"is_test_transaction",
+"gold_orders_mart \u00b7 INT"
+],
+"c:gold_orders_mart.line_count": [
+"Column",
+"line_count",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_date": [
+"Column",
+"order_date",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_id": [
+"Column",
+"order_id",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_status": [
+"Column",
+"order_status",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_total": [
+"Column",
+"order_total",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_ts": [
+"Column",
+"order_ts",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.promo_code": [
+"Column",
+"promo_code",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.store_id": [
+"Column",
+"store_id",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.units": [
+"Column",
+"units",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.utm_channel": [
+"Column",
+"utm_channel",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.channel_type": [
+"Column",
+"channel_type",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.customer_id": [
+"Column",
+"customer_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.discount_applied_amount": [
+"Column",
+"discount_applied_amount",
+"gold_sales_mart \u00b7 REAL"
+],
+"c:gold_sales_mart.gross_amount": [
+"Column",
+"gross_amount",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.is_test_transaction": [
+"Column",
+"is_test_transaction",
+"gold_sales_mart \u00b7 INT"
+],
+"c:gold_sales_mart.net_line_amount": [
+"Column",
+"net_line_amount",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_date": [
+"Column",
+"order_date",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_id": [
+"Column",
+"order_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_item_id": [
+"Column",
+"order_item_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_status": [
+"Column",
+"order_status",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_ts": [
+"Column",
+"order_ts",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.product_id": [
+"Column",
+"product_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.promo_code": [
+"Column",
+"promo_code",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.quantity": [
+"Column",
+"quantity",
+"gold_sales_mart \u00b7 INT"
+],
+"c:gold_sales_mart.store_id": [
+"Column",
+"store_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.unit_price": [
+"Column",
+"unit_price",
+"gold_sales_mart \u00b7 REAL"
+],
+"c:gold_sales_mart.utm_channel": [
+"Column",
+"utm_channel",
+"gold_sales_mart \u00b7 TEXT"
+],
+"d:dim_customers": [
+"DataOps",
+"Data Ops \u00b7 dim_customers",
+"HEALTHY"
+],
+"d:dim_date": [
+"DataOps",
+"Data Ops \u00b7 dim_date",
+"HEALTHY"
+],
+"d:dim_products": [
+"DataOps",
+"Data Ops \u00b7 dim_products",
+"HEALTHY"
+],
+"d:gold_orders_mart": [
+"DataOps",
+"Data Ops \u00b7 gold_orders_mart",
+"HEALTHY"
+],
+"d:gold_sales_mart": [
+"DataOps",
+"Data Ops \u00b7 gold_sales_mart",
+"HEALTHY"
+],
+"dj:job_dims_daily": [
+"DataOps",
+"Data Ops \u00b7 Daily Dimension Refresh",
+"HEALTHY"
+],
+"dj:job_sales_marts": [
+"DataOps",
+"Data Ops \u00b7 Daily Sales & Orders Mart Build",
+"HEALTHY"
+],
+"f:dim_customers.exclude_qa_customer": [
+"Filter",
+"exclude_qa_customer",
+"mandatory"
+],
+"f:gold_orders_mart.campaign_date_bounds": [
+"Filter",
+"campaign_date_bounds",
+"mandatory"
+],
+"f:gold_orders_mart.digital_channel": [
+"Filter",
+"digital_channel",
+"semantic"
+],
+"f:gold_orders_mart.exclude_qa_records": [
+"Filter",
+"exclude_qa_records",
+"mandatory"
+],
+"f:gold_orders_mart.guest_checkout": [
+"Filter",
+"guest_checkout",
+"semantic"
+],
+"f:gold_orders_mart.high_value_order": [
+"Filter",
+"high_value_order",
+"semantic"
+],
+"f:gold_orders_mart.physical_store": [
+"Filter",
+"physical_store",
+"semantic"
+],
+"f:gold_orders_mart.promotional_order": [
+"Filter",
+"promotional_order",
+"semantic"
+],
+"f:gold_orders_mart.valid_checkout_statuses": [
+"Filter",
+"valid_checkout_statuses",
+"mandatory"
+],
+"f:gold_sales_mart.campaign_date_bounds": [
+"Filter",
+"campaign_date_bounds",
+"mandatory"
+],
+"f:gold_sales_mart.digital_channel": [
+"Filter",
+"digital_channel",
+"semantic"
+],
+"f:gold_sales_mart.exclude_qa_records": [
+"Filter",
+"exclude_qa_records",
+"mandatory"
+],
+"f:gold_sales_mart.physical_store": [
+"Filter",
+"physical_store",
+"semantic"
+],
+"f:gold_sales_mart.promotional_order": [
+"Filter",
+"promotional_order",
+"semantic"
+],
+"f:gold_sales_mart.valid_checkout_statuses": [
+"Filter",
+"valid_checkout_statuses",
+"mandatory"
+],
+"g:Active customer": [
+"GlossaryTerm",
+"Active customer",
+"glossary"
+],
+"g:Black Friday": [
+"GlossaryTerm",
+"Black Friday",
+"glossary"
+],
+"g:Black Friday weekend": [
+"GlossaryTerm",
+"Black Friday weekend",
+"glossary"
+],
+"g:Campaign window": [
+"GlossaryTerm",
+"Campaign window",
+"glossary"
+],
+"g:Cyber Monday": [
+"GlossaryTerm",
+"Cyber Monday",
+"glossary"
+],
+"g:Cyber Week": [
+"GlossaryTerm",
+"Cyber Week",
+"glossary"
+],
+"g:Digital": [
+"GlossaryTerm",
+"Digital",
+"glossary"
+],
+"g:Doorbuster": [
+"GlossaryTerm",
+"Doorbuster",
+"glossary"
+],
+"g:Gross vs. net sales": [
+"GlossaryTerm",
+"Gross vs. net sales",
+"glossary"
+],
+"g:ROAS": [
+"GlossaryTerm",
+"ROAS",
+"glossary"
+],
+"g:Refund attribution": [
+"GlossaryTerm",
+"Refund attribution",
+"glossary"
+],
+"g:Repeat customer": [
+"GlossaryTerm",
+"Repeat customer",
+"glossary"
+],
+"g:Thanksgiving week": [
+"GlossaryTerm",
+"Thanksgiving week",
+"glossary"
+],
+"g:VIP": [
+"GlossaryTerm",
+"VIP",
+"glossary"
+],
+"j:job_dims_daily": [
+"Job",
+"Daily Dimension Refresh",
+"Databricks Photon Workflows"
+],
+"j:job_sales_marts": [
+"Job",
+"Daily Sales & Orders Mart Build",
+"Databricks Photon Workflows"
+],
+"m:active_customers": [
+"Metric",
+"active_customers",
+"measure"
+],
+"m:aov": [
+"Metric",
+"aov",
+"measure"
+],
+"m:attributed_revenue": [
+"Metric",
+"attributed_revenue",
+"measure"
+],
+"m:discount_rate": [
+"Metric",
+"discount_rate",
+"measure"
+],
+"m:discounts": [
+"Metric",
+"discounts",
+"measure"
+],
+"m:gmv": [
+"Metric",
+"gmv",
+"measure"
+],
+"m:gross_sales": [
+"Metric",
+"gross_sales",
+"measure"
+],
+"m:orders": [
+"Metric",
+"orders",
+"measure"
+],
+"m:orders_per_customer": [
+"Metric",
+"orders_per_customer",
+"measure"
+],
+"m:promo_orders": [
+"Metric",
+"promo_orders",
+"measure"
+],
+"m:promo_revenue": [
+"Metric",
+"promo_revenue",
+"measure"
+],
+"m:repeat_customer_rate": [
+"Metric",
+"repeat_customer_rate",
+"measure"
+],
+"m:revenue_per_customer": [
+"Metric",
+"revenue_per_customer",
+"measure"
+],
+"m:store_orders": [
+"Metric",
+"store_orders",
+"measure"
+],
+"m:units_sold": [
+"Metric",
+"units_sold",
+"measure"
+],
+"sq:0": [
+"SampleQuery",
+"Customers per loyalty tier",
+"sample query"
+],
+"sq:1": [
+"SampleQuery",
+"Average order value by loyalty tier",
+"sample query"
+],
+"t:dim_customers": [
+"Table",
+"dim_customers",
+"Customer \u00b7 dim"
+],
+"t:dim_date": [
+"Table",
+"dim_date",
+"Date \u00b7 dim"
+],
+"t:dim_products": [
+"Table",
+"dim_products",
+"Product \u00b7 dim"
+],
+"t:gold_orders_mart": [
+"Table",
+"gold_orders_mart",
+"Order \u00b7 mart"
+],
+"t:gold_sales_mart": [
+"Table",
+"gold_sales_mart",
+"OrderLine \u00b7 mart"
+]
+}
+},
+"marketing_promotions": {
+"edges": [
+[
+"g:Active customer",
+"c:gold_orders_mart.customer_id",
+"refersTo",
+"refersTo"
+],
+[
+"g:Active customer",
+"c:gold_sales_mart.customer_id",
+"refersTo",
+"refersTo"
+],
+[
+"g:Active customer",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"c:dim_date.is_black_friday",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"c:gold_orders_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"c:gold_sales_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday weekend",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday weekend",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Campaign window",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Campaign window",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Monday",
+"c:dim_date.is_cyber_monday",
+"refersTo",
+"refersTo"
+],
+[
+"g:Cyber Monday",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Monday",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Week",
+"c:dim_date.campaign_phase",
+"refersTo",
+"refersTo"
+],
+[
+"g:Cyber Week",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Digital",
+"c:gold_orders_mart.channel_type",
+"refersTo",
+"refersTo"
+],
+[
+"g:Digital",
+"c:gold_sales_mart.channel_type",
+"refersTo",
+"refersTo"
+],
+[
+"g:Digital",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Digital",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Doorbuster",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Gross vs. net sales",
+"c:gold_orders_mart.order_total",
+"refersTo",
+"refersTo"
+],
+[
+"g:Gross vs. net sales",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:ROAS",
+"c:fact_ad_spend.channel",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"c:fact_ad_spend.spend",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"c:gold_orders_mart.order_total",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"c:gold_orders_mart.utm_channel",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"c:gold_sales_mart.utm_channel",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"t:fact_ad_spend",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:ROAS",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Refund attribution",
+"c:gold_orders_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Refund attribution",
+"c:gold_sales_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Refund attribution",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Repeat customer",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"c:dim_date.is_thanksgiving_week",
+"refersTo",
+"refersTo"
+],
+[
+"g:Thanksgiving week",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"j:job_ad_spend_daily",
+"dj:job_ad_spend_daily",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"j:job_dims_daily",
+"dj:job_dims_daily",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"j:job_sales_marts",
+"dj:job_sales_marts",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"m:active_customers",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:ad_spend",
+"t:fact_ad_spend",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:aov",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:attributed_revenue",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:clicks",
+"t:fact_ad_spend",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:cpa",
+"t:fact_ad_spend",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:cpa",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:ctr",
+"t:fact_ad_spend",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:discount_rate",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:discounts",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:gmv",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:gross_sales",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:impressions",
+"t:fact_ad_spend",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:orders",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:orders_per_customer",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:promo_orders",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:promo_revenue",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:repeat_customer_rate",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:revenue_per_customer",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:roas",
+"t:fact_ad_spend",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:roas",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:store_orders",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:units_sold",
+"t:gold_sales_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"sq:0",
+"t:gold_orders_mart",
+"usesTable",
+"usesTable"
+],
+[
+"sq:1",
+"t:fact_ad_spend",
+"usesTable",
+"usesTable"
+],
+[
+"t:dim_date",
+"c:dim_date.campaign_phase",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.date_key",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.day_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.day_of_week_num",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.full_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_black_friday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_cyber_monday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_small_business_saturday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_thanksgiving_day",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_thanksgiving_week",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_weekend",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"d:dim_date",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.channel_scope",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.discount_type",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.discount_value",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.end_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.min_spend",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.promo_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.promo_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.start_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"d:dim_promotions",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_promotions",
+"j:job_dims_daily",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:fact_ad_spend",
+"c:fact_ad_spend.campaign_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_ad_spend",
+"c:fact_ad_spend.channel",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_ad_spend",
+"c:fact_ad_spend.clicks",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_ad_spend",
+"c:fact_ad_spend.geo_region",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_ad_spend",
+"c:fact_ad_spend.impressions",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_ad_spend",
+"c:fact_ad_spend.spend",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_ad_spend",
+"c:fact_ad_spend.spend_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_ad_spend",
+"d:fact_ad_spend",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:fact_ad_spend",
+"j:job_ad_spend_daily",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:fact_ad_spend",
+"t:dim_date",
+"joinsTo",
+"spentOn"
+],
+[
+"t:fact_ad_spend",
+"t:gold_orders_mart",
+"joinsTo",
+"attributionLink"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.channel_type",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.customer_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.discount_applied_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.gross_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.is_test_transaction",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.line_count",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_status",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_total",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_ts",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.promo_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.store_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.units",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.utm_channel",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"d:gold_orders_mart",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.campaign_date_bounds",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.digital_channel",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.exclude_qa_records",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.guest_checkout",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.high_value_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.physical_store",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.promotional_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.valid_checkout_statuses",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_orders_mart",
+"j:job_sales_marts",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_orders_mart",
+"t:dim_date",
+"joinsTo",
+"placedOn"
+],
+[
+"t:gold_orders_mart",
+"t:dim_promotions",
+"joinsTo",
+"usedPromo"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.channel_type",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.customer_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.discount_applied_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.gross_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.is_test_transaction",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.net_line_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_item_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_status",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_ts",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.product_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.promo_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.quantity",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.store_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.unit_price",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.utm_channel",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"d:gold_sales_mart",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.campaign_date_bounds",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.digital_channel",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.exclude_qa_records",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.physical_store",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.promotional_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.valid_checkout_statuses",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"j:job_sales_marts",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_sales_mart",
+"t:dim_date",
+"joinsTo",
+"placedOn"
+],
+[
+"t:gold_sales_mart",
+"t:dim_promotions",
+"joinsTo",
+"usedPromo"
+],
+[
+"t:gold_sales_mart",
+"t:gold_orders_mart",
+"joinsTo",
+"partOf"
+]
+],
+"nodes": {
+"c:dim_date.campaign_phase": [
+"Column",
+"campaign_phase",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.date_key": [
+"Column",
+"date_key",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.day_name": [
+"Column",
+"day_name",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.day_of_week_num": [
+"Column",
+"day_of_week_num",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.full_date": [
+"Column",
+"full_date",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_black_friday": [
+"Column",
+"is_black_friday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_cyber_monday": [
+"Column",
+"is_cyber_monday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_small_business_saturday": [
+"Column",
+"is_small_business_saturday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_thanksgiving_day": [
+"Column",
+"is_thanksgiving_day",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_thanksgiving_week": [
+"Column",
+"is_thanksgiving_week",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_weekend": [
+"Column",
+"is_weekend",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_promotions.channel_scope": [
+"Column",
+"channel_scope",
+"dim_promotions \u00b7 TEXT"
+],
+"c:dim_promotions.discount_type": [
+"Column",
+"discount_type",
+"dim_promotions \u00b7 TEXT"
+],
+"c:dim_promotions.discount_value": [
+"Column",
+"discount_value",
+"dim_promotions \u00b7 REAL"
+],
+"c:dim_promotions.end_date": [
+"Column",
+"end_date",
+"dim_promotions \u00b7 TEXT"
+],
+"c:dim_promotions.min_spend": [
+"Column",
+"min_spend",
+"dim_promotions \u00b7 REAL"
+],
+"c:dim_promotions.promo_code": [
+"Column",
+"promo_code",
+"dim_promotions \u00b7 TEXT"
+],
+"c:dim_promotions.promo_name": [
+"Column",
+"promo_name",
+"dim_promotions \u00b7 TEXT"
+],
+"c:dim_promotions.start_date": [
+"Column",
+"start_date",
+"dim_promotions \u00b7 TEXT"
+],
+"c:fact_ad_spend.campaign_name": [
+"Column",
+"campaign_name",
+"fact_ad_spend \u00b7 TEXT"
+],
+"c:fact_ad_spend.channel": [
+"Column",
+"channel",
+"fact_ad_spend \u00b7 TEXT"
+],
+"c:fact_ad_spend.clicks": [
+"Column",
+"clicks",
+"fact_ad_spend \u00b7 INT"
+],
+"c:fact_ad_spend.geo_region": [
+"Column",
+"geo_region",
+"fact_ad_spend \u00b7 TEXT"
+],
+"c:fact_ad_spend.impressions": [
+"Column",
+"impressions",
+"fact_ad_spend \u00b7 INT"
+],
+"c:fact_ad_spend.spend": [
+"Column",
+"spend",
+"fact_ad_spend \u00b7 REAL"
+],
+"c:fact_ad_spend.spend_date": [
+"Column",
+"spend_date",
+"fact_ad_spend \u00b7 TEXT"
+],
+"c:gold_orders_mart.channel_type": [
+"Column",
+"channel_type",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.customer_id": [
+"Column",
+"customer_id",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.discount_applied_amount": [
+"Column",
+"discount_applied_amount",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.gross_amount": [
+"Column",
+"gross_amount",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.is_test_transaction": [
+"Column",
+"is_test_transaction",
+"gold_orders_mart \u00b7 INT"
+],
+"c:gold_orders_mart.line_count": [
+"Column",
+"line_count",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_date": [
+"Column",
+"order_date",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_id": [
+"Column",
+"order_id",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_status": [
+"Column",
+"order_status",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_total": [
+"Column",
+"order_total",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_ts": [
+"Column",
+"order_ts",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.promo_code": [
+"Column",
+"promo_code",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.store_id": [
+"Column",
+"store_id",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.units": [
+"Column",
+"units",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.utm_channel": [
+"Column",
+"utm_channel",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.channel_type": [
+"Column",
+"channel_type",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.customer_id": [
+"Column",
+"customer_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.discount_applied_amount": [
+"Column",
+"discount_applied_amount",
+"gold_sales_mart \u00b7 REAL"
+],
+"c:gold_sales_mart.gross_amount": [
+"Column",
+"gross_amount",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.is_test_transaction": [
+"Column",
+"is_test_transaction",
+"gold_sales_mart \u00b7 INT"
+],
+"c:gold_sales_mart.net_line_amount": [
+"Column",
+"net_line_amount",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_date": [
+"Column",
+"order_date",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_id": [
+"Column",
+"order_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_item_id": [
+"Column",
+"order_item_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_status": [
+"Column",
+"order_status",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_ts": [
+"Column",
+"order_ts",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.product_id": [
+"Column",
+"product_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.promo_code": [
+"Column",
+"promo_code",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.quantity": [
+"Column",
+"quantity",
+"gold_sales_mart \u00b7 INT"
+],
+"c:gold_sales_mart.store_id": [
+"Column",
+"store_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.unit_price": [
+"Column",
+"unit_price",
+"gold_sales_mart \u00b7 REAL"
+],
+"c:gold_sales_mart.utm_channel": [
+"Column",
+"utm_channel",
+"gold_sales_mart \u00b7 TEXT"
+],
+"d:dim_date": [
+"DataOps",
+"Data Ops \u00b7 dim_date",
+"HEALTHY"
+],
+"d:dim_promotions": [
+"DataOps",
+"Data Ops \u00b7 dim_promotions",
+"HEALTHY"
+],
+"d:fact_ad_spend": [
+"DataOps",
+"Data Ops \u00b7 fact_ad_spend",
+"HEALTHY"
+],
+"d:gold_orders_mart": [
+"DataOps",
+"Data Ops \u00b7 gold_orders_mart",
+"HEALTHY"
+],
+"d:gold_sales_mart": [
+"DataOps",
+"Data Ops \u00b7 gold_sales_mart",
+"HEALTHY"
+],
+"dj:job_ad_spend_daily": [
+"DataOps",
+"Data Ops \u00b7 Daily Ad Spend Ingestion",
+"DEGRADED-DQ"
+],
+"dj:job_dims_daily": [
+"DataOps",
+"Data Ops \u00b7 Daily Dimension Refresh",
+"HEALTHY"
+],
+"dj:job_sales_marts": [
+"DataOps",
+"Data Ops \u00b7 Daily Sales & Orders Mart Build",
+"HEALTHY"
+],
+"f:gold_orders_mart.campaign_date_bounds": [
+"Filter",
+"campaign_date_bounds",
+"mandatory"
+],
+"f:gold_orders_mart.digital_channel": [
+"Filter",
+"digital_channel",
+"semantic"
+],
+"f:gold_orders_mart.exclude_qa_records": [
+"Filter",
+"exclude_qa_records",
+"mandatory"
+],
+"f:gold_orders_mart.guest_checkout": [
+"Filter",
+"guest_checkout",
+"semantic"
+],
+"f:gold_orders_mart.high_value_order": [
+"Filter",
+"high_value_order",
+"semantic"
+],
+"f:gold_orders_mart.physical_store": [
+"Filter",
+"physical_store",
+"semantic"
+],
+"f:gold_orders_mart.promotional_order": [
+"Filter",
+"promotional_order",
+"semantic"
+],
+"f:gold_orders_mart.valid_checkout_statuses": [
+"Filter",
+"valid_checkout_statuses",
+"mandatory"
+],
+"f:gold_sales_mart.campaign_date_bounds": [
+"Filter",
+"campaign_date_bounds",
+"mandatory"
+],
+"f:gold_sales_mart.digital_channel": [
+"Filter",
+"digital_channel",
+"semantic"
+],
+"f:gold_sales_mart.exclude_qa_records": [
+"Filter",
+"exclude_qa_records",
+"mandatory"
+],
+"f:gold_sales_mart.physical_store": [
+"Filter",
+"physical_store",
+"semantic"
+],
+"f:gold_sales_mart.promotional_order": [
+"Filter",
+"promotional_order",
+"semantic"
+],
+"f:gold_sales_mart.valid_checkout_statuses": [
+"Filter",
+"valid_checkout_statuses",
+"mandatory"
+],
+"g:Active customer": [
+"GlossaryTerm",
+"Active customer",
+"glossary"
+],
+"g:Black Friday": [
+"GlossaryTerm",
+"Black Friday",
+"glossary"
+],
+"g:Black Friday weekend": [
+"GlossaryTerm",
+"Black Friday weekend",
+"glossary"
+],
+"g:Campaign window": [
+"GlossaryTerm",
+"Campaign window",
+"glossary"
+],
+"g:Cyber Monday": [
+"GlossaryTerm",
+"Cyber Monday",
+"glossary"
+],
+"g:Cyber Week": [
+"GlossaryTerm",
+"Cyber Week",
+"glossary"
+],
+"g:Digital": [
+"GlossaryTerm",
+"Digital",
+"glossary"
+],
+"g:Doorbuster": [
+"GlossaryTerm",
+"Doorbuster",
+"glossary"
+],
+"g:Gross vs. net sales": [
+"GlossaryTerm",
+"Gross vs. net sales",
+"glossary"
+],
+"g:ROAS": [
+"GlossaryTerm",
+"ROAS",
+"glossary"
+],
+"g:Refund attribution": [
+"GlossaryTerm",
+"Refund attribution",
+"glossary"
+],
+"g:Repeat customer": [
+"GlossaryTerm",
+"Repeat customer",
+"glossary"
+],
+"g:Thanksgiving week": [
+"GlossaryTerm",
+"Thanksgiving week",
+"glossary"
+],
+"j:job_ad_spend_daily": [
+"Job",
+"Daily Ad Spend Ingestion",
+"Airflow"
+],
+"j:job_dims_daily": [
+"Job",
+"Daily Dimension Refresh",
+"Databricks Photon Workflows"
+],
+"j:job_sales_marts": [
+"Job",
+"Daily Sales & Orders Mart Build",
+"Databricks Photon Workflows"
+],
+"m:active_customers": [
+"Metric",
+"active_customers",
+"measure"
+],
+"m:ad_spend": [
+"Metric",
+"ad_spend",
+"measure"
+],
+"m:aov": [
+"Metric",
+"aov",
+"measure"
+],
+"m:attributed_revenue": [
+"Metric",
+"attributed_revenue",
+"measure"
+],
+"m:clicks": [
+"Metric",
+"clicks",
+"measure"
+],
+"m:cpa": [
+"Metric",
+"cpa",
+"measure"
+],
+"m:ctr": [
+"Metric",
+"ctr",
+"measure"
+],
+"m:discount_rate": [
+"Metric",
+"discount_rate",
+"measure"
+],
+"m:discounts": [
+"Metric",
+"discounts",
+"measure"
+],
+"m:gmv": [
+"Metric",
+"gmv",
+"measure"
+],
+"m:gross_sales": [
+"Metric",
+"gross_sales",
+"measure"
+],
+"m:impressions": [
+"Metric",
+"impressions",
+"measure"
+],
+"m:orders": [
+"Metric",
+"orders",
+"measure"
+],
+"m:orders_per_customer": [
+"Metric",
+"orders_per_customer",
+"measure"
+],
+"m:promo_orders": [
+"Metric",
+"promo_orders",
+"measure"
+],
+"m:promo_revenue": [
+"Metric",
+"promo_revenue",
+"measure"
+],
+"m:repeat_customer_rate": [
+"Metric",
+"repeat_customer_rate",
+"measure"
+],
+"m:revenue_per_customer": [
+"Metric",
+"revenue_per_customer",
+"measure"
+],
+"m:roas": [
+"Metric",
+"roas",
+"measure"
+],
+"m:store_orders": [
+"Metric",
+"store_orders",
+"measure"
+],
+"m:units_sold": [
+"Metric",
+"units_sold",
+"measure"
+],
+"sq:0": [
+"SampleQuery",
+"Orders by marketing channel",
+"sample query"
+],
+"sq:1": [
+"SampleQuery",
+"Impressions and clicks by campaign",
+"sample query"
+],
+"t:dim_date": [
+"Table",
+"dim_date",
+"Date \u00b7 dim"
+],
+"t:dim_promotions": [
+"Table",
+"dim_promotions",
+"Promotion \u00b7 dim"
+],
+"t:fact_ad_spend": [
+"Table",
+"fact_ad_spend",
+"AdSpend \u00b7 fact"
+],
+"t:gold_orders_mart": [
+"Table",
+"gold_orders_mart",
+"Order \u00b7 mart"
+],
+"t:gold_sales_mart": [
+"Table",
+"gold_sales_mart",
+"OrderLine \u00b7 mart"
+]
+}
+},
+"store_ops": {
+"edges": [
+[
+"g:Active customer",
+"c:gold_orders_mart.customer_id",
+"refersTo",
+"refersTo"
+],
+[
+"g:Active customer",
+"c:gold_sales_mart.customer_id",
+"refersTo",
+"refersTo"
+],
+[
+"g:Active customer",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"c:dim_date.is_black_friday",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"c:gold_orders_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"c:gold_sales_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday weekend",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday weekend",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Campaign window",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Campaign window",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Monday",
+"c:dim_date.is_cyber_monday",
+"refersTo",
+"refersTo"
+],
+[
+"g:Cyber Monday",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Monday",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Week",
+"c:dim_date.campaign_phase",
+"refersTo",
+"refersTo"
+],
+[
+"g:Cyber Week",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Digital",
+"c:gold_orders_mart.channel_type",
+"refersTo",
+"refersTo"
+],
+[
+"g:Digital",
+"c:gold_sales_mart.channel_type",
+"refersTo",
+"refersTo"
+],
+[
+"g:Digital",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Digital",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Doorbuster",
+"t:dim_products",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Doorbuster",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Gross vs. net sales",
+"c:gold_orders_mart.order_total",
+"refersTo",
+"refersTo"
+],
+[
+"g:Gross vs. net sales",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Low stock",
+"c:fact_inventory_snapshot.is_below_reorder_point",
+"refersTo",
+"refersTo"
+],
+[
+"g:Low stock",
+"c:fact_inventory_snapshot.on_hand_units",
+"refersTo",
+"refersTo"
+],
+[
+"g:Low stock",
+"t:fact_inventory_snapshot",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:ROAS",
+"c:gold_orders_mart.order_total",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"c:gold_orders_mart.utm_channel",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"c:gold_sales_mart.utm_channel",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Refund attribution",
+"c:gold_orders_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Refund attribution",
+"c:gold_sales_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Refund attribution",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Repeat customer",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Stockout",
+"c:fact_inventory_snapshot.is_stockout",
+"refersTo",
+"refersTo"
+],
+[
+"g:Stockout",
+"c:fact_inventory_snapshot.on_hand_units",
+"refersTo",
+"refersTo"
+],
+[
+"g:Stockout",
+"t:fact_inventory_snapshot",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"c:dim_date.is_thanksgiving_week",
+"refersTo",
+"refersTo"
+],
+[
+"g:Thanksgiving week",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"j:job_dims_daily",
+"dj:job_dims_daily",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"j:job_inventory_snapshot",
+"dj:job_inventory_snapshot",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"j:job_sales_marts",
+"dj:job_sales_marts",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"m:active_customers",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:aov",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:attributed_revenue",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:discount_rate",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:discounts",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:gmv",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:gross_sales",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:low_stock_rate",
+"t:fact_inventory_snapshot",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:orders",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:orders_per_customer",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:promo_orders",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:promo_revenue",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:repeat_customer_rate",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:revenue_per_customer",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:sales_per_sqft",
+"t:dim_stores",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:sales_per_sqft",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:stockout_rate",
+"t:fact_inventory_snapshot",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:store_orders",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:store_sales",
+"t:dim_stores",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:store_sales",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:units_on_hand",
+"t:fact_inventory_snapshot",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:units_sold",
+"t:gold_sales_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"sq:0",
+"t:dim_stores",
+"usesTable",
+"usesTable"
+],
+[
+"sq:0",
+"t:gold_orders_mart",
+"usesTable",
+"usesTable"
+],
+[
+"sq:1",
+"t:fact_inventory_snapshot",
+"usesTable",
+"usesTable"
+],
+[
+"t:dim_date",
+"c:dim_date.campaign_phase",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.date_key",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.day_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.day_of_week_num",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.full_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_black_friday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_cyber_monday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_small_business_saturday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_thanksgiving_day",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_thanksgiving_week",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_weekend",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"d:dim_date",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_products",
+"c:dim_products.brand",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.category",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.list_price",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.margin_pct",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.product_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.product_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.sku",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.subcategory",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.unit_cost",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"d:dim_products",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_products",
+"j:job_dims_daily",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:dim_stores",
+"c:dim_stores.city",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.opened_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.region",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.square_feet",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.state",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.store_format",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.store_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.store_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"d:dim_stores",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_stores",
+"j:job_dims_daily",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:fact_inventory_snapshot",
+"c:fact_inventory_snapshot.is_below_reorder_point",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_inventory_snapshot",
+"c:fact_inventory_snapshot.is_stockout",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_inventory_snapshot",
+"c:fact_inventory_snapshot.on_hand_units",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_inventory_snapshot",
+"c:fact_inventory_snapshot.on_order_units",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_inventory_snapshot",
+"c:fact_inventory_snapshot.product_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_inventory_snapshot",
+"c:fact_inventory_snapshot.reorder_point",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_inventory_snapshot",
+"c:fact_inventory_snapshot.snapshot_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_inventory_snapshot",
+"c:fact_inventory_snapshot.store_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:fact_inventory_snapshot",
+"d:fact_inventory_snapshot",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:fact_inventory_snapshot",
+"f:fact_inventory_snapshot.low_stock",
+"hasFilter",
+"semantic"
+],
+[
+"t:fact_inventory_snapshot",
+"f:fact_inventory_snapshot.stockout",
+"hasFilter",
+"semantic"
+],
+[
+"t:fact_inventory_snapshot",
+"j:job_inventory_snapshot",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:fact_inventory_snapshot",
+"t:dim_products",
+"joinsTo",
+"ofProduct"
+],
+[
+"t:fact_inventory_snapshot",
+"t:dim_stores",
+"joinsTo",
+"heldAt"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.channel_type",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.customer_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.discount_applied_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.gross_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.is_test_transaction",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.line_count",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_status",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_total",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_ts",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.promo_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.store_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.units",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.utm_channel",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"d:gold_orders_mart",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.campaign_date_bounds",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.digital_channel",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.exclude_qa_records",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.guest_checkout",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.high_value_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.physical_store",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.promotional_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.valid_checkout_statuses",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_orders_mart",
+"j:job_sales_marts",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_orders_mart",
+"t:dim_date",
+"joinsTo",
+"placedOn"
+],
+[
+"t:gold_orders_mart",
+"t:dim_stores",
+"joinsTo",
+"soldAt"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.channel_type",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.customer_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.discount_applied_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.gross_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.is_test_transaction",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.net_line_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_item_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_status",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_ts",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.product_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.promo_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.quantity",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.store_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.unit_price",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.utm_channel",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"d:gold_sales_mart",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.campaign_date_bounds",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.digital_channel",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.exclude_qa_records",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.physical_store",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.promotional_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.valid_checkout_statuses",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"j:job_sales_marts",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_sales_mart",
+"t:dim_date",
+"joinsTo",
+"placedOn"
+],
+[
+"t:gold_sales_mart",
+"t:dim_products",
+"joinsTo",
+"containsProduct"
+],
+[
+"t:gold_sales_mart",
+"t:dim_stores",
+"joinsTo",
+"soldAt"
+],
+[
+"t:gold_sales_mart",
+"t:gold_orders_mart",
+"joinsTo",
+"partOf"
+]
+],
+"nodes": {
+"c:dim_date.campaign_phase": [
+"Column",
+"campaign_phase",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.date_key": [
+"Column",
+"date_key",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.day_name": [
+"Column",
+"day_name",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.day_of_week_num": [
+"Column",
+"day_of_week_num",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.full_date": [
+"Column",
+"full_date",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_black_friday": [
+"Column",
+"is_black_friday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_cyber_monday": [
+"Column",
+"is_cyber_monday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_small_business_saturday": [
+"Column",
+"is_small_business_saturday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_thanksgiving_day": [
+"Column",
+"is_thanksgiving_day",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_thanksgiving_week": [
+"Column",
+"is_thanksgiving_week",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_weekend": [
+"Column",
+"is_weekend",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_products.brand": [
+"Column",
+"brand",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.category": [
+"Column",
+"category",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.list_price": [
+"Column",
+"list_price",
+"dim_products \u00b7 REAL"
+],
+"c:dim_products.margin_pct": [
+"Column",
+"margin_pct",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.product_id": [
+"Column",
+"product_id",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.product_name": [
+"Column",
+"product_name",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.sku": [
+"Column",
+"sku",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.subcategory": [
+"Column",
+"subcategory",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.unit_cost": [
+"Column",
+"unit_cost",
+"dim_products \u00b7 REAL"
+],
+"c:dim_stores.city": [
+"Column",
+"city",
+"dim_stores \u00b7 TEXT"
+],
+"c:dim_stores.opened_date": [
+"Column",
+"opened_date",
+"dim_stores \u00b7 TEXT"
+],
+"c:dim_stores.region": [
+"Column",
+"region",
+"dim_stores \u00b7 TEXT"
+],
+"c:dim_stores.square_feet": [
+"Column",
+"square_feet",
+"dim_stores \u00b7 INT"
+],
+"c:dim_stores.state": [
+"Column",
+"state",
+"dim_stores \u00b7 TEXT"
+],
+"c:dim_stores.store_format": [
+"Column",
+"store_format",
+"dim_stores \u00b7 TEXT"
+],
+"c:dim_stores.store_id": [
+"Column",
+"store_id",
+"dim_stores \u00b7 TEXT"
+],
+"c:dim_stores.store_name": [
+"Column",
+"store_name",
+"dim_stores \u00b7 TEXT"
+],
+"c:fact_inventory_snapshot.is_below_reorder_point": [
+"Column",
+"is_below_reorder_point",
+"fact_inventory_snapshot \u00b7 TEXT"
+],
+"c:fact_inventory_snapshot.is_stockout": [
+"Column",
+"is_stockout",
+"fact_inventory_snapshot \u00b7 TEXT"
+],
+"c:fact_inventory_snapshot.on_hand_units": [
+"Column",
+"on_hand_units",
+"fact_inventory_snapshot \u00b7 INT"
+],
+"c:fact_inventory_snapshot.on_order_units": [
+"Column",
+"on_order_units",
+"fact_inventory_snapshot \u00b7 INT"
+],
+"c:fact_inventory_snapshot.product_id": [
+"Column",
+"product_id",
+"fact_inventory_snapshot \u00b7 TEXT"
+],
+"c:fact_inventory_snapshot.reorder_point": [
+"Column",
+"reorder_point",
+"fact_inventory_snapshot \u00b7 INT"
+],
+"c:fact_inventory_snapshot.snapshot_date": [
+"Column",
+"snapshot_date",
+"fact_inventory_snapshot \u00b7 TEXT"
+],
+"c:fact_inventory_snapshot.store_id": [
+"Column",
+"store_id",
+"fact_inventory_snapshot \u00b7 TEXT"
+],
+"c:gold_orders_mart.channel_type": [
+"Column",
+"channel_type",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.customer_id": [
+"Column",
+"customer_id",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.discount_applied_amount": [
+"Column",
+"discount_applied_amount",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.gross_amount": [
+"Column",
+"gross_amount",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.is_test_transaction": [
+"Column",
+"is_test_transaction",
+"gold_orders_mart \u00b7 INT"
+],
+"c:gold_orders_mart.line_count": [
+"Column",
+"line_count",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_date": [
+"Column",
+"order_date",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_id": [
+"Column",
+"order_id",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_status": [
+"Column",
+"order_status",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_total": [
+"Column",
+"order_total",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_ts": [
+"Column",
+"order_ts",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.promo_code": [
+"Column",
+"promo_code",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.store_id": [
+"Column",
+"store_id",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.units": [
+"Column",
+"units",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.utm_channel": [
+"Column",
+"utm_channel",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.channel_type": [
+"Column",
+"channel_type",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.customer_id": [
+"Column",
+"customer_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.discount_applied_amount": [
+"Column",
+"discount_applied_amount",
+"gold_sales_mart \u00b7 REAL"
+],
+"c:gold_sales_mart.gross_amount": [
+"Column",
+"gross_amount",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.is_test_transaction": [
+"Column",
+"is_test_transaction",
+"gold_sales_mart \u00b7 INT"
+],
+"c:gold_sales_mart.net_line_amount": [
+"Column",
+"net_line_amount",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_date": [
+"Column",
+"order_date",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_id": [
+"Column",
+"order_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_item_id": [
+"Column",
+"order_item_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_status": [
+"Column",
+"order_status",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_ts": [
+"Column",
+"order_ts",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.product_id": [
+"Column",
+"product_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.promo_code": [
+"Column",
+"promo_code",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.quantity": [
+"Column",
+"quantity",
+"gold_sales_mart \u00b7 INT"
+],
+"c:gold_sales_mart.store_id": [
+"Column",
+"store_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.unit_price": [
+"Column",
+"unit_price",
+"gold_sales_mart \u00b7 REAL"
+],
+"c:gold_sales_mart.utm_channel": [
+"Column",
+"utm_channel",
+"gold_sales_mart \u00b7 TEXT"
+],
+"d:dim_date": [
+"DataOps",
+"Data Ops \u00b7 dim_date",
+"HEALTHY"
+],
+"d:dim_products": [
+"DataOps",
+"Data Ops \u00b7 dim_products",
+"HEALTHY"
+],
+"d:dim_stores": [
+"DataOps",
+"Data Ops \u00b7 dim_stores",
+"HEALTHY"
+],
+"d:fact_inventory_snapshot": [
+"DataOps",
+"Data Ops \u00b7 fact_inventory_snapshot",
+"HEALTHY"
+],
+"d:gold_orders_mart": [
+"DataOps",
+"Data Ops \u00b7 gold_orders_mart",
+"HEALTHY"
+],
+"d:gold_sales_mart": [
+"DataOps",
+"Data Ops \u00b7 gold_sales_mart",
+"HEALTHY"
+],
+"dj:job_dims_daily": [
+"DataOps",
+"Data Ops \u00b7 Daily Dimension Refresh",
+"HEALTHY"
+],
+"dj:job_inventory_snapshot": [
+"DataOps",
+"Data Ops \u00b7 Weekly Inventory Snapshot",
+"HEALTHY"
+],
+"dj:job_sales_marts": [
+"DataOps",
+"Data Ops \u00b7 Daily Sales & Orders Mart Build",
+"HEALTHY"
+],
+"f:fact_inventory_snapshot.low_stock": [
+"Filter",
+"low_stock",
+"semantic"
+],
+"f:fact_inventory_snapshot.stockout": [
+"Filter",
+"stockout",
+"semantic"
+],
+"f:gold_orders_mart.campaign_date_bounds": [
+"Filter",
+"campaign_date_bounds",
+"mandatory"
+],
+"f:gold_orders_mart.digital_channel": [
+"Filter",
+"digital_channel",
+"semantic"
+],
+"f:gold_orders_mart.exclude_qa_records": [
+"Filter",
+"exclude_qa_records",
+"mandatory"
+],
+"f:gold_orders_mart.guest_checkout": [
+"Filter",
+"guest_checkout",
+"semantic"
+],
+"f:gold_orders_mart.high_value_order": [
+"Filter",
+"high_value_order",
+"semantic"
+],
+"f:gold_orders_mart.physical_store": [
+"Filter",
+"physical_store",
+"semantic"
+],
+"f:gold_orders_mart.promotional_order": [
+"Filter",
+"promotional_order",
+"semantic"
+],
+"f:gold_orders_mart.valid_checkout_statuses": [
+"Filter",
+"valid_checkout_statuses",
+"mandatory"
+],
+"f:gold_sales_mart.campaign_date_bounds": [
+"Filter",
+"campaign_date_bounds",
+"mandatory"
+],
+"f:gold_sales_mart.digital_channel": [
+"Filter",
+"digital_channel",
+"semantic"
+],
+"f:gold_sales_mart.exclude_qa_records": [
+"Filter",
+"exclude_qa_records",
+"mandatory"
+],
+"f:gold_sales_mart.physical_store": [
+"Filter",
+"physical_store",
+"semantic"
+],
+"f:gold_sales_mart.promotional_order": [
+"Filter",
+"promotional_order",
+"semantic"
+],
+"f:gold_sales_mart.valid_checkout_statuses": [
+"Filter",
+"valid_checkout_statuses",
+"mandatory"
+],
+"g:Active customer": [
+"GlossaryTerm",
+"Active customer",
+"glossary"
+],
+"g:Black Friday": [
+"GlossaryTerm",
+"Black Friday",
+"glossary"
+],
+"g:Black Friday weekend": [
+"GlossaryTerm",
+"Black Friday weekend",
+"glossary"
+],
+"g:Campaign window": [
+"GlossaryTerm",
+"Campaign window",
+"glossary"
+],
+"g:Cyber Monday": [
+"GlossaryTerm",
+"Cyber Monday",
+"glossary"
+],
+"g:Cyber Week": [
+"GlossaryTerm",
+"Cyber Week",
+"glossary"
+],
+"g:Digital": [
+"GlossaryTerm",
+"Digital",
+"glossary"
+],
+"g:Doorbuster": [
+"GlossaryTerm",
+"Doorbuster",
+"glossary"
+],
+"g:Gross vs. net sales": [
+"GlossaryTerm",
+"Gross vs. net sales",
+"glossary"
+],
+"g:Low stock": [
+"GlossaryTerm",
+"Low stock",
+"glossary"
+],
+"g:ROAS": [
+"GlossaryTerm",
+"ROAS",
+"glossary"
+],
+"g:Refund attribution": [
+"GlossaryTerm",
+"Refund attribution",
+"glossary"
+],
+"g:Repeat customer": [
+"GlossaryTerm",
+"Repeat customer",
+"glossary"
+],
+"g:Stockout": [
+"GlossaryTerm",
+"Stockout",
+"glossary"
+],
+"g:Thanksgiving week": [
+"GlossaryTerm",
+"Thanksgiving week",
+"glossary"
+],
+"j:job_dims_daily": [
+"Job",
+"Daily Dimension Refresh",
+"Databricks Photon Workflows"
+],
+"j:job_inventory_snapshot": [
+"Job",
+"Weekly Inventory Snapshot",
+"Airflow"
+],
+"j:job_sales_marts": [
+"Job",
+"Daily Sales & Orders Mart Build",
+"Databricks Photon Workflows"
+],
+"m:active_customers": [
+"Metric",
+"active_customers",
+"measure"
+],
+"m:aov": [
+"Metric",
+"aov",
+"measure"
+],
+"m:attributed_revenue": [
+"Metric",
+"attributed_revenue",
+"measure"
+],
+"m:discount_rate": [
+"Metric",
+"discount_rate",
+"measure"
+],
+"m:discounts": [
+"Metric",
+"discounts",
+"measure"
+],
+"m:gmv": [
+"Metric",
+"gmv",
+"measure"
+],
+"m:gross_sales": [
+"Metric",
+"gross_sales",
+"measure"
+],
+"m:low_stock_rate": [
+"Metric",
+"low_stock_rate",
+"measure"
+],
+"m:orders": [
+"Metric",
+"orders",
+"measure"
+],
+"m:orders_per_customer": [
+"Metric",
+"orders_per_customer",
+"measure"
+],
+"m:promo_orders": [
+"Metric",
+"promo_orders",
+"measure"
+],
+"m:promo_revenue": [
+"Metric",
+"promo_revenue",
+"measure"
+],
+"m:repeat_customer_rate": [
+"Metric",
+"repeat_customer_rate",
+"measure"
+],
+"m:revenue_per_customer": [
+"Metric",
+"revenue_per_customer",
+"measure"
+],
+"m:sales_per_sqft": [
+"Metric",
+"sales_per_sqft",
+"measure"
+],
+"m:stockout_rate": [
+"Metric",
+"stockout_rate",
+"measure"
+],
+"m:store_orders": [
+"Metric",
+"store_orders",
+"measure"
+],
+"m:store_sales": [
+"Metric",
+"store_sales",
+"measure"
+],
+"m:units_on_hand": [
+"Metric",
+"units_on_hand",
+"measure"
+],
+"m:units_sold": [
+"Metric",
+"units_sold",
+"measure"
+],
+"sq:0": [
+"SampleQuery",
+"Number of in-store orders by region",
+"sample query"
+],
+"sq:1": [
+"SampleQuery",
+"Total units on hand in the 2026-12-06 inve",
+"sample query"
+],
+"t:dim_date": [
+"Table",
+"dim_date",
+"Date \u00b7 dim"
+],
+"t:dim_products": [
+"Table",
+"dim_products",
+"Product \u00b7 dim"
+],
+"t:dim_stores": [
+"Table",
+"dim_stores",
+"Store \u00b7 dim"
+],
+"t:fact_inventory_snapshot": [
+"Table",
+"fact_inventory_snapshot",
+"InventorySnapshot \u00b7 fact"
+],
+"t:gold_orders_mart": [
+"Table",
+"gold_orders_mart",
+"Order \u00b7 mart"
+],
+"t:gold_sales_mart": [
+"Table",
+"gold_sales_mart",
+"OrderLine \u00b7 mart"
+]
+}
+},
+"test123": {
+"edges": [
+[
+"g:Black Friday",
+"c:dim_date.is_black_friday",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"c:gold_sales_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday weekend",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Campaign window",
+"t:gold_refunds_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Campaign window",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Monday",
+"c:dim_date.is_cyber_monday",
+"refersTo",
+"refersTo"
+],
+[
+"g:Cyber Monday",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Week",
+"c:dim_date.campaign_phase",
+"refersTo",
+"refersTo"
+],
+[
+"g:Cyber Week",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Digital",
+"c:gold_sales_mart.channel_type",
+"refersTo",
+"refersTo"
+],
+[
+"g:Digital",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Gross vs. net sales",
+"t:gold_refunds_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Refund attribution",
+"c:gold_refunds_mart.refund_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Refund attribution",
+"c:gold_sales_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Refund attribution",
+"t:gold_refunds_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Refund attribution",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Return window",
+"t:gold_refunds_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"c:dim_date.is_thanksgiving_week",
+"refersTo",
+"refersTo"
+],
+[
+"g:Thanksgiving week",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"j:job_refunds_ingest",
+"dj:job_refunds_ingest",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"j:job_sales_marts",
+"dj:job_sales_marts",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"m:net_sales",
+"t:gold_refunds_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:net_sales",
+"t:gold_sales_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:refund_amount",
+"t:gold_refunds_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:refund_share_of_net_sales",
+"t:gold_refunds_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:refund_share_of_net_sales",
+"t:gold_sales_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:units_sold",
+"t:gold_sales_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"sq:1",
+"t:dim_date",
+"usesTable",
+"usesTable"
+],
+[
+"sq:1",
+"t:gold_refunds_mart",
+"usesTable",
+"usesTable"
+],
+[
+"sq:1",
+"t:gold_sales_mart",
+"usesTable",
+"usesTable"
+],
+[
+"t:dim_date",
+"c:dim_date.campaign_phase",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.date_key",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.day_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.day_of_week_num",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.full_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_black_friday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_cyber_monday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_small_business_saturday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_thanksgiving_day",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_thanksgiving_week",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_weekend",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"d:dim_date",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.is_full_refund",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.order_item_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.original_order_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.quantity_returned",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.refund_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.refund_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.refund_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.refund_reason_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.refund_status",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.return_channel",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.return_ts",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"d:gold_refunds_mart",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:gold_refunds_mart",
+"f:gold_refunds_mart.full_refund",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_refunds_mart",
+"f:gold_refunds_mart.mail_return",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_refunds_mart",
+"f:gold_refunds_mart.processed_refunds_only",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_refunds_mart",
+"f:gold_refunds_mart.store_return",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_refunds_mart",
+"j:job_refunds_ingest",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_refunds_mart",
+"t:dim_date",
+"joinsTo",
+"refundedOn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.channel_type",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.customer_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.discount_applied_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.gross_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.is_test_transaction",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.net_line_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_item_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_status",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_ts",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.product_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.promo_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.quantity",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.store_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.unit_price",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.utm_channel",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"d:gold_sales_mart",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.campaign_date_bounds",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.digital_channel",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.exclude_qa_records",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.physical_store",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.promotional_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.valid_checkout_statuses",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"j:job_sales_marts",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_sales_mart",
+"t:dim_date",
+"joinsTo",
+"placedOn"
+],
+[
+"t:gold_sales_mart",
+"t:gold_refunds_mart",
+"joinsTo",
+"lineRefundedBy"
+]
+],
+"nodes": {
+"c:dim_date.campaign_phase": [
+"Column",
+"campaign_phase",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.date_key": [
+"Column",
+"date_key",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.day_name": [
+"Column",
+"day_name",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.day_of_week_num": [
+"Column",
+"day_of_week_num",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.full_date": [
+"Column",
+"full_date",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_black_friday": [
+"Column",
+"is_black_friday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_cyber_monday": [
+"Column",
+"is_cyber_monday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_small_business_saturday": [
+"Column",
+"is_small_business_saturday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_thanksgiving_day": [
+"Column",
+"is_thanksgiving_day",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_thanksgiving_week": [
+"Column",
+"is_thanksgiving_week",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_weekend": [
+"Column",
+"is_weekend",
+"dim_date \u00b7 TEXT"
+],
+"c:gold_refunds_mart.is_full_refund": [
+"Column",
+"is_full_refund",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.order_item_id": [
+"Column",
+"order_item_id",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.original_order_id": [
+"Column",
+"original_order_id",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.quantity_returned": [
+"Column",
+"quantity_returned",
+"gold_refunds_mart \u00b7 INT"
+],
+"c:gold_refunds_mart.refund_amount": [
+"Column",
+"refund_amount",
+"gold_refunds_mart \u00b7 REAL"
+],
+"c:gold_refunds_mart.refund_date": [
+"Column",
+"refund_date",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.refund_id": [
+"Column",
+"refund_id",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.refund_reason_code": [
+"Column",
+"refund_reason_code",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.refund_status": [
+"Column",
+"refund_status",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.return_channel": [
+"Column",
+"return_channel",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.return_ts": [
+"Column",
+"return_ts",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.channel_type": [
+"Column",
+"channel_type",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.customer_id": [
+"Column",
+"customer_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.discount_applied_amount": [
+"Column",
+"discount_applied_amount",
+"gold_sales_mart \u00b7 REAL"
+],
+"c:gold_sales_mart.gross_amount": [
+"Column",
+"gross_amount",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.is_test_transaction": [
+"Column",
+"is_test_transaction",
+"gold_sales_mart \u00b7 INT"
+],
+"c:gold_sales_mart.net_line_amount": [
+"Column",
+"net_line_amount",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_date": [
+"Column",
+"order_date",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_id": [
+"Column",
+"order_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_item_id": [
+"Column",
+"order_item_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_status": [
+"Column",
+"order_status",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_ts": [
+"Column",
+"order_ts",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.product_id": [
+"Column",
+"product_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.promo_code": [
+"Column",
+"promo_code",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.quantity": [
+"Column",
+"quantity",
+"gold_sales_mart \u00b7 INT"
+],
+"c:gold_sales_mart.store_id": [
+"Column",
+"store_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.unit_price": [
+"Column",
+"unit_price",
+"gold_sales_mart \u00b7 REAL"
+],
+"c:gold_sales_mart.utm_channel": [
+"Column",
+"utm_channel",
+"gold_sales_mart \u00b7 TEXT"
+],
+"d:dim_date": [
+"DataOps",
+"Data Ops \u00b7 dim_date",
+"HEALTHY"
+],
+"d:gold_refunds_mart": [
+"DataOps",
+"Data Ops \u00b7 gold_refunds_mart",
+"HEALTHY"
+],
+"d:gold_sales_mart": [
+"DataOps",
+"Data Ops \u00b7 gold_sales_mart",
+"HEALTHY"
+],
+"dj:job_refunds_ingest": [
+"DataOps",
+"Data Ops \u00b7 Hourly POS & Digital Refunds Ingestion",
+"CRITICAL-INC"
+],
+"dj:job_sales_marts": [
+"DataOps",
+"Data Ops \u00b7 Daily Sales & Orders Mart Build",
+"HEALTHY"
+],
+"f:gold_refunds_mart.full_refund": [
+"Filter",
+"full_refund",
+"semantic"
+],
+"f:gold_refunds_mart.mail_return": [
+"Filter",
+"mail_return",
+"semantic"
+],
+"f:gold_refunds_mart.processed_refunds_only": [
+"Filter",
+"processed_refunds_only",
+"mandatory"
+],
+"f:gold_refunds_mart.store_return": [
+"Filter",
+"store_return",
+"semantic"
+],
+"f:gold_sales_mart.campaign_date_bounds": [
+"Filter",
+"campaign_date_bounds",
+"mandatory"
+],
+"f:gold_sales_mart.digital_channel": [
+"Filter",
+"digital_channel",
+"semantic"
+],
+"f:gold_sales_mart.exclude_qa_records": [
+"Filter",
+"exclude_qa_records",
+"mandatory"
+],
+"f:gold_sales_mart.physical_store": [
+"Filter",
+"physical_store",
+"semantic"
+],
+"f:gold_sales_mart.promotional_order": [
+"Filter",
+"promotional_order",
+"semantic"
+],
+"f:gold_sales_mart.valid_checkout_statuses": [
+"Filter",
+"valid_checkout_statuses",
+"mandatory"
+],
+"g:Black Friday": [
+"GlossaryTerm",
+"Black Friday",
+"glossary"
+],
+"g:Black Friday weekend": [
+"GlossaryTerm",
+"Black Friday weekend",
+"glossary"
+],
+"g:Campaign window": [
+"GlossaryTerm",
+"Campaign window",
+"glossary"
+],
+"g:Cyber Monday": [
+"GlossaryTerm",
+"Cyber Monday",
+"glossary"
+],
+"g:Cyber Week": [
+"GlossaryTerm",
+"Cyber Week",
+"glossary"
+],
+"g:Digital": [
+"GlossaryTerm",
+"Digital",
+"glossary"
+],
+"g:Gross vs. net sales": [
+"GlossaryTerm",
+"Gross vs. net sales",
+"glossary"
+],
+"g:Refund attribution": [
+"GlossaryTerm",
+"Refund attribution",
+"glossary"
+],
+"g:Return window": [
+"GlossaryTerm",
+"Return window",
+"glossary"
+],
+"g:Thanksgiving week": [
+"GlossaryTerm",
+"Thanksgiving week",
+"glossary"
+],
+"j:job_refunds_ingest": [
+"Job",
+"Hourly POS & Digital Refunds Ingestion",
+"Databricks Photon Workflows"
+],
+"j:job_sales_marts": [
+"Job",
+"Daily Sales & Orders Mart Build",
+"Databricks Photon Workflows"
+],
+"m:net_sales": [
+"Metric",
+"net_sales",
+"measure"
+],
+"m:refund_amount": [
+"Metric",
+"refund_amount",
+"measure"
+],
+"m:refund_share_of_net_sales": [
+"Metric",
+"refund_share_of_net_sales",
+"measure"
+],
+"m:units_sold": [
+"Metric",
+"units_sold",
+"measure"
+],
+"sq:1": [
+"SampleQuery",
+"What are the top 5 refund reasons by refun",
+"sample query"
+],
+"t:dim_date": [
+"Table",
+"dim_date",
+"Date \u00b7 dim"
+],
+"t:gold_refunds_mart": [
+"Table",
+"gold_refunds_mart",
+"Refund \u00b7 mart"
+],
+"t:gold_sales_mart": [
+"Table",
+"gold_sales_mart",
+"OrderLine \u00b7 mart"
+]
+}
+},
+"thanksgiving_sales": {
+"edges": [
+[
+"g:Active customer",
+"c:dim_customers.customer_id",
+"refersTo",
+"refersTo"
+],
+[
+"g:Active customer",
+"c:gold_orders_mart.customer_id",
+"refersTo",
+"refersTo"
+],
+[
+"g:Active customer",
+"c:gold_sales_mart.customer_id",
+"refersTo",
+"refersTo"
+],
+[
+"g:Active customer",
+"t:dim_customers",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Active customer",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"c:dim_date.is_black_friday",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"c:gold_orders_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"c:gold_sales_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Black Friday",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday weekend",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Black Friday weekend",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Campaign window",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Campaign window",
+"t:gold_refunds_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Campaign window",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Monday",
+"c:dim_date.is_cyber_monday",
+"refersTo",
+"refersTo"
+],
+[
+"g:Cyber Monday",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Monday",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Cyber Week",
+"c:dim_date.campaign_phase",
+"refersTo",
+"refersTo"
+],
+[
+"g:Cyber Week",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Digital",
+"c:gold_orders_mart.channel_type",
+"refersTo",
+"refersTo"
+],
+[
+"g:Digital",
+"c:gold_sales_mart.channel_type",
+"refersTo",
+"refersTo"
+],
+[
+"g:Digital",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Digital",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Doorbuster",
+"t:dim_products",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Doorbuster",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Gross vs. net sales",
+"c:gold_orders_mart.order_total",
+"refersTo",
+"refersTo"
+],
+[
+"g:Gross vs. net sales",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Gross vs. net sales",
+"t:gold_refunds_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:ROAS",
+"c:gold_orders_mart.order_total",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"c:gold_orders_mart.utm_channel",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"c:gold_sales_mart.utm_channel",
+"refersTo",
+"refersTo"
+],
+[
+"g:ROAS",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Refund attribution",
+"c:gold_orders_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Refund attribution",
+"c:gold_refunds_mart.refund_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Refund attribution",
+"c:gold_sales_mart.order_date",
+"refersTo",
+"refersTo"
+],
+[
+"g:Refund attribution",
+"t:gold_refunds_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Refund attribution",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Repeat customer",
+"t:dim_customers",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Repeat customer",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Return window",
+"t:gold_refunds_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"c:dim_date.is_thanksgiving_week",
+"refersTo",
+"refersTo"
+],
+[
+"g:Thanksgiving week",
+"t:dim_date",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"t:gold_orders_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:Thanksgiving week",
+"t:gold_sales_mart",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"g:VIP",
+"c:dim_customers.loyalty_tier",
+"refersTo",
+"refersTo"
+],
+[
+"g:VIP",
+"t:dim_customers",
+"relatesToTable",
+"relatesToTable"
+],
+[
+"j:job_dims_daily",
+"dj:job_dims_daily",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"j:job_refunds_ingest",
+"dj:job_refunds_ingest",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"j:job_sales_marts",
+"dj:job_sales_marts",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"m:active_customers",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:aov",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:attributed_revenue",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:discount_rate",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:discounts",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:gmv",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:gross_sales",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:net_sales",
+"t:gold_refunds_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:net_sales",
+"t:gold_sales_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:orders",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:orders_per_customer",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:promo_orders",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:promo_revenue",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:refund_amount",
+"t:gold_refunds_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:refund_rate",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:refund_rate",
+"t:gold_refunds_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:refund_share_of_net_sales",
+"t:gold_refunds_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:refund_share_of_net_sales",
+"t:gold_sales_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:repeat_customer_rate",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:revenue_per_customer",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:sales_per_sqft",
+"t:dim_stores",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:sales_per_sqft",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:store_orders",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:store_sales",
+"t:dim_stores",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:store_sales",
+"t:gold_orders_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"m:units_sold",
+"t:gold_sales_mart",
+"dependsOn",
+"dependsOn"
+],
+[
+"sq:0",
+"t:gold_orders_mart",
+"usesTable",
+"usesTable"
+],
+[
+"sq:1",
+"t:dim_products",
+"usesTable",
+"usesTable"
+],
+[
+"sq:1",
+"t:gold_sales_mart",
+"usesTable",
+"usesTable"
+],
+[
+"sq:2",
+"t:gold_refunds_mart",
+"usesTable",
+"usesTable"
+],
+[
+"t:dim_customers",
+"c:dim_customers.city",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.customer_email",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.customer_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.first_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.last_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.loyalty_tier",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.marketing_opt_in",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.phone_number",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.shipping_address",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.signup_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"c:dim_customers.state",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_customers",
+"d:dim_customers",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_customers",
+"f:dim_customers.exclude_qa_customer",
+"hasFilter",
+"mandatory"
+],
+[
+"t:dim_customers",
+"j:job_dims_daily",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:dim_date",
+"c:dim_date.campaign_phase",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.date_key",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.day_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.day_of_week_num",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.full_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_black_friday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_cyber_monday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_small_business_saturday",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_thanksgiving_day",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_thanksgiving_week",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"c:dim_date.is_weekend",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_date",
+"d:dim_date",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_products",
+"c:dim_products.brand",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.category",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.list_price",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.margin_pct",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.product_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.product_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.sku",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.subcategory",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"c:dim_products.unit_cost",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_products",
+"d:dim_products",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_products",
+"j:job_dims_daily",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.channel_scope",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.discount_type",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.discount_value",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.end_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.min_spend",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.promo_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.promo_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"c:dim_promotions.start_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_promotions",
+"d:dim_promotions",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_promotions",
+"j:job_dims_daily",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:dim_stores",
+"c:dim_stores.city",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.opened_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.region",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.square_feet",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.state",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.store_format",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.store_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"c:dim_stores.store_name",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:dim_stores",
+"d:dim_stores",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:dim_stores",
+"j:job_dims_daily",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.channel_type",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.customer_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.discount_applied_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.gross_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.is_test_transaction",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.line_count",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_status",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_total",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.order_ts",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.promo_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.store_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.units",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"c:gold_orders_mart.utm_channel",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_orders_mart",
+"d:gold_orders_mart",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.campaign_date_bounds",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.digital_channel",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.exclude_qa_records",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.guest_checkout",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.high_value_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.physical_store",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.promotional_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_orders_mart",
+"f:gold_orders_mart.valid_checkout_statuses",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_orders_mart",
+"j:job_sales_marts",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_orders_mart",
+"t:dim_customers",
+"joinsTo",
+"placedBy"
+],
+[
+"t:gold_orders_mart",
+"t:dim_date",
+"joinsTo",
+"placedOn"
+],
+[
+"t:gold_orders_mart",
+"t:dim_promotions",
+"joinsTo",
+"usedPromo"
+],
+[
+"t:gold_orders_mart",
+"t:dim_stores",
+"joinsTo",
+"soldAt"
+],
+[
+"t:gold_orders_mart",
+"t:gold_refunds_mart",
+"joinsTo",
+"refundedBy"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.is_full_refund",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.order_item_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.original_order_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.quantity_returned",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.refund_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.refund_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.refund_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.refund_reason_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.refund_status",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.return_channel",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"c:gold_refunds_mart.return_ts",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_refunds_mart",
+"d:gold_refunds_mart",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:gold_refunds_mart",
+"f:gold_refunds_mart.full_refund",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_refunds_mart",
+"f:gold_refunds_mart.mail_return",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_refunds_mart",
+"f:gold_refunds_mart.processed_refunds_only",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_refunds_mart",
+"f:gold_refunds_mart.store_return",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_refunds_mart",
+"j:job_refunds_ingest",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_refunds_mart",
+"t:dim_date",
+"joinsTo",
+"refundedOn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.channel_type",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.customer_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.discount_applied_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.gross_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.is_test_transaction",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.net_line_amount",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_date",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_item_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_status",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.order_ts",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.product_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.promo_code",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.quantity",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.store_id",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.unit_price",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"c:gold_sales_mart.utm_channel",
+"hasColumn",
+"hasColumn"
+],
+[
+"t:gold_sales_mart",
+"d:gold_sales_mart",
+"hasDataOps",
+"hasDataOps"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.campaign_date_bounds",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.digital_channel",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.exclude_qa_records",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.physical_store",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.promotional_order",
+"hasFilter",
+"semantic"
+],
+[
+"t:gold_sales_mart",
+"f:gold_sales_mart.valid_checkout_statuses",
+"hasFilter",
+"mandatory"
+],
+[
+"t:gold_sales_mart",
+"j:job_sales_marts",
+"materializedBy",
+"materializedBy"
+],
+[
+"t:gold_sales_mart",
+"t:dim_customers",
+"joinsTo",
+"placedBy"
+],
+[
+"t:gold_sales_mart",
+"t:dim_date",
+"joinsTo",
+"placedOn"
+],
+[
+"t:gold_sales_mart",
+"t:dim_products",
+"joinsTo",
+"containsProduct"
+],
+[
+"t:gold_sales_mart",
+"t:dim_promotions",
+"joinsTo",
+"usedPromo"
+],
+[
+"t:gold_sales_mart",
+"t:dim_stores",
+"joinsTo",
+"soldAt"
+],
+[
+"t:gold_sales_mart",
+"t:gold_orders_mart",
+"joinsTo",
+"partOf"
+],
+[
+"t:gold_sales_mart",
+"t:gold_refunds_mart",
+"joinsTo",
+"lineRefundedBy"
+]
+],
+"nodes": {
+"c:dim_customers.city": [
+"Column",
+"city",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.customer_email": [
+"Column",
+"customer_email",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.customer_id": [
+"Column",
+"customer_id",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.first_name": [
+"Column",
+"first_name",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.last_name": [
+"Column",
+"last_name",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.loyalty_tier": [
+"Column",
+"loyalty_tier",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.marketing_opt_in": [
+"Column",
+"marketing_opt_in",
+"dim_customers \u00b7 INT"
+],
+"c:dim_customers.phone_number": [
+"Column",
+"phone_number",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.shipping_address": [
+"Column",
+"shipping_address",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.signup_date": [
+"Column",
+"signup_date",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_customers.state": [
+"Column",
+"state",
+"dim_customers \u00b7 TEXT"
+],
+"c:dim_date.campaign_phase": [
+"Column",
+"campaign_phase",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.date_key": [
+"Column",
+"date_key",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.day_name": [
+"Column",
+"day_name",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.day_of_week_num": [
+"Column",
+"day_of_week_num",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.full_date": [
+"Column",
+"full_date",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_black_friday": [
+"Column",
+"is_black_friday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_cyber_monday": [
+"Column",
+"is_cyber_monday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_small_business_saturday": [
+"Column",
+"is_small_business_saturday",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_thanksgiving_day": [
+"Column",
+"is_thanksgiving_day",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_thanksgiving_week": [
+"Column",
+"is_thanksgiving_week",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_date.is_weekend": [
+"Column",
+"is_weekend",
+"dim_date \u00b7 TEXT"
+],
+"c:dim_products.brand": [
+"Column",
+"brand",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.category": [
+"Column",
+"category",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.list_price": [
+"Column",
+"list_price",
+"dim_products \u00b7 REAL"
+],
+"c:dim_products.margin_pct": [
+"Column",
+"margin_pct",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.product_id": [
+"Column",
+"product_id",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.product_name": [
+"Column",
+"product_name",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.sku": [
+"Column",
+"sku",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.subcategory": [
+"Column",
+"subcategory",
+"dim_products \u00b7 TEXT"
+],
+"c:dim_products.unit_cost": [
+"Column",
+"unit_cost",
+"dim_products \u00b7 REAL"
+],
+"c:dim_promotions.channel_scope": [
+"Column",
+"channel_scope",
+"dim_promotions \u00b7 TEXT"
+],
+"c:dim_promotions.discount_type": [
+"Column",
+"discount_type",
+"dim_promotions \u00b7 TEXT"
+],
+"c:dim_promotions.discount_value": [
+"Column",
+"discount_value",
+"dim_promotions \u00b7 REAL"
+],
+"c:dim_promotions.end_date": [
+"Column",
+"end_date",
+"dim_promotions \u00b7 TEXT"
+],
+"c:dim_promotions.min_spend": [
+"Column",
+"min_spend",
+"dim_promotions \u00b7 REAL"
+],
+"c:dim_promotions.promo_code": [
+"Column",
+"promo_code",
+"dim_promotions \u00b7 TEXT"
+],
+"c:dim_promotions.promo_name": [
+"Column",
+"promo_name",
+"dim_promotions \u00b7 TEXT"
+],
+"c:dim_promotions.start_date": [
+"Column",
+"start_date",
+"dim_promotions \u00b7 TEXT"
+],
+"c:dim_stores.city": [
+"Column",
+"city",
+"dim_stores \u00b7 TEXT"
+],
+"c:dim_stores.opened_date": [
+"Column",
+"opened_date",
+"dim_stores \u00b7 TEXT"
+],
+"c:dim_stores.region": [
+"Column",
+"region",
+"dim_stores \u00b7 TEXT"
+],
+"c:dim_stores.square_feet": [
+"Column",
+"square_feet",
+"dim_stores \u00b7 INT"
+],
+"c:dim_stores.state": [
+"Column",
+"state",
+"dim_stores \u00b7 TEXT"
+],
+"c:dim_stores.store_format": [
+"Column",
+"store_format",
+"dim_stores \u00b7 TEXT"
+],
+"c:dim_stores.store_id": [
+"Column",
+"store_id",
+"dim_stores \u00b7 TEXT"
+],
+"c:dim_stores.store_name": [
+"Column",
+"store_name",
+"dim_stores \u00b7 TEXT"
+],
+"c:gold_orders_mart.channel_type": [
+"Column",
+"channel_type",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.customer_id": [
+"Column",
+"customer_id",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.discount_applied_amount": [
+"Column",
+"discount_applied_amount",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.gross_amount": [
+"Column",
+"gross_amount",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.is_test_transaction": [
+"Column",
+"is_test_transaction",
+"gold_orders_mart \u00b7 INT"
+],
+"c:gold_orders_mart.line_count": [
+"Column",
+"line_count",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_date": [
+"Column",
+"order_date",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_id": [
+"Column",
+"order_id",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_status": [
+"Column",
+"order_status",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_total": [
+"Column",
+"order_total",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.order_ts": [
+"Column",
+"order_ts",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.promo_code": [
+"Column",
+"promo_code",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.store_id": [
+"Column",
+"store_id",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.units": [
+"Column",
+"units",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_orders_mart.utm_channel": [
+"Column",
+"utm_channel",
+"gold_orders_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.is_full_refund": [
+"Column",
+"is_full_refund",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.order_item_id": [
+"Column",
+"order_item_id",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.original_order_id": [
+"Column",
+"original_order_id",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.quantity_returned": [
+"Column",
+"quantity_returned",
+"gold_refunds_mart \u00b7 INT"
+],
+"c:gold_refunds_mart.refund_amount": [
+"Column",
+"refund_amount",
+"gold_refunds_mart \u00b7 REAL"
+],
+"c:gold_refunds_mart.refund_date": [
+"Column",
+"refund_date",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.refund_id": [
+"Column",
+"refund_id",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.refund_reason_code": [
+"Column",
+"refund_reason_code",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.refund_status": [
+"Column",
+"refund_status",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.return_channel": [
+"Column",
+"return_channel",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_refunds_mart.return_ts": [
+"Column",
+"return_ts",
+"gold_refunds_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.channel_type": [
+"Column",
+"channel_type",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.customer_id": [
+"Column",
+"customer_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.discount_applied_amount": [
+"Column",
+"discount_applied_amount",
+"gold_sales_mart \u00b7 REAL"
+],
+"c:gold_sales_mart.gross_amount": [
+"Column",
+"gross_amount",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.is_test_transaction": [
+"Column",
+"is_test_transaction",
+"gold_sales_mart \u00b7 INT"
+],
+"c:gold_sales_mart.net_line_amount": [
+"Column",
+"net_line_amount",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_date": [
+"Column",
+"order_date",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_id": [
+"Column",
+"order_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_item_id": [
+"Column",
+"order_item_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_status": [
+"Column",
+"order_status",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.order_ts": [
+"Column",
+"order_ts",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.product_id": [
+"Column",
+"product_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.promo_code": [
+"Column",
+"promo_code",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.quantity": [
+"Column",
+"quantity",
+"gold_sales_mart \u00b7 INT"
+],
+"c:gold_sales_mart.store_id": [
+"Column",
+"store_id",
+"gold_sales_mart \u00b7 TEXT"
+],
+"c:gold_sales_mart.unit_price": [
+"Column",
+"unit_price",
+"gold_sales_mart \u00b7 REAL"
+],
+"c:gold_sales_mart.utm_channel": [
+"Column",
+"utm_channel",
+"gold_sales_mart \u00b7 TEXT"
+],
+"d:dim_customers": [
+"DataOps",
+"Data Ops \u00b7 dim_customers",
+"HEALTHY"
+],
+"d:dim_date": [
+"DataOps",
+"Data Ops \u00b7 dim_date",
+"HEALTHY"
+],
+"d:dim_products": [
+"DataOps",
+"Data Ops \u00b7 dim_products",
+"HEALTHY"
+],
+"d:dim_promotions": [
+"DataOps",
+"Data Ops \u00b7 dim_promotions",
+"HEALTHY"
+],
+"d:dim_stores": [
+"DataOps",
+"Data Ops \u00b7 dim_stores",
+"HEALTHY"
+],
+"d:gold_orders_mart": [
+"DataOps",
+"Data Ops \u00b7 gold_orders_mart",
+"HEALTHY"
+],
+"d:gold_refunds_mart": [
+"DataOps",
+"Data Ops \u00b7 gold_refunds_mart",
+"HEALTHY"
+],
+"d:gold_sales_mart": [
+"DataOps",
+"Data Ops \u00b7 gold_sales_mart",
+"HEALTHY"
+],
+"dj:job_dims_daily": [
+"DataOps",
+"Data Ops \u00b7 Daily Dimension Refresh",
+"HEALTHY"
+],
+"dj:job_refunds_ingest": [
+"DataOps",
+"Data Ops \u00b7 Hourly POS & Digital Refunds Ingestion",
+"CRITICAL-INC"
+],
+"dj:job_sales_marts": [
+"DataOps",
+"Data Ops \u00b7 Daily Sales & Orders Mart Build",
+"HEALTHY"
+],
+"f:dim_customers.exclude_qa_customer": [
+"Filter",
+"exclude_qa_customer",
+"mandatory"
+],
+"f:gold_orders_mart.campaign_date_bounds": [
+"Filter",
+"campaign_date_bounds",
+"mandatory"
+],
+"f:gold_orders_mart.digital_channel": [
+"Filter",
+"digital_channel",
+"semantic"
+],
+"f:gold_orders_mart.exclude_qa_records": [
+"Filter",
+"exclude_qa_records",
+"mandatory"
+],
+"f:gold_orders_mart.guest_checkout": [
+"Filter",
+"guest_checkout",
+"semantic"
+],
+"f:gold_orders_mart.high_value_order": [
+"Filter",
+"high_value_order",
+"semantic"
+],
+"f:gold_orders_mart.physical_store": [
+"Filter",
+"physical_store",
+"semantic"
+],
+"f:gold_orders_mart.promotional_order": [
+"Filter",
+"promotional_order",
+"semantic"
+],
+"f:gold_orders_mart.valid_checkout_statuses": [
+"Filter",
+"valid_checkout_statuses",
+"mandatory"
+],
+"f:gold_refunds_mart.full_refund": [
+"Filter",
+"full_refund",
+"semantic"
+],
+"f:gold_refunds_mart.mail_return": [
+"Filter",
+"mail_return",
+"semantic"
+],
+"f:gold_refunds_mart.processed_refunds_only": [
+"Filter",
+"processed_refunds_only",
+"mandatory"
+],
+"f:gold_refunds_mart.store_return": [
+"Filter",
+"store_return",
+"semantic"
+],
+"f:gold_sales_mart.campaign_date_bounds": [
+"Filter",
+"campaign_date_bounds",
+"mandatory"
+],
+"f:gold_sales_mart.digital_channel": [
+"Filter",
+"digital_channel",
+"semantic"
+],
+"f:gold_sales_mart.exclude_qa_records": [
+"Filter",
+"exclude_qa_records",
+"mandatory"
+],
+"f:gold_sales_mart.physical_store": [
+"Filter",
+"physical_store",
+"semantic"
+],
+"f:gold_sales_mart.promotional_order": [
+"Filter",
+"promotional_order",
+"semantic"
+],
+"f:gold_sales_mart.valid_checkout_statuses": [
+"Filter",
+"valid_checkout_statuses",
+"mandatory"
+],
+"g:Active customer": [
+"GlossaryTerm",
+"Active customer",
+"glossary"
+],
+"g:Black Friday": [
+"GlossaryTerm",
+"Black Friday",
+"glossary"
+],
+"g:Black Friday weekend": [
+"GlossaryTerm",
+"Black Friday weekend",
+"glossary"
+],
+"g:Campaign window": [
+"GlossaryTerm",
+"Campaign window",
+"glossary"
+],
+"g:Cyber Monday": [
+"GlossaryTerm",
+"Cyber Monday",
+"glossary"
+],
+"g:Cyber Week": [
+"GlossaryTerm",
+"Cyber Week",
+"glossary"
+],
+"g:Digital": [
+"GlossaryTerm",
+"Digital",
+"glossary"
+],
+"g:Doorbuster": [
+"GlossaryTerm",
+"Doorbuster",
+"glossary"
+],
+"g:Gross vs. net sales": [
+"GlossaryTerm",
+"Gross vs. net sales",
+"glossary"
+],
+"g:ROAS": [
+"GlossaryTerm",
+"ROAS",
+"glossary"
+],
+"g:Refund attribution": [
+"GlossaryTerm",
+"Refund attribution",
+"glossary"
+],
+"g:Repeat customer": [
+"GlossaryTerm",
+"Repeat customer",
+"glossary"
+],
+"g:Return window": [
+"GlossaryTerm",
+"Return window",
+"glossary"
+],
+"g:Thanksgiving week": [
+"GlossaryTerm",
+"Thanksgiving week",
+"glossary"
+],
+"g:VIP": [
+"GlossaryTerm",
+"VIP",
+"glossary"
+],
+"j:job_dims_daily": [
+"Job",
+"Daily Dimension Refresh",
+"Databricks Photon Workflows"
+],
+"j:job_refunds_ingest": [
+"Job",
+"Hourly POS & Digital Refunds Ingestion",
+"Databricks Photon Workflows"
+],
+"j:job_sales_marts": [
+"Job",
+"Daily Sales & Orders Mart Build",
+"Databricks Photon Workflows"
+],
+"m:active_customers": [
+"Metric",
+"active_customers",
+"measure"
+],
+"m:aov": [
+"Metric",
+"aov",
+"measure"
+],
+"m:attributed_revenue": [
+"Metric",
+"attributed_revenue",
+"measure"
+],
+"m:discount_rate": [
+"Metric",
+"discount_rate",
+"measure"
+],
+"m:discounts": [
+"Metric",
+"discounts",
+"measure"
+],
+"m:gmv": [
+"Metric",
+"gmv",
+"measure"
+],
+"m:gross_sales": [
+"Metric",
+"gross_sales",
+"measure"
+],
+"m:net_sales": [
+"Metric",
+"net_sales",
+"measure"
+],
+"m:orders": [
+"Metric",
+"orders",
+"measure"
+],
+"m:orders_per_customer": [
+"Metric",
+"orders_per_customer",
+"measure"
+],
+"m:promo_orders": [
+"Metric",
+"promo_orders",
+"measure"
+],
+"m:promo_revenue": [
+"Metric",
+"promo_revenue",
+"measure"
+],
+"m:refund_amount": [
+"Metric",
+"refund_amount",
+"measure"
+],
+"m:refund_rate": [
+"Metric",
+"refund_rate",
+"measure"
+],
+"m:refund_share_of_net_sales": [
+"Metric",
+"refund_share_of_net_sales",
+"measure"
+],
+"m:repeat_customer_rate": [
+"Metric",
+"repeat_customer_rate",
+"measure"
+],
+"m:revenue_per_customer": [
+"Metric",
+"revenue_per_customer",
+"measure"
+],
+"m:sales_per_sqft": [
+"Metric",
+"sales_per_sqft",
+"measure"
+],
+"m:store_orders": [
+"Metric",
+"store_orders",
+"measure"
+],
+"m:store_sales": [
+"Metric",
+"store_sales",
+"measure"
+],
+"m:units_sold": [
+"Metric",
+"units_sold",
+"measure"
+],
+"sq:0": [
+"SampleQuery",
+"Total gross sales by channel on Cyber Mond",
+"sample query"
+],
+"sq:1": [
+"SampleQuery",
+"Top 5 products by units sold during Thanks",
+"sample query"
+],
+"sq:2": [
+"SampleQuery",
+"Refund amount by reason code",
+"sample query"
+],
+"t:dim_customers": [
+"Table",
+"dim_customers",
+"Customer \u00b7 dim"
+],
+"t:dim_date": [
+"Table",
+"dim_date",
+"Date \u00b7 dim"
+],
+"t:dim_products": [
+"Table",
+"dim_products",
+"Product \u00b7 dim"
+],
+"t:dim_promotions": [
+"Table",
+"dim_promotions",
+"Promotion \u00b7 dim"
+],
+"t:dim_stores": [
+"Table",
+"dim_stores",
+"Store \u00b7 dim"
+],
+"t:gold_orders_mart": [
+"Table",
+"gold_orders_mart",
+"Order \u00b7 mart"
+],
+"t:gold_refunds_mart": [
+"Table",
+"gold_refunds_mart",
+"Refund \u00b7 mart"
+],
+"t:gold_sales_mart": [
+"Table",
+"gold_sales_mart",
+"OrderLine \u00b7 mart"
+]
+}
+}
+}

@@ -1,0 +1,37 @@
+# Global ontology: the kinds of things the agents can know about, and how they may relate.
+# Edited by admins. Every agent's Knowledge Graph must conform to it.
+version: 1
+classes:
+  - {name: Table, group: data, description: "A governed physical table: fact, dim or mart."}
+  - {name: Column, group: data, description: "A column on a table, with description and synonyms."}
+  - {name: Filter, group: data, description: "A business condition scoped to a table: semantic (words mapped to SQL) or always applied."}
+  - {name: Metric, group: semantic, description: "A governed measure: a number and how to measure it."}
+  - {name: GlossaryTerm, group: semantic, description: "A business term with a definition, tied to one or more tables."}
+  - {name: SampleQuery, group: semantic, description: "A saved question with its reference SQL (few-shot example)."}
+  - {name: Job, group: ops, description: "A pipeline that materializes a table."}
+  - {name: Schedule, group: ops, description: "A cron schedule governing a job."}
+  - {name: Incident, group: ops, description: "An execution incident on a job (from the live feed)."}
+  - {name: Ticket, group: ops, description: "A tracked work item for an incident."}
+  - {name: Runbook, group: ops, description: "A documented mitigation procedure."}
+  - {name: DomainOwner, group: gov, description: "Business owner of a table."}
+  - {name: PlatformTeam, group: gov, description: "Engineering team maintaining a table."}
+  - {name: NotificationChannel, group: gov, description: "Where alerts and questions are routed."}
+  - {name: SecurityClassification, group: gov, description: "Sensitivity level that drives masking rules."}
+relations:
+  - {name: hasColumn, domain: [Table], range: [Column]}
+  - {name: hasFilter, domain: [Table], range: [Filter]}
+  - {name: joinsTo, domain: [Table], range: [Table], description: "Two tables can be joined; the edge label is the join's readable name."}
+  - {name: dependsOn, domain: [Metric], range: [Table]}
+  - {name: usesTable, domain: [SampleQuery], range: [Table]}
+  - {name: refersTo, domain: [GlossaryTerm], range: [Column]}
+  - {name: materializedBy, domain: [Table], range: [Job]}
+  - {name: governedBy, domain: [Job], range: [Schedule]}
+  - {name: hasExecutionIncident, domain: [Job], range: [Incident]}
+  - {name: trackedIn, domain: [Incident], range: [Ticket]}
+  - {name: mitigatedBy, domain: [Incident], range: [Runbook]}
+  - {name: hasClassification, domain: [Table, Column], range: [SecurityClassification]}
+  - {name: ownedByBusiness, domain: [Table], range: [DomainOwner]}
+  - {name: maintainedByPlatform, domain: [Table], range: [PlatformTeam]}
+  - {name: notifiesChannel, domain: [Table], range: [NotificationChannel]}
+  - {name: escalatesTo, domain: [Incident], range: [NotificationChannel]}
+  - {name: relatesToTable, domain: [GlossaryTerm], range: [Table], description: "The term is tagged to this table."}

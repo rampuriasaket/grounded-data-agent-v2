@@ -1,0 +1,37 @@
+[
+  {
+    "id": "job_sales_marts",
+    "name": "Daily Sales & Orders Mart Build",
+    "engine": "Databricks Photon Workflows",
+    "cron": "0 2 * * *",
+    "tz": "America/New_York"
+  },
+  {
+    "id": "job_refunds_ingest",
+    "name": "Hourly POS & Digital Refunds Ingestion",
+    "engine": "Databricks Photon Workflows",
+    "cron": "0 * * * *",
+    "tz": "America/New_York"
+  },
+  {
+    "id": "job_dims_daily",
+    "name": "Daily Dimension Refresh",
+    "engine": "Databricks Photon Workflows",
+    "cron": "0 1 * * *",
+    "tz": "America/New_York"
+  },
+  {
+    "id": "job_inventory_snapshot",
+    "name": "Weekly Inventory Snapshot",
+    "engine": "Airflow",
+    "cron": "0 5 * * 0",
+    "tz": "America/New_York"
+  },
+  {
+    "id": "job_ad_spend_daily",
+    "name": "Daily Ad Spend Ingestion",
+    "engine": "Airflow",
+    "cron": "0 6 * * *",
+    "tz": "America/New_York"
+  }
+]

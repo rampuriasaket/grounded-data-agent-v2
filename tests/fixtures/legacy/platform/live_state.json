@@ -1,0 +1,81 @@
+{
+  "source": "simulated feed (static demo; replace with Databricks/PagerDuty/Jira later)",
+  "as_of": "2026-12-14T09:00:00Z",
+  "jobs": {
+    "job_sales_marts": {
+      "last_run_status": "SUCCESS",
+      "last_run_ts": "2026-12-14T07:15:00Z",
+      "last_success_ts": "2026-12-14T07:15:00Z"
+    },
+    "job_dims_daily": {
+      "last_run_status": "SUCCESS",
+      "last_run_ts": "2026-12-14T06:05:00Z",
+      "last_success_ts": "2026-12-14T06:05:00Z"
+    },
+    "job_refunds_ingest": {
+      "last_run_status": "FAILED",
+      "last_run_ts": "2026-12-14T08:14:22Z",
+      "last_success_ts": "2026-12-14T05:02:11Z"
+    },
+    "job_inventory_snapshot": {
+      "last_run_status": "SUCCESS",
+      "last_run_ts": "2026-12-13T10:00:00Z",
+      "last_success_ts": "2026-12-13T10:00:00Z"
+    },
+    "job_ad_spend_daily": {
+      "last_run_status": "FAILED",
+      "last_run_ts": "2026-12-13T11:05:00Z",
+      "last_success_ts": "2026-12-12T11:20:00Z"
+    }
+  },
+  "incidents": [
+    {
+      "id": "INC-89211",
+      "job": "job_refunds_ingest",
+      "severity": "P1",
+      "status": "OPEN",
+      "error_type": "SchemaMismatchException",
+      "error_message": "Unexpected string payload in field 'refund_amount' from register gateway POS_US_EAST_04",
+      "created_at": "2026-12-14T08:16:05Z",
+      "ticket": "DATA-4092",
+      "runbook": "tg-pos-refund-recovery",
+      "channel": "#retail-ops-thanksgiving"
+    },
+    {
+      "id": "INC-89304",
+      "job": "job_ad_spend_daily",
+      "severity": "P3",
+      "status": "OPEN",
+      "error_type": "ApiQuotaExceeded",
+      "error_message": "Ad platform API daily quota exceeded; spend ingestion is delayed",
+      "created_at": "2026-12-13T11:30:00Z",
+      "ticket": "DATA-4107",
+      "runbook": "ads-api-backfill",
+      "channel": "#growth-data"
+    }
+  ],
+  "tickets": {
+    "DATA-4092": {
+      "system": "Jira",
+      "summary": "Fix schema mismatch in refunds ingest job",
+      "assigned_team": "Data Platform On-Call",
+      "status": "IN_PROGRESS"
+    },
+    "DATA-4107": {
+      "system": "Jira",
+      "summary": "Backfill ad spend after API quota reset",
+      "assigned_team": "Growth Data Squad",
+      "status": "TO_DO"
+    }
+  },
+  "runbooks": {
+    "tg-pos-refund-recovery": {
+      "url": "https://wiki.retail.internal/ops/runbooks/tg-pos-refund-recovery",
+      "action_summary": "Quarantine bad POS JSON records to the DLQ, enable permissive casting in the DLT pipeline, trigger a manual catch-up backfill."
+    },
+    "ads-api-backfill": {
+      "url": "https://wiki.retail.internal/ops/runbooks/ads-api-backfill",
+      "action_summary": "Wait for quota reset, rerun job_ad_spend_daily with the missed date range, verify row counts against the ad console."
+    }
+  }
+}

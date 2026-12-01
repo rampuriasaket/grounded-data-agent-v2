@@ -1,0 +1,126 @@
+{
+  "name": "fact_ad_spend",
+  "fqn": "fact_ad_spend",
+  "kind": "fact",
+  "entity": "AdSpend",
+  "pk": "",
+  "classification": "CONFIDENTIAL_FINANCIAL",
+  "rows": "2.2K",
+  "desc": "Daily advertising spend, impressions and clicks by channel, campaign and geo region.",
+  "columns": [
+    {
+      "name": "spend_date",
+      "type": "TEXT",
+      "desc": "Day the spend occurred",
+      "synonyms": [
+        "date",
+        "day"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "channel",
+      "type": "TEXT",
+      "desc": "Marketing channel (matches orders.utm_channel)",
+      "synonyms": [
+        "marketing channel",
+        "ad channel",
+        "media"
+      ],
+      "pii": false,
+      "valueSyn": {
+        "Paid Search": [
+          "sem",
+          "google ads",
+          "search"
+        ],
+        "Paid Social": [
+          "social",
+          "meta",
+          "facebook",
+          "instagram"
+        ],
+        "Email": [
+          "crm",
+          "newsletter"
+        ],
+        "Affiliate": [
+          "partners"
+        ],
+        "Display": [
+          "banners",
+          "programmatic"
+        ],
+        "Influencer": [
+          "creators"
+        ]
+      }
+    },
+    {
+      "name": "campaign_name",
+      "type": "TEXT",
+      "desc": "Campaign within the channel",
+      "synonyms": [
+        "campaign"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "geo_region",
+      "type": "TEXT",
+      "desc": "Region targeted",
+      "synonyms": [
+        "region",
+        "geo"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "impressions",
+      "type": "INT",
+      "desc": "Ad impressions served",
+      "synonyms": [
+        "views",
+        "reach"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "clicks",
+      "type": "INT",
+      "desc": "Clicks",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "spend",
+      "type": "REAL",
+      "desc": "Ad spend in USD",
+      "synonyms": [
+        "cost",
+        "ad cost",
+        "media spend",
+        "budget spent"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    }
+  ],
+  "filters": [],
+  "ops": {
+    "owner": "Dana Cole (CMO)",
+    "team": "Growth Data Squad",
+    "slack": "#growth-data",
+    "pagerduty": "",
+    "sla": 1800,
+    "job": "job_ad_spend_daily",
+    "notes": [
+      "Spend pulled daily from ad platform APIs; channel names match orders.utm_channel."
+    ]
+  }
+}

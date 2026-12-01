@@ -1,0 +1,29 @@
+<section id="m1m2" data-transition="fade" style="background:#F7F6F1;color:#161A2B;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:64px;font-weight:600;line-height:1.1">M1 and M2: right tables, wrong conventions</h2>
+<div style="display:flex;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:20px">
+<p style="font-size:34px;font-weight:600;color:#4F46E5">M1 · names and types</p>
+<div style="background:#161B30;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:2px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.5;color:#E6E8F2">SELECT ROUND(SUM(refund_amount), 2)</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.5;color:#E6E8F2">FROM gold_refunds_mart</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.5;color:#E6E8F2">WHERE refund_status = 'PROCESSED'</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.5;color:#F0A15E">AND refund_date BETWEEN</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.5;color:#F0A15E">'2026-11-30' AND '2026-12-04'</p>
+</div>
+<p style="font-size:28px;line-height:1.4;color:#161A2B">The dates were typed by the model, and refunds were placed by the <b>refund</b> date. Nothing excludes test or cancelled orders. This run answered 6.2%, and its top reason was $33,967 against a true $7,264.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:20px">
+<p style="font-size:34px;font-weight:600;color:#4F46E5">M2 · plus descriptions</p>
+<div style="background:#161B30;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:2px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.5;color:#E6E8F2">SELECT ROUND(SUM(</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.5;color:#E6E8F2">  CAST(order_total AS REAL)), 2)</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.5;color:#E6E8F2">FROM gold_orders_mart AS o</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.5;color:#E6E8F2">JOIN dim_date AS d ON d.date_key = o.order_date</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.5;color:#F0A15E">WHERE d.campaign_phase = 'CYBER_WEEK'</p>
+</div>
+<p style="font-size:28px;line-height:1.4;color:#161A2B">Descriptions led it to the right tables and the Cyber Week column, but nothing says to drop test orders. Another run used the refund date again. Shares: 5.1%, 5.9%, 5.1%.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#5A6175">Grounding maturity study · 7 / 13 · queries shown are real, reformatted only</p>
+<aside>M1 snippet is the last query of run 1, lower case in the original. M2 snippet is the revenue sub-query of run 1. The orange line is the choice that goes wrong: M1 filters refunds by refund date; M2 counts every order in the phase, including test orders.</aside>
+</section>

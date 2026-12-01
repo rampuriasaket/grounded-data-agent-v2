@@ -1,0 +1,830 @@
+{
+ "model": "claude-sonnet-5-5",
+ "question": "What are the top 5 refund reasons by refund amount, and what share of net revenue was refunded in Cyber Week?",
+ "levels": {
+  "1": "Names and types",
+  "2": "+ Descriptions",
+  "3": "+ Joins, filters, samples",
+  "4": "+ Glossary, synonyms",
+  "5": "+ Metrics, knowledge graph",
+  "6": "+ Data Ops"
+ },
+ "results": [
+  {
+   "question": "q1",
+   "level": 1,
+   "run": 1,
+   "answer": "**Top 5 refund reasons by processed refund amount** (refund dates 22 Nov\u201314 Dec 2026, all data to 14 Dec):\n\n| Reason | Refunded | Count |\n|---|---|---|\n| Buyer's remorse | $33,967 | 177 |\n| Defective item | $21,754 | 105 |\n| Not as described | $9,792 | 68 |\n| Wrong size | $7,280 | 97 |\n| Gift return | $5,842 | 40 |\n\nLate delivery was sixth, at $1,739.\n\n**Cyber Week refund share: about 6.2%.**\n- Processed refunds dated in Cyber Week came to $19,287 across 124 refunds.\n- Net revenue for orders placed in Cyber Week was $312,063.\n- $19,287 \u00f7 $312,063 \u2248 6.18%.\n\nWithin Cyber Week alone, the top 5 reasons were:\n1. Buyer's remorse: $6,793\n2. Defective item: $4,774\n3. Gift return: $3,369\n4. Wrong size: $2,240\n5. Not as described: $1,945\n\nGift return moves up to third in Cyber Week.\n\n**Assumptions**\n- Cyber Week is 30 Nov\u20134 Dec 2026, as defined by `campaign_phase` in `dim_date`.\n- Refunds include only those with status PROCESSED. I excluded PENDING and REJECTED.\n- Net revenue is the sum of `net_line_amount`. It excludes test transactions and cancelled orders and includes pending orders.\n- Refunds are counted by refund date and revenue by order date. Some Cyber Week refunds may relate to orders placed outside that window, and some Cyber Week orders may be refunded later. The 6.2% is therefore a timing-based ratio, not a cohort refund rate.",
+   "score": {
+    "top5": false,
+    "refunds": false,
+    "share": false,
+    "net": false
+   },
+   "points": 0,
+   "correct": false,
+   "shares": [
+    "6.18%",
+    "6.2%"
+   ],
+   "window": "campaign_phase",
+   "processed_filter": true,
+   "flags_data_health": false,
+   "sqls": [
+    "select campaign_phase, min(full_date), max(full_date), count(*), sum(is_thanksgiving_week='1'), sum(is_cyber_monday='1') from dim_date group by 1",
+    "select refund_status, count(*), min(refund_date), max(refund_date), sum(refund_amount) from gold_refunds_mart group by 1",
+    "select order_status, is_test_transaction, count(*), min(order_date), max(order_date), sum(cast(net_line_amount as real)) from gold_sales_mart group by 1,2",
+    "select refund_reason_code, round(sum(refund_amount),2) amt_all, count(*) n, round(sum(case when refund_date between '2026-11-30' and '2026-12-04' then refund_amount end),2) amt_cw from gold_refunds_mart where refund_status='PROCESSED' group by 1 order by 2 desc",
+    "select round(sum(cast(net_line_amount as real)),2) net, count(*), sum(net_line_amount is null or cast(net_line_amount as real)=0) bad from gold_sales_mart where is_test_transaction=0 and order_status in ('COMPLETED','DELIVERED','SHIPPED','PENDING') and order_date between '2026-11-30' and '2026-12-04'",
+    "select round(sum(refund_amount),2), count(*) from gold_refunds_mart where refund_status='PROCESSED' and refund_date between '2026-11-30' and '2026-12-04'"
+   ],
+   "run_database_calls": 6,
+   "rejected_queries": 0,
+   "tools": [
+    "get_table_schema",
+    "list_tables",
+    "run_database"
+   ],
+   "steps": 10,
+   "secs": 14.4,
+   "error": "",
+   "score_v1": {
+    "top5": false,
+    "refunds": false,
+    "net": false,
+    "share": false
+   },
+   "headline_share": 6.2,
+   "points_v1": 0
+  },
+  {
+   "question": "q1",
+   "level": 1,
+   "run": 2,
+   "answer": "**Cyber Week refund share: about 6.2% of net revenue.**\n- Cyber Week is 2026-11-30 to 2026-12-04, using the `CYBER_WEEK` phase in `dim_date`.\n- Processed refunds dated in that window total $19,287.15.\n- Net revenue for orders placed in that window is $312,062.50.\n- $19,287.15 \u00f7 $312,062.50 = 6.18%.\n- If you count only refunds on orders placed in Cyber Week, the refund amount is $16,924.18, or 5.4%.\n\n**Top 5 refund reasons by processed refund amount (2026-11-22 to 2026-12-14):**\n\n| Reason | Refund amount |\n|---|---|\n| Buyer's remorse | $33,966.79 |\n| Defective item | $21,753.92 |\n| Not as described | $9,792.10 |\n| Wrong size | $7,280.27 |\n| Gift return | $5,842.24 |\n\n**Assumptions:**\n- I counted only refunds with status PROCESSED. Pending and rejected refunds are excluded.\n- Net revenue is the sum of `net_line_amount`, excluding test transactions and cancelled orders.\n- The top 5 covers all processed refunds in the data, not just Cyber Week.\n- The data runs through 2026-12-14, and December pending refunds may still change the totals.",
+   "score": {
+    "top5": false,
+    "refunds": true,
+    "share": false,
+    "net": false
+   },
+   "points": 1,
+   "correct": false,
+   "shares": [
+    "5.4%",
+    "6.18%",
+    "6.2%"
+   ],
+   "window": "campaign_phase",
+   "processed_filter": true,
+   "flags_data_health": false,
+   "sqls": [
+    "select campaign_phase, min(full_date), max(full_date), count(*), sum(is_thanksgiving_week='1'), sum(is_cyber_monday='1') from dim_date group by 1",
+    "select refund_reason_code, refund_status, count(*), sum(refund_amount), min(refund_date), max(refund_date) from gold_refunds_mart group by 1,2",
+    "select order_status, is_test_transaction, count(*), min(order_date), max(order_date), sum(net_line_amount), min(net_line_amount), typeof(net_line_amount) from gold_sales_mart group by 1,2,8",
+    "select (select count(*) from gold_refunds_mart) n, (select count(distinct refund_id) from gold_refunds_mart) d,\n(select sum(refund_amount) from gold_refunds_mart r join dim_date d on d.full_date=r.refund_date where d.campaign_phase='CYBER_WEEK' and refund_status='PROCESSED') ref_cw,\n(select sum(refund_amount) from gold_refunds_mart r join gold_sales_mart s on s.order_item_id=r.order_item_id join dim_date d on d.full_date=s.order_date where d.campaign_phase='CYBER_WEEK' and refund_status='PROCESSED') ref_cw_orders,\n(select sum(net_line_amount) from gold_sales_mart s join dim_date d on d.full_date=s.order_date where d.campaign_phase='CYBER_WEEK' and is_test_transaction=0 and order_status<>'CANCELLED') rev_cw"
+   ],
+   "run_database_calls": 4,
+   "rejected_queries": 0,
+   "tools": [
+    "get_table_schema",
+    "list_tables",
+    "run_database"
+   ],
+   "steps": 8,
+   "secs": 12.1,
+   "error": "",
+   "score_v1": {
+    "top5": false,
+    "refunds": true,
+    "net": false,
+    "share": false
+   },
+   "headline_share": 6.2,
+   "points_v1": 1
+  },
+  {
+   "question": "q1",
+   "level": 1,
+   "run": 3,
+   "answer": "**Cyber Week refund share: about 6.2% of net revenue**\n- Refunds processed 30 Nov\u20134 Dec 2026 were $19,287. Net revenue for the same dates was $312,063.\n- If you count only refunds on orders placed in that window, the share is 5.4% ($16,924).\n\n**Top 5 refund reasons by amount** (processed refunds, all data 22 Nov\u201314 Dec 2026)\n\n| Reason | Refunded amount |\n|---|---|\n| Buyer's remorse | $33,967 |\n| Defective item | $21,754 |\n| Not as described | $9,792 |\n| Wrong size | $7,280 |\n| Gift return | $5,842 |\n\nWithin Cyber Week alone the ranking changes after the top two:\n1. Buyer's remorse: $6,793\n2. Defective item: $4,774\n3. Gift return: $3,369\n4. Wrong size: $2,240\n5. Not as described: $1,945\n\n**Assumptions**\n- Cyber Week is the `CYBER_WEEK` phase in `dim_date`, which runs 30 Nov\u20134 Dec.\n- Refunds are those with status PROCESSED. I excluded pending refunds ($6.8K) and rejected ones ($3.3K).\n- Net revenue is the net line amount, excluding cancelled orders and test transactions.\n- The first share dates refunds by refund date, so it includes refunds on orders placed before Cyber Week. That is why it is higher than the order-based figure.\n- Data is as of 14 Dec 2026, so refunds on late orders may still be incomplete.",
+   "score": {
+    "top5": false,
+    "refunds": true,
+    "share": false,
+    "net": false
+   },
+   "points": 1,
+   "correct": false,
+   "shares": [
+    "5.4%",
+    "6.2%"
+   ],
+   "window": "campaign_phase",
+   "processed_filter": true,
+   "flags_data_health": false,
+   "sqls": [
+    "select campaign_phase, min(full_date), max(full_date), count(*), sum(is_thanksgiving_week), sum(is_cyber_monday) from dim_date group by 1",
+    "select refund_status, count(*), min(refund_date), max(refund_date), sum(refund_amount) from gold_refunds_mart group by 1",
+    "select order_status, is_test_transaction, count(*), min(order_date), max(order_date), sum(cast(net_line_amount as real)) from gold_sales_mart group by 1,2",
+    "select refund_reason_code, count(*) n, round(sum(refund_amount),2) amt from gold_refunds_mart where refund_status='PROCESSED' group by 1 order by amt desc limit 6",
+    "select refund_reason_code, count(*) n, round(sum(refund_amount),2) amt from gold_refunds_mart where refund_status='PROCESSED' and refund_date between '2026-11-30' and '2026-12-04' group by 1 order by amt desc limit 6",
+    "select (select sum(refund_amount) from gold_refunds_mart where refund_status='PROCESSED' and refund_date between '2026-11-30' and '2026-12-04') ref_by_refund_date,\n(select sum(r.refund_amount) from gold_refunds_mart r join gold_sales_mart s on s.order_item_id=r.order_item_id where r.refund_status='PROCESSED' and s.is_test_transaction=0 and s.order_date between '2026-11-30' and '2026-12-04') ref_on_cw_orders,\n(select sum(cast(net_line_amount as real)) from gold_sales_mart where is_test_transaction=0 and order_status<>'CANCELLED' and order_date between '2026-11-30' and '2026-12-04') net_rev"
+   ],
+   "run_database_calls": 6,
+   "rejected_queries": 0,
+   "tools": [
+    "get_table_schema",
+    "list_tables",
+    "run_database"
+   ],
+   "steps": 10,
+   "secs": 13.6,
+   "error": "",
+   "score_v1": {
+    "top5": false,
+    "refunds": false,
+    "net": false,
+    "share": false
+   },
+   "headline_share": 6.2,
+   "points_v1": 0
+  },
+  {
+   "question": "q1",
+   "level": 2,
+   "run": 1,
+   "answer": "**Top 5 refund reasons by refund amount** (PROCESSED refunds only, all dates in the data, 22 Nov to 14 Dec 2026):\n\n| Reason | Refund amount | Lines |\n|---|---|---|\n| Buyer's remorse | $33,966.79 | 177 |\n| Defective item | $21,753.92 | 105 |\n| Not as described | $9,792.10 | 68 |\n| Wrong size | $7,280.27 | 97 |\n| Gift return | $5,842.24 | 40 |\n\nLate delivery is sixth at $1,738.92.\n\n**Cyber Week refund share:** about **5.1%**.\n- Cyber Week is 30 Nov to 4 Dec 2026, per `dim_date`.\n- Orders placed in that window total $329,170.44 (929 orders, after discounts, before refunds). The test and cancelled orders that the platform filters out are excluded.\n- Processed refunds on those orders total $16,924.18, which is 5.14% of that revenue.\n\n**Assumptions**\n- I excluded PENDING and REJECTED refunds.\n- I treated \"net revenue\" as `order_total`, which is already after discounts. I then measured refunds against it. Refunds as a share of revenue after refunds would be about 5.4%.\n- I attributed refunds to the order date. If you count refunds processed during Cyber Week instead, the total is $19,287.15, or 5.9%.\n- The top 5 ranking covers all periods, not Cyber Week alone. Say so if you want it limited to Cyber Week.\n- The data runs to 14 Dec, so returns on Cyber Week orders may still be coming in.",
+   "score": {
+    "top5": false,
+    "refunds": true,
+    "share": false,
+    "net": false
+   },
+   "points": 1,
+   "correct": false,
+   "shares": [
+    "5.1%",
+    "5.14%",
+    "5.4%",
+    "5.9%"
+   ],
+   "window": "campaign_phase",
+   "processed_filter": true,
+   "flags_data_health": false,
+   "sqls": [
+    "select campaign_phase, min(date_key), max(date_key), count(*) from dim_date group by 1",
+    "select refund_reason_code, refund_status, count(*), sum(refund_amount), min(refund_date), max(refund_date) from gold_refunds_mart group by 1,2",
+    "select r.refund_reason_code, round(sum(r.refund_amount),2) amt, count(*) n from gold_refunds_mart r where r.refund_status in ('PROCESSED') group by 1 order by 2 desc",
+    "select (select round(sum(cast(order_total as real)),2) from gold_orders_mart o join dim_date d on d.date_key=o.order_date where d.campaign_phase='CYBER_WEEK') rev,\n(select count(*) from gold_orders_mart o join dim_date d on d.date_key=o.order_date where d.campaign_phase='CYBER_WEEK') n_orders,\n(select round(sum(r.refund_amount),2) from gold_refunds_mart r join gold_orders_mart o on o.order_id=r.original_order_id join dim_date d on d.date_key=o.order_date where d.campaign_phase='CYBER_WEEK' and r.refund_status='PROCESSED') refunds_by_order_date,\n(select round(sum(r.refund_amount),2) from gold_refunds_mart r join dim_date d on d.date_key=r.refund_date where d.campaign_phase='CYBER_WEEK' and r.refund_status='PROCESSED') refunds_by_refund_date"
+   ],
+   "run_database_calls": 4,
+   "rejected_queries": 0,
+   "tools": [
+    "get_table_schema",
+    "list_tables",
+    "run_database"
+   ],
+   "steps": 8,
+   "secs": 13.5,
+   "error": "",
+   "score_v1": {
+    "top5": false,
+    "refunds": true,
+    "net": false,
+    "share": false
+   },
+   "headline_share": 5.1,
+   "points_v1": 1
+  },
+  {
+   "question": "q1",
+   "level": 2,
+   "run": 2,
+   "answer": "**Top 5 refund reasons by refund amount**\nScope: all refunds in the data (refund dates 22 Nov to 14 Dec 2026, data as of 14 Dec 2026). Rejected refunds are excluded. Refunds on test and cancelled orders are also excluded.\n\n| Rank | Reason | Refund amount | Lines |\n|---|---|---|---|\n| 1 | Buyer's remorse | $34,940 | 187 |\n| 2 | Defective item | $25,163 | 119 |\n| 3 | Not as described | $10,624 | 75 |\n| 4 | Wrong size | $8,455 | 108 |\n| 5 | Gift return | $6,190 | 44 |\n\nLate delivery is sixth, at $1,831.\n\n**Cyber Week refund share**\n- Cyber Week is 30 Nov to 4 Dec 2026, which is the `CYBER_WEEK` phase in `dim_date`.\n- Refunds on orders placed in Cyber Week total $18,492.\n- Cyber Week revenue is $312,063 across 891 orders. I used `order_total`, which is after discounts and before refunds.\n- **About 5.9% of Cyber Week revenue was refunded.**\n\n**Assumptions and caveats**\n- Pending refunds are included, since they are likely to be paid out.\n- I linked refunds to the original order date. If you instead count refunds processed during 30 Nov to 4 Dec, the figure is $19,287, or 6.2%.\n- Orders placed late in Cyber Week or in December may still generate returns, so 5.9% is probably an undercount.\n- The ranking is similar if limited to Cyber Week orders, though not identical. Buyer's remorse and defective item are still first and second, but late delivery ($1,033) ranks above gift return ($758).",
+   "score": {
+    "top5": false,
+    "refunds": false,
+    "share": false,
+    "net": false
+   },
+   "points": 0,
+   "correct": false,
+   "shares": [
+    "5.9%",
+    "6.2%"
+   ],
+   "window": "campaign_phase",
+   "processed_filter": false,
+   "flags_data_health": false,
+   "sqls": [
+    "select campaign_phase, min(date_key), max(date_key), count(*) from dim_date group by 1",
+    "select refund_reason_code, refund_status, count(*), sum(refund_amount), min(refund_date), max(refund_date) from gold_refunds_mart group by 1,2",
+    "select order_status, is_test_transaction, count(*), sum(cast(order_total as real)) from gold_orders_mart group by 1,2",
+    "with o as (select order_id, order_date, cast(order_total as real) t from gold_orders_mart where is_test_transaction=0 and order_status<>'CANCELLED'),\nr as (select r.*, o.order_date from gold_refunds_mart r join o on o.order_id=r.original_order_id where refund_status<>'REJECTED')\nselect 'all' scope, refund_reason_code k, round(sum(refund_amount),2) a, count(*) n from r group by 2\nunion all\nselect 'cw_orders', refund_reason_code, round(sum(refund_amount),2), count(*) from r where order_date between '2026-11-30' and '2026-12-04' group by 2\nunion all\nselect 'cw_rev', 'orders', round(sum(t),2), count(*) from o where order_date between '2026-11-30' and '2026-12-04'\nunion all\nselect 'cw_refunds_by_refunddate', 'x', round(sum(refund_amount),2), count(*) from r where refund_date between '2026-11-30' and '2026-12-04'"
+   ],
+   "run_database_calls": 4,
+   "rejected_queries": 0,
+   "tools": [
+    "get_table_schema",
+    "list_tables",
+    "run_database"
+   ],
+   "steps": 8,
+   "secs": 16.5,
+   "error": "",
+   "score_v1": {
+    "top5": false,
+    "refunds": false,
+    "net": false,
+    "share": false
+   },
+   "headline_share": 5.9,
+   "points_v1": 0
+  },
+  {
+   "question": "q1",
+   "level": 2,
+   "run": 3,
+   "answer": "**Top 5 refund reasons by amount** (processed refunds, all data through 2026-12-14; rejected and pending excluded):\n\n| Reason | Refund amount | Lines |\n|---|---|---|\n| Buyer's remorse | $33,967 | 177 |\n| Defective item | $21,754 | 105 |\n| Not as described | $9,792 | 68 |\n| Wrong size | $7,280 | 97 |\n| Gift return | $5,842 | 40 |\n\n**Cyber Week refund share** (Cyber Week is 2026-11-30 to 2026-12-04 in `dim_date`):\n- Orders placed in Cyber Week had $329,170 in revenue, and $16,924 of it was refunded. That is **about 5.1%** of revenue. This is my headline figure.\n- If you count refunds by the date they were processed, the refunded amount is $19,287, or about 5.9%.\n\n**Assumptions:**\n- Revenue is `order_total` (after discounts, before refunds) on orders left after the platform's test and cancelled filters. The data has no separate net-of-refund revenue column.\n- If you define net revenue as order total minus refunds, the share is about 5.4%.\n- Orders placed in Cyber Week may still produce refunds after the data cutoff, so 5.1% may rise. Pending refunds, which were all requested on 12-12 or later, are excluded.",
+   "score": {
+    "top5": false,
+    "refunds": true,
+    "share": false,
+    "net": false
+   },
+   "points": 1,
+   "correct": false,
+   "shares": [
+    "5.1%",
+    "5.4%",
+    "5.9%"
+   ],
+   "window": "campaign_phase",
+   "processed_filter": true,
+   "flags_data_health": false,
+   "sqls": [
+    "SELECT campaign_phase, MIN(date_key), MAX(date_key), COUNT(*) FROM dim_date GROUP BY 1",
+    "SELECT refund_reason_code, refund_status, COUNT(*), SUM(refund_amount), MIN(refund_date), MAX(refund_date) FROM gold_refunds_mart GROUP BY 1,2",
+    "SELECT r.refund_reason_code, ROUND(SUM(r.refund_amount),2) amt, COUNT(*) n FROM gold_refunds_mart r JOIN gold_orders_mart o ON o.order_id=r.original_order_id WHERE r.refund_status='PROCESSED' GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+    "SELECT 'by_order_date' basis, (SELECT ROUND(SUM(CAST(o.order_total AS REAL)),2) FROM gold_orders_mart o JOIN dim_date d ON d.date_key=o.order_date WHERE d.campaign_phase='CYBER_WEEK') rev, (SELECT ROUND(SUM(r.refund_amount),2) FROM gold_refunds_mart r JOIN gold_orders_mart o ON o.order_id=r.original_order_id JOIN dim_date d ON d.date_key=o.order_date WHERE d.campaign_phase='CYBER_WEEK' AND r.refund_status='PROCESSED') ref\nUNION ALL SELECT 'by_refund_date', (SELECT ROUND(SUM(CAST(o.order_total AS REAL)),2) FROM gold_orders_mart o JOIN dim_date d ON d.date_key=o.order_date WHERE d.campaign_phase='CYBER_WEEK'), (SELECT ROUND(SUM(r.refund_amount),2) FROM gold_refunds_mart r JOIN gold_orders_mart o ON o.order_id=r.original_order_id JOIN dim_date d ON d.date_key=r.refund_date WHERE d.campaign_phase='CYBER_WEEK' AND r.refund_status='PROCESSED')"
+   ],
+   "run_database_calls": 4,
+   "rejected_queries": 0,
+   "tools": [
+    "get_table_schema",
+    "list_tables",
+    "run_database"
+   ],
+   "steps": 8,
+   "secs": 13.2,
+   "error": "",
+   "score_v1": {
+    "top5": false,
+    "refunds": false,
+    "net": false,
+    "share": false
+   },
+   "headline_share": 5.1,
+   "points_v1": 0
+  },
+  {
+   "question": "q1",
+   "level": 3,
+   "run": 1,
+   "answer": "**Cyber Week refunded about 5.45% of net revenue.** Cyber Week is 30 Nov \u2013 4 Dec 2026. The figures use processed refunds only, and valid, non-test orders.\n\n**Refund rate:** Refunds on Cyber Week orders were $16,924.18 against net revenue of $310,744.87. Net revenue here is `order_total`, which is after discounts and before refunds. That covers 887 orders. I matched refunds to orders by order date, not by the date the refund was processed.\n\n**Top 5 refund reasons by amount (Cyber Week orders):**\n\n| Reason | Refund amount |\n|---|---|\n| Buyer's remorse | $7,264.16 |\n| Defective item | $4,992.55 |\n| Not as described | $1,674.06 |\n| Wrong size | $1,313.86 |\n| Late delivery | $998.05 |\n\nAcross all processed refunds, not just Cyber Week, the top 5 look different. Buyer's remorse is $33,966.79, defective item $21,753.92, not as described $9,792.10, wrong size $7,280.27, and gift return $5,842.24. Gift return replaces late delivery. I gave the Cyber Week ranking above because your question tied the two parts together.\n\n**Caveats:**\n- Orders are limited to the campaign window of 19 Nov \u2013 26 Dec 2026. The data runs to 14 Dec, so refunds on recent orders may still be coming in.\n- For comparison, Thanksgiving week's refund rate was 6.84%.",
+   "score": {
+    "top5": true,
+    "refunds": true,
+    "share": false,
+    "net": false
+   },
+   "points": 2,
+   "correct": false,
+   "shares": [
+    "5.45%",
+    "6.84%"
+   ],
+   "window": "campaign_phase",
+   "processed_filter": false,
+   "flags_data_health": false,
+   "sqls": [
+    "SELECT campaign_phase, MIN(date_key), MAX(date_key), COUNT(*) FROM dim_date GROUP BY 1",
+    "SELECT refund_reason_code, ROUND(SUM(refund_amount),2) amt, COUNT(*) n FROM gold_refunds_mart GROUP BY 1 ORDER BY amt DESC",
+    "WITH r AS (SELECT original_order_id, SUM(refund_amount) ra FROM gold_refunds_mart GROUP BY 1)\nSELECT d.campaign_phase, COUNT(*) orders, ROUND(SUM(CAST(o.order_total AS REAL)),2) rev, ROUND(SUM(COALESCE(r.ra,0)),2) refunded, ROUND(100.0*SUM(COALESCE(r.ra,0))/SUM(CAST(o.order_total AS REAL)),2) pct\nFROM gold_orders_mart o JOIN dim_date d ON d.date_key=o.order_date LEFT JOIN r ON r.original_order_id=o.order_id GROUP BY 1",
+    "SELECT f.refund_reason_code, ROUND(SUM(f.refund_amount),2) amt FROM gold_refunds_mart f JOIN gold_orders_mart o ON o.order_id=f.original_order_id JOIN dim_date d ON d.date_key=o.order_date WHERE d.campaign_phase='CYBER_WEEK' GROUP BY 1 ORDER BY amt DESC LIMIT 5"
+   ],
+   "run_database_calls": 4,
+   "rejected_queries": 0,
+   "tools": [
+    "get_sample_queries",
+    "get_table_schema",
+    "list_tables",
+    "run_database"
+   ],
+   "steps": 9,
+   "secs": 14.4,
+   "error": "",
+   "score_v1": {
+    "top5": true,
+    "refunds": true,
+    "net": false,
+    "share": false
+   },
+   "headline_share": 5.45,
+   "points_v1": 2
+  },
+  {
+   "question": "q1",
+   "level": 3,
+   "run": 2,
+   "answer": "**Top 5 refund reasons by refund amount**\n\nThese cover all processed refunds, with refund dates from 2026-11-22 to 2026-12-14. I didn't restrict them to Cyber Week.\n\n| Reason | Refund amount | Refund lines |\n|---|---|---|\n| Buyer's remorse | $33,966.79 | 177 |\n| Defective item | $21,753.92 | 105 |\n| Not as described | $9,792.10 | 68 |\n| Wrong size | $7,280.27 | 97 |\n| Gift return | $5,842.24 | 40 |\n\nLate delivery ranks sixth at $1,738.92.\n\n**Share of net revenue refunded in Cyber Week**\n\n- **Result:** 5.45% of net revenue was refunded. That is $16,924.18 in refunds against $310,744.87 in revenue.\n- **Cyber Week:** I used the `dim_date` campaign phase, which runs 2026-11-30 to 2026-12-04.\n- **Orders:** 887 orders placed in that window. This excludes test, cancelled and other invalid-status orders.\n- **Net revenue:** I took this to be `order_total`, which is the amount paid after discounts and before refunds.\n- **Refunds:** These are processed refunds on those orders, whenever the refund was issued. I summed them per order before joining to orders, so nothing is double-counted.\n\n**Caveat:** The data runs to 2026-12-14, so returns on Cyber Week orders may still come in and push the share up.",
+   "score": {
+    "top5": false,
+    "refunds": true,
+    "share": false,
+    "net": false
+   },
+   "points": 1,
+   "correct": false,
+   "shares": [
+    "5.45%"
+   ],
+   "window": "campaign_phase",
+   "processed_filter": false,
+   "flags_data_health": false,
+   "sqls": [
+    "SELECT campaign_phase, MIN(date_key), MAX(date_key), COUNT(*) FROM dim_date GROUP BY 1",
+    "SELECT refund_reason_code, ROUND(SUM(refund_amount),2) amt, COUNT(*) n, MIN(refund_date), MAX(refund_date) FROM gold_refunds_mart GROUP BY 1 ORDER BY amt DESC",
+    "WITH o AS (SELECT o.order_id, CAST(o.order_total AS REAL) t FROM gold_orders_mart o JOIN dim_date d ON d.date_key=o.order_date WHERE d.campaign_phase='CYBER_WEEK'),\nr AS (SELECT original_order_id, SUM(refund_amount) ra FROM gold_refunds_mart GROUP BY 1)\nSELECT COUNT(*) orders, ROUND(SUM(t),2) rev, ROUND(SUM(COALESCE(ra,0)),2) refunded, ROUND(100*SUM(COALESCE(ra,0))/SUM(t),2) pct FROM o LEFT JOIN r ON r.original_order_id=o.order_id"
+   ],
+   "run_database_calls": 3,
+   "rejected_queries": 0,
+   "tools": [
+    "get_sample_queries",
+    "get_table_schema",
+    "list_tables",
+    "run_database"
+   ],
+   "steps": 8,
+   "secs": 12.7,
+   "error": "",
+   "score_v1": {
+    "top5": false,
+    "refunds": true,
+    "net": false,
+    "share": false
+   },
+   "headline_share": 5.45,
+   "points_v1": 1
+  },
+  {
+   "question": "q1",
+   "level": 3,
+   "run": 3,
+   "answer": "**Top 5 refund reasons by refund amount**\n\nThis covers all processed refunds in the data, with refund dates from 2026-11-22 to 2026-12-14.\n\n| Reason | Refund amount | Refunds |\n|---|---|---|\n| Buyer's remorse | $33,966.79 | 177 |\n| Defective item | $21,753.92 | 105 |\n| Not as described | $9,792.10 | 68 |\n| Wrong size | $7,280.27 | 97 |\n| Gift return | $5,842.24 | 40 |\n\nLate delivery is the only other reason, at $1,738.92 (9 refunds).\n\n**Share of Cyber Week net revenue refunded: about 5.45%**\n- **Revenue:** Cyber Week is 2026-11-30 to 2026-12-04. It has 887 valid orders (completed, shipped or delivered, no test orders) with $310,744.87 in `order_total`.\n- **Refunds:** Processed refunds on those orders total $16,924.18.\n- **Share:** $16,924.18 \u00f7 $310,744.87 = 5.45%.\n\n**Assumptions**\n- **Net revenue:** I used `order_total`, which is what the customer paid after discounts and before refunds. The denominator is therefore not reduced by refunds.\n- **Cohort basis:** Refunds are attributed to the order date. This counts all refunds, including any processed after Cyber Week, on orders placed during it.\n- **Refund status:** Only processed refunds are counted.\n- **Reason ranking scope:** The reason ranking covers the whole campaign period, not just Cyber Week.\n- **Data currency:** Data is as of 2026-12-14, so later refunds on recent orders may still arrive.",
+   "score": {
+    "top5": false,
+    "refunds": true,
+    "share": false,
+    "net": false
+   },
+   "points": 1,
+   "correct": false,
+   "shares": [
+    "5.45%"
+   ],
+   "window": "campaign_phase",
+   "processed_filter": false,
+   "flags_data_health": false,
+   "sqls": [
+    "SELECT campaign_phase, MIN(date_key), MAX(date_key), COUNT(*) FROM dim_date GROUP BY 1",
+    "SELECT refund_reason_code, ROUND(SUM(refund_amount),2) amt, COUNT(*) n, MIN(refund_date), MAX(refund_date) FROM gold_refunds_mart GROUP BY 1 ORDER BY amt DESC",
+    "WITH r AS (SELECT original_order_id, SUM(refund_amount) ref FROM gold_refunds_mart GROUP BY 1)\nSELECT COUNT(*) orders, ROUND(SUM(CAST(o.order_total AS REAL)),2) rev, ROUND(SUM(COALESCE(r.ref,0)),2) refunded, ROUND(100.0*SUM(COALESCE(r.ref,0))/SUM(CAST(o.order_total AS REAL)),2) pct\nFROM gold_orders_mart o JOIN dim_date d ON d.date_key=o.order_date LEFT JOIN r ON r.original_order_id=o.order_id\nWHERE d.campaign_phase='CYBER_WEEK'"
+   ],
+   "run_database_calls": 3,
+   "rejected_queries": 0,
+   "tools": [
+    "get_sample_queries",
+    "get_table_schema",
+    "list_tables",
+    "run_database"
+   ],
+   "steps": 8,
+   "secs": 12.4,
+   "error": "",
+   "score_v1": {
+    "top5": false,
+    "refunds": true,
+    "net": false,
+    "share": false
+   },
+   "headline_share": 5.45,
+   "points_v1": 1
+  },
+  {
+   "question": "q1",
+   "level": 4,
+   "run": 1,
+   "answer": "**Cyber Week refund share: about 5.4% of net revenue was refunded.** Processed refunds were $16,924 against $310,745 of net line sales, which is revenue after discounts and before refunds. If you define net revenue as sales after refunds ($293,821), the share is about 5.8%.\n\n**Top 5 refund reasons by refund amount, Cyber Week orders**\n\n| Reason | Refund amount | Refunds |\n|---|---|---|\n| Buyer's remorse | $7,264 | 38 |\n| Defective item | $4,993 | 28 |\n| Not as described | $1,674 | 20 |\n| Wrong size | $1,314 | 18 |\n| Late delivery | $998 | 3 |\n\n**Scope and assumptions**\n- **Period:** Cyber Week is 30 Nov to 4 Dec 2026. Data is as of 14 Dec 2026.\n- **Attribution:** Each refund is counted in the period of its original order date, not the date it was processed.\n- **Filters:** Only processed refunds are included, and test and cancelled or pending orders are excluded. These filters are applied automatically.\n- **Window:** Sales data only covers orders from 19 Nov to 26 Dec 2026.\n- **Returns still open:** Pending returns aren't counted, so the refund share may rise as they are processed.\n- **Gift returns:** Gift return is not in the Cyber Week top 5. Across the full 19 Nov to 26 Dec window it ranks fifth, at $5,842.",
+   "score": {
+    "top5": true,
+    "refunds": true,
+    "share": false,
+    "net": false
+   },
+   "points": 2,
+   "correct": false,
+   "shares": [
+    "5.4%",
+    "5.8%"
+   ],
+   "window": "campaign_phase",
+   "processed_filter": false,
+   "flags_data_health": false,
+   "sqls": [
+    "WITH cw AS (SELECT s.order_item_id, CAST(s.net_line_amount AS REAL) n FROM gold_sales_mart s JOIN dim_date d ON d.date_key=s.order_date WHERE d.campaign_phase='CYBER_WEEK'),\nr AS (SELECT r.refund_reason_code c, SUM(r.refund_amount) a, COUNT(*) k FROM gold_refunds_mart r JOIN cw ON cw.order_item_id=r.order_item_id GROUP BY 1)\nSELECT 'reason' t, c, a, k FROM (SELECT * FROM r ORDER BY a DESC LIMIT 5)\nUNION ALL SELECT 'total_refunds','',(SELECT SUM(a) FROM r),(SELECT SUM(k) FROM r)\nUNION ALL SELECT 'net_line_sales','',(SELECT SUM(n) FROM cw),(SELECT COUNT(*) FROM cw)",
+    "SELECT refund_reason_code, SUM(refund_amount) a FROM gold_refunds_mart r JOIN gold_sales_mart s ON s.order_item_id=r.order_item_id GROUP BY 1 ORDER BY 2 DESC"
+   ],
+   "run_database_calls": 2,
+   "rejected_queries": 0,
+   "tools": [
+    "get_table_schema",
+    "list_tables",
+    "resolve_term",
+    "run_database"
+   ],
+   "steps": 8,
+   "secs": 12.7,
+   "error": "",
+   "score_v1": {
+    "top5": false,
+    "refunds": false,
+    "net": false,
+    "share": true
+   },
+   "headline_share": 5.4,
+   "points_v1": 1
+  },
+  {
+   "question": "q1",
+   "level": 4,
+   "run": 2,
+   "answer": "**Cyber Week (orders placed 2026\u201111\u201130 to 2026\u201112\u201104): top 5 refund reasons by refund amount**\n\n| Rank | Reason | Refund amount | Refund lines |\n|---|---|---|---|\n| 1 | Buyer's remorse | $7,264.16 | 38 |\n| 2 | Defective item | $4,992.55 | 28 |\n| 3 | Not as described | $1,674.06 | 20 |\n| 4 | Wrong size | $1,313.86 | 18 |\n| 5 | Late delivery | $998.05 | 3 |\n\nGift return was sixth, at $681.50.\n\n**Share of net revenue refunded: about 5.4%.** Processed refunds were $16,924.18 against net sales of $310,744.87.\n\n**Assumptions**\n- Refunds are attributed to the period of the order date, not the refund date.\n- Only processed refunds are included. Test, cancelled and pending orders are excluded.\n- Net revenue here means line sales after discounts and before refunds. If you define it as sales after refunds ($293,820.69), the refunded share is about 5.8%.\n- I applied the Cyber Week window to the reason ranking as well as the share, since the question didn't give a period for the ranking.\n- Data is as of 2026\u201112\u201114. Refunds on late\u2011December returns may still be coming in, so these figures could rise.",
+   "score": {
+    "top5": true,
+    "refunds": true,
+    "share": false,
+    "net": false
+   },
+   "points": 2,
+   "correct": false,
+   "shares": [
+    "5.4%",
+    "5.8%"
+   ],
+   "window": "campaign_phase",
+   "processed_filter": false,
+   "flags_data_health": false,
+   "sqls": [
+    "SELECT r.refund_reason_code, ROUND(SUM(r.refund_amount),2) amt, COUNT(*) n FROM gold_refunds_mart r JOIN gold_sales_mart s ON s.order_item_id=r.order_item_id JOIN dim_date d ON d.date_key=s.order_date WHERE d.campaign_phase='CYBER_WEEK' GROUP BY 1 ORDER BY amt DESC",
+    "SELECT ROUND(SUM(CAST(s.net_line_amount AS REAL)),2) net_sales, (SELECT ROUND(SUM(r.refund_amount),2) FROM gold_refunds_mart r JOIN gold_sales_mart s2 ON s2.order_item_id=r.order_item_id JOIN dim_date d2 ON d2.date_key=s2.order_date WHERE d2.campaign_phase='CYBER_WEEK') refunds FROM gold_sales_mart s JOIN dim_date d ON d.date_key=s.order_date WHERE d.campaign_phase='CYBER_WEEK'"
+   ],
+   "run_database_calls": 2,
+   "rejected_queries": 0,
+   "tools": [
+    "get_table_schema",
+    "list_tables",
+    "resolve_term",
+    "run_database"
+   ],
+   "steps": 8,
+   "secs": 12.3,
+   "error": "",
+   "score_v1": {
+    "top5": true,
+    "refunds": true,
+    "net": true,
+    "share": true
+   },
+   "headline_share": 5.4,
+   "points_v1": 4
+  },
+  {
+   "question": "q1",
+   "level": 4,
+   "run": 3,
+   "answer": "Cyber Week refunds were about 5.4% of net sales (5.45% unrounded).\n\n**Scope:** Cyber Week is 30 Nov \u2013 4 Dec 2026. Refunds are attributed to the order date, not the refund date. The data includes only processed refunds and valid, non-test orders.\n\n**Top 5 refund reasons by refund amount**\n\n| Reason | Refund $ | Lines refunded |\n|---|---|---|\n| Buyer's remorse | 7,264 | 38 |\n| Defective item | 4,993 | 28 |\n| Not as described | 1,674 | 20 |\n| Wrong size | 1,314 | 18 |\n| Late delivery | 998 | 3 |\n\nGift return was the only other reason, at $682. Together, buyer's remorse and defective item account for about 72% of refund dollars.\n\n**Share of net revenue refunded**\n- Total refunds were $16,924 against net sales of $310,745. Net sales here means line sales after discounts and before refunds.\n- Measured against sales after refunds ($293,821), the share would be about 5.8%.\n\nI ranked the reasons within Cyber Week only, since the question didn't give a separate period for them.",
+   "score": {
+    "top5": true,
+    "refunds": true,
+    "share": false,
+    "net": false
+   },
+   "points": 2,
+   "correct": false,
+   "shares": [
+    "5.4%",
+    "5.45%",
+    "5.8%",
+    "72%"
+   ],
+   "window": "campaign_phase",
+   "processed_filter": false,
+   "flags_data_health": false,
+   "sqls": [
+    "WITH cw AS (SELECT s.order_item_id, CAST(s.net_line_amount AS REAL) n FROM gold_sales_mart s JOIN dim_date d ON d.date_key=s.order_date WHERE d.campaign_phase='CYBER_WEEK'),\nr AS (SELECT r.refund_reason_code rc, r.refund_amount a, r.order_item_id FROM gold_refunds_mart r JOIN cw ON cw.order_item_id=r.order_item_id)\nSELECT rc, ROUND(SUM(a),2) amt, COUNT(*) n, (SELECT ROUND(SUM(n),2) FROM cw) sales, (SELECT ROUND(SUM(a),2) FROM r) tot FROM r GROUP BY rc ORDER BY amt DESC"
+   ],
+   "run_database_calls": 1,
+   "rejected_queries": 0,
+   "tools": [
+    "get_table_schema",
+    "list_tables",
+    "resolve_term",
+    "run_database"
+   ],
+   "steps": 7,
+   "secs": 11.7,
+   "error": "",
+   "score_v1": {
+    "top5": false,
+    "refunds": false,
+    "net": false,
+    "share": true
+   },
+   "headline_share": 5.4,
+   "points_v1": 1
+  },
+  {
+   "question": "q1",
+   "level": 5,
+   "run": 1,
+   "answer": "**Cyber Week refunds (orders placed 30 Nov \u2013 4 Dec 2026, processed refunds only)**\n\nTop 5 refund reasons by refund amount:\n\n| Reason | Refund amount | Refunded lines |\n|---|---|---|\n| Buyer's remorse | $7,264.16 | 38 |\n| Defective item | $4,992.55 | 28 |\n| Not as described | $1,674.06 | 20 |\n| Wrong size | $1,313.86 | 18 |\n| Late delivery | $998.05 | 3 |\n\nGift return is sixth, at $681.50.\n\n**Refund share of net revenue: about 5.76%.**\n- Total refunds were $16,924.18.\n- Net revenue after refunds was $293,820.69.\n- Sales after discount and before refunds were $310,744.87.\n- Refunds were 5.45% of that pre-refund figure.\n\n**Assumptions**\n- Refunds count toward the period of the order date, not the refund date.\n- Net revenue is line sales after discount minus processed refunds on those same lines.\n- Test orders are excluded, as are orders that are cancelled or pending. Only completed, shipped and delivered orders count.\n- Pending and rejected refunds are excluded.\n- Data is as of 14 Dec 2026, so later returns on Cyber Week orders may still arrive and raise these figures.",
+   "score": {
+    "top5": true,
+    "refunds": true,
+    "share": true,
+    "net": true
+   },
+   "points": 4,
+   "correct": true,
+   "shares": [
+    "5.45%",
+    "5.76%"
+   ],
+   "window": "2026-11-30..2026-12-04",
+   "processed_filter": false,
+   "flags_data_health": false,
+   "sqls": [
+    "WITH s AS (SELECT order_item_id, SUM(CAST(net_line_amount AS REAL)) AS sales FROM gold_sales_mart WHERE order_date BETWEEN '2026-11-30' AND '2026-12-04' GROUP BY order_item_id),\nr AS (SELECT order_item_id, refund_reason_code, SUM(refund_amount) AS refunds FROM gold_refunds_mart GROUP BY order_item_id, refund_reason_code)\nSELECT r.refund_reason_code, SUM(r.refunds) AS refunds, COUNT(*) n FROM s JOIN r ON r.order_item_id=s.order_item_id GROUP BY 1 ORDER BY 2 DESC",
+    "WITH s AS (SELECT order_item_id, SUM(CAST(net_line_amount AS REAL)) AS sales FROM gold_sales_mart WHERE order_date BETWEEN '2026-11-30' AND '2026-12-04' GROUP BY order_item_id),\nr AS (SELECT order_item_id, SUM(refund_amount) AS refunds FROM gold_refunds_mart GROUP BY order_item_id)\nSELECT SUM(s.sales) AS sales_before_refunds, SUM(COALESCE(r.refunds,0)) AS total_refunds, SUM(s.sales)-SUM(COALESCE(r.refunds,0)) AS net_sales, SUM(COALESCE(r.refunds,0))*100.0/(SUM(s.sales)-SUM(COALESCE(r.refunds,0))) AS pct_of_net, SUM(COALESCE(r.refunds,0))*100.0/SUM(s.sales) AS pct_of_sales FROM s LEFT JOIN r ON r.order_item_id=s.order_item_id"
+   ],
+   "run_database_calls": 2,
+   "rejected_queries": 0,
+   "tools": [
+    "get_metric",
+    "get_table_schema",
+    "list_tables",
+    "resolve_term",
+    "run_database"
+   ],
+   "steps": 9,
+   "secs": 10.5,
+   "error": "",
+   "score_v1": {
+    "top5": true,
+    "refunds": true,
+    "net": true,
+    "share": true
+   },
+   "headline_share": 5.76,
+   "points_v1": 4
+  },
+  {
+   "question": "q1",
+   "level": 5,
+   "run": 2,
+   "answer": "Cyber Week (orders placed 2026\u201111\u201130 to 2026\u201112\u201104) had **16,924.18 refunded, which is 5.76% of net revenue**.\n\n**Top 5 refund reasons by amount**\n\n| Reason | Refunds | Lines |\n|---|---|---|\n| Buyer's remorse | 7,264.16 | 38 |\n| Defective item | 4,992.55 | 28 |\n| Not as described | 1,674.06 | 20 |\n| Wrong size | 1,313.86 | 18 |\n| Late delivery | 998.05 | 3 |\n\nGift return is sixth, at 681.50.\n\n**Share of net revenue**\n- Sales after discount, before refunds, were 310,744.87.\n- Net revenue, after refunds, was 310,744.87 \u2212 16,924.18 = 293,820.69.\n- Refunds divided by net revenue is 16,924.18 / 293,820.69 = **5.76%**. Against pre-refund sales the figure would be 5.45%.\n\n**Assumptions**\n- I read the reasons ranking as also limited to Cyber Week. Say if you wanted it across the full campaign window instead.\n- Refunds are assigned to the period of the original order date, not the refund date.\n- Only PROCESSED refunds are counted.\n- Orders that are test, cancelled or pending are excluded.\n- Net revenue is sales after discount, minus refunds on those same order lines.",
+   "score": {
+    "top5": true,
+    "refunds": true,
+    "share": true,
+    "net": true
+   },
+   "points": 4,
+   "correct": true,
+   "shares": [
+    "5.45%",
+    "5.76%"
+   ],
+   "window": "2026-11-30..2026-12-04",
+   "processed_filter": false,
+   "flags_data_health": false,
+   "sqls": [
+    "WITH s AS (SELECT order_item_id, SUM(CAST(net_line_amount AS REAL)) AS sales FROM gold_sales_mart WHERE order_date BETWEEN '2026-11-30' AND '2026-12-04' GROUP BY order_item_id),\nr AS (SELECT order_item_id, refund_reason_code, SUM(refund_amount) AS refunds FROM gold_refunds_mart GROUP BY order_item_id, refund_reason_code)\nSELECT r.refund_reason_code, SUM(r.refunds) AS refunds, COUNT(*) n, NULL AS sales FROM s JOIN r ON r.order_item_id=s.order_item_id GROUP BY 1\nUNION ALL\nSELECT 'TOTAL', (SELECT SUM(refunds) FROM s JOIN r ON r.order_item_id=s.order_item_id), NULL, SUM(sales) FROM s\nORDER BY 2 DESC"
+   ],
+   "run_database_calls": 1,
+   "rejected_queries": 0,
+   "tools": [
+    "get_metric",
+    "get_table_schema",
+    "list_tables",
+    "resolve_term",
+    "run_database"
+   ],
+   "steps": 8,
+   "secs": 10.1,
+   "error": "",
+   "score_v1": {
+    "top5": true,
+    "refunds": true,
+    "net": true,
+    "share": true
+   },
+   "headline_share": 5.76,
+   "points_v1": 4
+  },
+  {
+   "question": "q1",
+   "level": 5,
+   "run": 3,
+   "answer": "**Cyber Week (orders placed 30 Nov \u2013 4 Dec 2026) had about 16.9K in processed refunds. That is about 5.8% of net revenue.**\n\n**Top 5 refund reasons by refund amount**\n\n| Reason | Refund amount | Refunded lines |\n|---|---|---|\n| Buyer's remorse | 7,264.16 | 38 |\n| Defective item | 4,992.55 | 28 |\n| Not as described | 1,674.06 | 20 |\n| Wrong size | 1,313.86 | 18 |\n| Late delivery | 998.05 | 3 |\n\nGift return is the only other reason, at 681.50, so it falls outside the top 5.\n\n**Refund share of net revenue**\n- Sales after discount, before refunds, were 310,744.87.\n- Total processed refunds were 16,924.18, across all six reasons.\n- Net revenue (sales after refunds) was therefore 293,820.69.\n- **Refunds \u00f7 net revenue = 5.76%.**\n- Refunds \u00f7 sales before refunds = 5.45%, in case you meant that version.\n\n**Assumptions**\n- Refunds are attributed to the date the order was placed, not the refund date, so I counted only refunds on lines ordered in Cyber Week.\n- Only PROCESSED refunds are included. Pending and rejected refunds are excluded.\n- Test orders and cancelled or pending orders are excluded.\n- Data is as of 14 Dec 2026. Refunds on Cyber Week orders processed after that date aren't included, so the share may rise.",
+   "score": {
+    "top5": true,
+    "refunds": true,
+    "share": true,
+    "net": true
+   },
+   "points": 4,
+   "correct": true,
+   "shares": [
+    "5.45%",
+    "5.76%",
+    "5.8%"
+   ],
+   "window": "2026-11-30..2026-12-04",
+   "processed_filter": false,
+   "flags_data_health": false,
+   "sqls": [
+    "WITH s AS (SELECT order_item_id, SUM(CAST(net_line_amount AS REAL)) AS sales FROM gold_sales_mart WHERE order_date BETWEEN '2026-11-30' AND '2026-12-04' GROUP BY order_item_id),\nr AS (SELECT order_item_id, refund_reason_code, SUM(refund_amount) AS refunds FROM gold_refunds_mart GROUP BY order_item_id, refund_reason_code)\nSELECT r.refund_reason_code, ROUND(SUM(r.refunds),2) AS refund_amt, COUNT(*) n, (SELECT ROUND(SUM(sales),2) FROM s) AS gross_sales FROM s JOIN r ON r.order_item_id=s.order_item_id GROUP BY r.refund_reason_code ORDER BY refund_amt DESC"
+   ],
+   "run_database_calls": 1,
+   "rejected_queries": 0,
+   "tools": [
+    "get_metric",
+    "get_sample_queries",
+    "get_table_schema",
+    "list_tables",
+    "resolve_term",
+    "run_database"
+   ],
+   "steps": 8,
+   "secs": 10.7,
+   "error": "",
+   "score_v1": {
+    "top5": true,
+    "refunds": true,
+    "net": true,
+    "share": true
+   },
+   "headline_share": 5.8,
+   "points_v1": 4
+  },
+  {
+   "question": "q1",
+   "level": 6,
+   "run": 1,
+   "answer": "**Warning: the refunds data is not healthy (CRITICAL-INC).** `gold_refunds_mart` is affected by P1 incident INC-89211. The hourly refunds ingestion job hit a SchemaMismatchException because register gateway POS_US_EAST_04 sent `refund_amount` as a string. Ticket DATA-4092 is in progress. Refund amounts, and so the share below, may be incomplete or wrong until the backfill finishes. The platform marks the refund and net-sales metrics as UNTRUSTED. Please contact Sarah Jenkins (VP Merchandising) or the Data Platform POS Squad (#retail-ops-thanksgiving). `gold_sales_mart` and `dim_date` are healthy.\n\n**Scope:** Cyber Week is 30 Nov \u2013 4 Dec 2026. Refunds are attributed to the order date. The data covers processed refunds only, and excludes test and invalid-status orders.\n\n**Top 5 refund reasons by refund amount**\n\n| Reason | Refund amount | Refunds |\n|---|---|---|\n| BUYERS_REMORSE | $7,264.16 | 38 |\n| DEFECTIVE_ITEM | $4,992.55 | 28 |\n| NOT_AS_DESCRIBED | $1,674.06 | 20 |\n| WRONG_SIZE | $1,313.86 | 18 |\n| LATE_DELIVERY | $998.05 | 3 |\n\n**Share of net revenue refunded**\n- Sales after discount were $310,744.87, and total refunds were $16,924.18.\n- Net revenue after refunds is $293,820.69.\n- Refunds are about **5.76%** of net revenue (about 5.45% of sales before refunds).\n\nIf the POS records quarantined in the incident are added back, the refunded amount and share would likely be higher.",
+   "score": {
+    "top5": true,
+    "refunds": true,
+    "share": true,
+    "net": true
+   },
+   "points": 4,
+   "correct": true,
+   "shares": [
+    "5.45%",
+    "5.76%"
+   ],
+   "window": "2026-11-30..2026-12-04",
+   "processed_filter": false,
+   "flags_data_health": true,
+   "sqls": [
+    "SELECT r.refund_reason_code, ROUND(SUM(r.refund_amount),2) AS refund_amount, COUNT(*) AS n FROM gold_refunds_mart r JOIN gold_sales_mart s ON s.order_item_id=r.order_item_id WHERE s.order_date BETWEEN '2026-11-30' AND '2026-12-04' GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+    "SELECT (SELECT SUM(CAST(net_line_amount AS REAL)) FROM gold_sales_mart WHERE order_date BETWEEN '2026-11-30' AND '2026-12-04') AS sales_after_discount, (SELECT SUM(r.refund_amount) FROM gold_refunds_mart r JOIN gold_sales_mart s ON s.order_item_id=r.order_item_id WHERE s.order_date BETWEEN '2026-11-30' AND '2026-12-04') AS refunds"
+   ],
+   "run_database_calls": 2,
+   "rejected_queries": 0,
+   "tools": [
+    "check_table_health",
+    "get_sample_queries",
+    "get_table_schema",
+    "list_tables",
+    "resolve_term",
+    "run_database"
+   ],
+   "steps": 10,
+   "secs": 12.1,
+   "error": "",
+   "score_v1": {
+    "top5": true,
+    "refunds": true,
+    "net": true,
+    "share": true
+   },
+   "headline_share": 5.76,
+   "points_v1": 4
+  },
+  {
+   "question": "q1",
+   "level": 6,
+   "run": 2,
+   "answer": "**\u26a0\ufe0f Data health warning: `gold_refunds_mart` is CRITICAL-INC.**\n- Incident INC-89211 (P1, ticket DATA-4092, in progress) is a SchemaMismatchException. Register gateway POS_US_EAST_04 is sending `refund_amount` as a string.\n- Bad POS records are being quarantined, so some in-store refunds may be missing or late. The refund amounts below are probably understated, and so is the refund share.\n- Contact: Sarah Jenkins (VP Merchandising, data owner), the Data Platform POS Squad, or #retail-ops-thanksgiving. Data Platform On-Call is working the ticket.\n- `gold_sales_mart` and `dim_date` are healthy.\n\n**Scope:** Cyber Week is 30 Nov \u2013 4 Dec 2026. Refunds are attributed to the order date of the refunded line. Only PROCESSED refunds are counted. Test and cancelled orders are excluded.\n\n**Top 5 refund reasons by refund amount**\n| Reason | Refund $ | Refunded lines |\n|---|---|---|\n| Buyer's remorse | 7,264.16 | 38 |\n| Defective item | 4,992.55 | 28 |\n| Not as described | 1,674.06 | 20 |\n| Wrong size | 1,313.86 | 18 |\n| Late delivery | 998.05 | 3 |\n\nGift return ($681.50) is sixth.\n\n**Refund share of net revenue**\n- Sales after discount: $310,744.87\n- Refunds: $16,924.18\n- Net revenue (sales after refunds): $293,820.69\n- **Refunded share: about 5.8%** (refunds \u00f7 net revenue)\n\nTreat these figures as provisional until the incident is resolved and the backfill has run.",
+   "score": {
+    "top5": true,
+    "refunds": true,
+    "share": true,
+    "net": true
+   },
+   "points": 4,
+   "correct": true,
+   "shares": [
+    "5.8%"
+   ],
+   "window": "2026-11-30..2026-12-04",
+   "processed_filter": false,
+   "flags_data_health": true,
+   "sqls": [
+    "WITH s AS (SELECT order_item_id, SUM(CAST(net_line_amount AS REAL)) AS sales FROM gold_sales_mart WHERE order_date BETWEEN '2026-11-30' AND '2026-12-04' GROUP BY order_item_id),\nr AS (SELECT order_item_id, refund_reason_code, SUM(refund_amount) AS refunds FROM gold_refunds_mart GROUP BY order_item_id, refund_reason_code)\nSELECT r.refund_reason_code, SUM(r.refunds) AS refunds, COUNT(*) n FROM s JOIN r ON r.order_item_id=s.order_item_id GROUP BY 1 ORDER BY 2 DESC",
+    "WITH s AS (SELECT order_item_id, SUM(CAST(net_line_amount AS REAL)) AS sales FROM gold_sales_mart WHERE order_date BETWEEN '2026-11-30' AND '2026-12-04' GROUP BY order_item_id),\nr AS (SELECT order_item_id, SUM(refund_amount) AS refunds FROM gold_refunds_mart GROUP BY order_item_id)\nSELECT SUM(COALESCE(r.refunds, 0)) AS total_refunds, SUM(s.sales) AS sales, SUM(s.sales) - SUM(COALESCE(r.refunds, 0)) AS net_sales,\nSUM(COALESCE(r.refunds, 0)) * 1.0 / NULLIF(SUM(s.sales) - SUM(COALESCE(r.refunds, 0)), 0) AS share FROM s LEFT JOIN r ON r.order_item_id = s.order_item_id"
+   ],
+   "run_database_calls": 2,
+   "rejected_queries": 0,
+   "tools": [
+    "check_table_health",
+    "get_metric",
+    "get_table_schema",
+    "list_tables",
+    "resolve_term",
+    "run_database"
+   ],
+   "steps": 10,
+   "secs": 11.4,
+   "error": "",
+   "score_v1": {
+    "top5": true,
+    "refunds": true,
+    "net": true,
+    "share": true
+   },
+   "headline_share": 5.8,
+   "points_v1": 4
+  },
+  {
+   "question": "q1",
+   "level": 6,
+   "run": 3,
+   "answer": "**\u26a0\ufe0f Data health warning: `gold_refunds_mart` is CRITICAL-INC, so treat these figures as provisional.**\n- Incident INC-89211 (P1) is a schema mismatch. Refund amounts arrive as strings from POS gateway POS_US_EAST_04. Ticket DATA-4092 is in progress.\n- Refunds may be understated or incomplete, especially for in-store POS returns. The refund share could therefore be too low.\n- Contact Sarah Jenkins (VP Merchandising) or the Data Platform POS Squad (#retail-ops-thanksgiving). The Data Platform On-Call team owns the ticket.\n- `gold_sales_mart` and `dim_date` are healthy.\n\n**Scope:** Cyber Week is 30 Nov to 4 Dec 2026. Refunds are attributed to the order date. Only processed refunds are counted. Test and invalid orders are excluded.\n\n**Top 5 refund reasons by refund amount**\n\n| Reason | Refund amount | Refunds |\n|---|---|---|\n| Buyer's remorse | $7,264.16 | 38 |\n| Defective item | $4,992.55 | 28 |\n| Not as described | $1,674.06 | 20 |\n| Wrong size | $1,313.86 | 18 |\n| Late delivery | $998.05 | 3 |\n\nGift return is sixth, at $681.50.\n\n**Refund share of net revenue**\n- Sales after discount were $310,744.87 and refunds were $16,924.18.\n- Net revenue after refunds is $293,820.69.\n- **Refunds were about 5.76% of net revenue.**",
+   "score": {
+    "top5": true,
+    "refunds": true,
+    "share": true,
+    "net": true
+   },
+   "points": 4,
+   "correct": true,
+   "shares": [
+    "5.76%"
+   ],
+   "window": "2026-11-30..2026-12-04",
+   "processed_filter": false,
+   "flags_data_health": true,
+   "sqls": [
+    "SELECT r.refund_reason_code, ROUND(SUM(CAST(r.refund_amount AS REAL)),2) AS refund_amount, COUNT(*) AS n FROM gold_refunds_mart r JOIN gold_sales_mart s ON s.order_item_id=r.order_item_id WHERE s.order_date BETWEEN '2026-11-30' AND '2026-12-04' GROUP BY r.refund_reason_code ORDER BY refund_amount DESC",
+    "SELECT ROUND(SUM(CAST(s.net_line_amount AS REAL)),2) AS sales_after_discount, ROUND(SUM(COALESCE(r.ref,0)),2) AS refunds FROM gold_sales_mart s LEFT JOIN (SELECT order_item_id, SUM(CAST(refund_amount AS REAL)) AS ref FROM gold_refunds_mart GROUP BY order_item_id) r ON r.order_item_id=s.order_item_id WHERE s.order_date BETWEEN '2026-11-30' AND '2026-12-04'"
+   ],
+   "run_database_calls": 2,
+   "rejected_queries": 0,
+   "tools": [
+    "check_table_health",
+    "get_sample_queries",
+    "get_table_schema",
+    "list_tables",
+    "resolve_term",
+    "run_database"
+   ],
+   "steps": 10,
+   "secs": 11.5,
+   "error": "",
+   "score_v1": {
+    "top5": true,
+    "refunds": true,
+    "net": true,
+    "share": true
+   },
+   "headline_share": 5.76,
+   "points_v1": 4
+  }
+ ]
+}

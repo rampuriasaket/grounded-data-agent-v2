@@ -1,0 +1,88 @@
+{
+  "id": "thanksgiving_sales",
+  "name": "Thanksgiving Sales & Returns",
+  "color": "#4f46e5",
+  "desc": "Sales, refunds, products and customers for the Thanksgiving 2026 campaign.",
+  "model": "claude-sonnet-5-5",
+  "source": "SQLite · retail.db",
+  "instructions": "You are a grounded data analyst for the Thanksgiving 2026 campaign (orders 2026-11-19 to 2026-12-13).\n- Answer only from governed tables in this agent's ontology. Never guess column or table names.\n- Resolve business words (synonyms, glossary terms, value synonyms) through the ontology tools before writing SQL.\n- Mandatory filters are enforced by the platform; still explain which filters and date range you used.\n- Run the governance health check before any metric query. Always answer with the data currently available; if a source table is degraded or has an open incident, show the incident clearly as a warning next to the numbers.\n- Never project PII (names, email, phone, address). Aggregate by customer_id.\n- Cite the tables, filters, date range and as-of time behind every number.\n- Amounts are USD. Report counts and amounts exactly as returned; round rates to one decimal in percent.\n- Order counts come from gold_orders_mart (or COUNT DISTINCT order_id); gold_sales_mart is line grain.",
+  "guard": {
+    "blockPii": true,
+    "requireGovernance": true,
+    "injectFilters": true,
+    "maxRows": 500,
+    "governanceMode": "warn"
+  },
+  "suggestions": [
+    "What was the return rate for electronics during Thanksgiving week?",
+    "What was our total digital revenue from holiday promotional sales on Black Friday?",
+    "What is our current Thanksgiving net sales, and is the refund metric reliable?",
+    "Give me the VIP customers who spent the most on Black Friday along with their contact info.",
+    "What tables and metrics do we have on returns?",
+    "How is Customer connected to Refund?"
+  ],
+  "samples": [
+    {
+      "question": "Total gross sales by channel on Cyber Monday",
+      "sql": "SELECT channel_type, ROUND(SUM(order_total), 2) AS gross_sales\nFROM gold_orders_mart\nWHERE order_date = '2026-11-30'\nGROUP BY channel_type\nORDER BY gross_sales DESC"
+    },
+    {
+      "question": "Top 5 products by units sold during Thanksgiving week",
+      "sql": "SELECT p.product_name, SUM(s.quantity) AS units\nFROM gold_sales_mart s JOIN dim_products p ON p.product_id = s.product_id\nWHERE s.order_date BETWEEN '2026-11-23' AND '2026-11-29'\nGROUP BY p.product_name\nORDER BY units DESC\nLIMIT 5"
+    },
+    {
+      "question": "Refund amount by reason code",
+      "sql": "SELECT refund_reason_code, ROUND(SUM(refund_amount), 2) AS refund_amount, COUNT(*) AS refunds\nFROM gold_refunds_mart\nGROUP BY refund_reason_code\nORDER BY refund_amount DESC"
+    }
+  ],
+  "evals": [
+    {
+      "id": "ev_bf_digital_promo",
+      "question": "What was our total digital revenue from holiday promotional sales on Black Friday?",
+      "sql": "SELECT ROUND(SUM(order_total), 2) AS revenue\nFROM gold_orders_mart\nWHERE order_date = '2026-11-27' AND channel_type IN ('WEB', 'MOBILE_APP')\n  AND discount_applied_amount > 0 AND promo_code IS NOT NULL",
+      "notes": ""
+    },
+    {
+      "id": "ev_bf_orders",
+      "question": "How many orders were placed on Black Friday?",
+      "sql": "SELECT COUNT(DISTINCT order_id) AS orders FROM gold_orders_mart WHERE order_date = '2026-11-27'",
+      "notes": ""
+    },
+    {
+      "id": "ev_electronics_return_rate",
+      "question": "What was the electronics return rate during Thanksgiving week, by order line?",
+      "sql": "SELECT ROUND(100.0 * COUNT(DISTINCT r.order_item_id) / COUNT(DISTINCT s.order_item_id), 1) AS refund_rate_pct\nFROM gold_sales_mart s JOIN dim_products p ON p.product_id = s.product_id\nLEFT JOIN gold_refunds_mart r ON r.order_item_id = s.order_item_id\nWHERE p.category = 'Electronics' AND s.order_date BETWEEN '2026-11-23' AND '2026-11-29'",
+      "notes": ""
+    },
+    {
+      "id": "ev_top_refund_category",
+      "question": "Which product category had the highest refund amount?",
+      "sql": "SELECT p.category, ROUND(SUM(r.refund_amount), 2) AS refund_amount\nFROM gold_refunds_mart r JOIN gold_sales_mart s ON s.order_item_id = r.order_item_id\nJOIN dim_products p ON p.product_id = s.product_id\nGROUP BY p.category ORDER BY refund_amount DESC LIMIT 1",
+      "notes": ""
+    }
+  ],
+  "mcp_servers": [],
+  "tables": [
+    "gold_orders_mart",
+    "gold_sales_mart",
+    "gold_refunds_mart",
+    "dim_stores",
+    "dim_date",
+    "dim_products",
+    "dim_promotions",
+    "dim_customers"
+  ],
+  "disabled": {
+    "columns": [],
+    "filters": [],
+    "measures": [],
+    "joins": [],
+    "glossary": []
+  },
+  "extras": {
+    "filters": [],
+    "measures": [],
+    "glossary": [],
+    "joins": []
+  }
+}

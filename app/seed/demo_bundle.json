@@ -1,0 +1,3077 @@
+{
+ "version": 1,
+ "as_of": "2026-12-14T09:00:00Z",
+ "tables": [
+  {
+   "name": "dim_customers",
+   "fqn": "dim_customers",
+   "kind": "dim",
+   "entity": "Customer",
+   "pk": "customer_id",
+   "rows": "2.6K",
+   "desc": "Customer profile and loyalty tier. Contains PII (name, email, phone, address): never project those columns; analyze by customer_id.",
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "TEXT",
+     "desc": "Unique customer identifier",
+     "synonyms": [
+      "account id",
+      "shopper id",
+      "member id"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "first_name",
+     "type": "TEXT",
+     "desc": "Given name",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "last_name",
+     "type": "TEXT",
+     "desc": "Family name",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "customer_email",
+     "type": "TEXT",
+     "desc": "Contact email",
+     "synonyms": [
+      "email"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "phone_number",
+     "type": "TEXT",
+     "desc": "Contact phone",
+     "synonyms": [
+      "phone"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "shipping_address",
+     "type": "TEXT",
+     "desc": "Full default shipping address",
+     "synonyms": [
+      "address"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "city",
+     "type": "TEXT",
+     "desc": "Home city",
+     "synonyms": [
+      "town"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "state",
+     "type": "TEXT",
+     "desc": "Home US state (2-letter)",
+     "synonyms": [
+      "home state"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "signup_date",
+     "type": "TEXT",
+     "desc": "Date the customer joined",
+     "synonyms": [
+      "join date",
+      "registration date"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "loyalty_tier",
+     "type": "TEXT",
+     "desc": "Loyalty programme tier",
+     "synonyms": [
+      "rewards level",
+      "member tier",
+      "loyalty status"
+     ],
+     "valueSyn": {
+      "PLATINUM": [
+       "top tier",
+       "vip",
+       "black card"
+      ],
+      "GOLD": [
+       "gold tier",
+       "premier"
+      ],
+      "SILVER": [
+       "silver tier"
+      ],
+      "BASIC": [
+       "standard",
+       "base tier",
+       "non-member"
+      ]
+     }
+    },
+    {
+     "name": "marketing_opt_in",
+     "type": "INT",
+     "desc": "1 if the customer consented to marketing",
+     "synonyms": [
+      "opted in",
+      "subscribed"
+     ],
+     "valueSyn": {}
+    }
+   ],
+   "filters": [
+    {
+     "id": "f_dim_customers_exclude_qa_customer",
+     "name": "exclude_qa_customer",
+     "type": "mandatory",
+     "sql": "customer_id <> 'C-TEST-001'",
+     "aliases": [],
+     "description": ""
+    }
+   ]
+  },
+  {
+   "name": "dim_date",
+   "fqn": "dim_date",
+   "kind": "dim",
+   "entity": "Date",
+   "pk": "date_key",
+   "rows": "50",
+   "desc": "Calendar with holiday flags and campaign phases. Join on date_key = order_date to filter by holiday or phase.",
+   "columns": [
+    {
+     "name": "date_key",
+     "type": "TEXT",
+     "desc": "Date (YYYY-MM-DD)",
+     "synonyms": [
+      "date",
+      "day"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "full_date",
+     "type": "TEXT",
+     "desc": "Same as date_key",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "day_of_week_num",
+     "type": "TEXT",
+     "desc": "0=Sunday ... 6=Saturday",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "day_name",
+     "type": "TEXT",
+     "desc": "Weekday name",
+     "synonyms": [
+      "weekday",
+      "day of week"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "is_weekend",
+     "type": "TEXT",
+     "desc": "1 for Saturday/Sunday",
+     "synonyms": [
+      "weekend"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "is_thanksgiving_day",
+     "type": "TEXT",
+     "desc": "1 on 2026-11-26",
+     "synonyms": [
+      "thanksgiving"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "is_black_friday",
+     "type": "TEXT",
+     "desc": "1 on 2026-11-27",
+     "synonyms": [
+      "black friday",
+      "bf"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "is_small_business_saturday",
+     "type": "TEXT",
+     "desc": "1 on 2026-11-28",
+     "synonyms": [
+      "small business saturday"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "is_cyber_monday",
+     "type": "TEXT",
+     "desc": "1 on 2026-11-30",
+     "synonyms": [
+      "cyber monday"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "is_thanksgiving_week",
+     "type": "TEXT",
+     "desc": "1 for Mon 2026-11-23 through Sun 2026-11-29",
+     "synonyms": [
+      "thanksgiving week",
+      "tg week",
+      "holiday week"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "campaign_phase",
+     "type": "TEXT",
+     "desc": "PRE_THANKSGIVING, THANKSGIVING_WEEK, CYBER_WEEK or DECEMBER",
+     "synonyms": [
+      "phase",
+      "campaign period"
+     ],
+     "valueSyn": {}
+    }
+   ],
+   "filters": []
+  },
+  {
+   "name": "dim_products",
+   "fqn": "dim_products",
+   "kind": "dim",
+   "entity": "Product",
+   "pk": "product_id",
+   "rows": "406",
+   "desc": "Product catalog: category hierarchy, brand, cost and list price.",
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "TEXT",
+     "desc": "Unique product identifier",
+     "synonyms": [
+      "sku",
+      "item number",
+      "item id"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "sku",
+     "type": "TEXT",
+     "desc": "Merchandising SKU code",
+     "synonyms": [
+      "item code"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "product_name",
+     "type": "TEXT",
+     "desc": "Display name",
+     "synonyms": [
+      "item name",
+      "title"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "category",
+     "type": "TEXT",
+     "desc": "Top-level merchandise category",
+     "synonyms": [
+      "department",
+      "product line",
+      "merchandise group"
+     ],
+     "valueSyn": {
+      "Electronics": [
+       "consumer tech",
+       "gadgets",
+       "audio video",
+       "tech"
+      ],
+      "Apparel": [
+       "clothing",
+       "garments",
+       "fashion"
+      ],
+      "Home & Kitchen": [
+       "home",
+       "kitchen",
+       "housewares"
+      ],
+      "Toys": [
+       "games",
+       "kids"
+      ],
+      "Beauty": [
+       "cosmetics",
+       "personal care"
+      ],
+      "Sports & Outdoors": [
+       "sports",
+       "outdoors",
+       "fitness"
+      ],
+      "Grocery & Gourmet": [
+       "grocery",
+       "food",
+       "gourmet"
+      ]
+     }
+    },
+    {
+     "name": "subcategory",
+     "type": "TEXT",
+     "desc": "Second-level category",
+     "synonyms": [
+      "sub category",
+      "product type"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "brand",
+     "type": "TEXT",
+     "desc": "Brand / manufacturer",
+     "synonyms": [
+      "manufacturer",
+      "label"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "unit_cost",
+     "type": "REAL",
+     "desc": "Landed cost per unit",
+     "synonyms": [
+      "cost",
+      "cogs"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "list_price",
+     "type": "REAL",
+     "desc": "Regular selling price",
+     "synonyms": [
+      "msrp",
+      "price"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "margin_pct",
+     "type": "TEXT",
+     "desc": "(list_price - unit_cost) / list_price",
+     "synonyms": [
+      "margin",
+      "gross margin"
+     ],
+     "valueSyn": {}
+    }
+   ],
+   "filters": []
+  },
+  {
+   "name": "dim_promotions",
+   "fqn": "dim_promotions",
+   "kind": "dim",
+   "entity": "Promotion",
+   "pk": "promo_code",
+   "rows": "14",
+   "desc": "Promotion definitions: discount type and value, validity window, channel scope.",
+   "columns": [
+    {
+     "name": "promo_code",
+     "type": "TEXT",
+     "desc": "Promotion code customers enter or are auto-applied",
+     "synonyms": [
+      "coupon code",
+      "discount code"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "promo_name",
+     "type": "TEXT",
+     "desc": "Human-readable promotion name",
+     "synonyms": [
+      "campaign",
+      "offer"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "discount_type",
+     "type": "TEXT",
+     "desc": "PERCENT or FIXED",
+     "synonyms": [
+      "type"
+     ],
+     "valueSyn": {
+      "PERCENT": [
+       "percentage off"
+      ],
+      "FIXED": [
+       "dollar off",
+       "amount off"
+      ]
+     }
+    },
+    {
+     "name": "discount_value",
+     "type": "REAL",
+     "desc": "Percent (e.g. 25) or dollars off",
+     "synonyms": [
+      "discount size"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "start_date",
+     "type": "TEXT",
+     "desc": "First valid day",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "end_date",
+     "type": "TEXT",
+     "desc": "Last valid day",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "channel_scope",
+     "type": "TEXT",
+     "desc": "Where the promo is valid",
+     "synonyms": [
+      "eligible channel"
+     ],
+     "valueSyn": {
+      "ALL": [],
+      "DIGITAL": [
+       "online only"
+      ],
+      "STORE": [
+       "in-store only"
+      ],
+      "APP": [
+       "app only"
+      ]
+     }
+    },
+    {
+     "name": "min_spend",
+     "type": "REAL",
+     "desc": "Minimum order subtotal required",
+     "synonyms": [
+      "threshold"
+     ],
+     "valueSyn": {}
+    }
+   ],
+   "filters": []
+  },
+  {
+   "name": "dim_stores",
+   "fqn": "dim_stores",
+   "kind": "dim",
+   "entity": "Store",
+   "pk": "store_id",
+   "rows": "25",
+   "desc": "Physical store locations, region and format.",
+   "columns": [
+    {
+     "name": "store_id",
+     "type": "TEXT",
+     "desc": "Unique store identifier",
+     "synonyms": [
+      "location id",
+      "store number"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "store_name",
+     "type": "TEXT",
+     "desc": "Store display name",
+     "synonyms": [
+      "store",
+      "location"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "region",
+     "type": "TEXT",
+     "desc": "Sales region",
+     "synonyms": [
+      "territory",
+      "area"
+     ],
+     "valueSyn": {
+      "Northeast": [
+       "ne"
+      ],
+      "Southeast": [
+       "se"
+      ],
+      "Midwest": [
+       "mw"
+      ],
+      "Southwest": [
+       "sw"
+      ],
+      "West": []
+     }
+    },
+    {
+     "name": "state",
+     "type": "TEXT",
+     "desc": "US state (2-letter)",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "city",
+     "type": "TEXT",
+     "desc": "City",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "store_format",
+     "type": "TEXT",
+     "desc": "Store format",
+     "synonyms": [
+      "format",
+      "store type"
+     ],
+     "valueSyn": {
+      "Mall": [],
+      "Standalone": [
+       "freestanding"
+      ],
+      "Outlet": [],
+      "Strip Center": [
+       "strip mall"
+      ]
+     }
+    },
+    {
+     "name": "opened_date",
+     "type": "TEXT",
+     "desc": "Date the store opened",
+     "synonyms": [
+      "opening date"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "square_feet",
+     "type": "INT",
+     "desc": "Selling space in square feet",
+     "synonyms": [
+      "sq ft",
+      "store size",
+      "size"
+     ],
+     "valueSyn": {}
+    }
+   ],
+   "filters": []
+  },
+  {
+   "name": "fact_ad_spend",
+   "fqn": "fact_ad_spend",
+   "kind": "fact",
+   "entity": "AdSpend",
+   "pk": "",
+   "rows": "2.2K",
+   "desc": "Daily advertising spend, impressions and clicks by channel, campaign and geo region.",
+   "columns": [
+    {
+     "name": "spend_date",
+     "type": "TEXT",
+     "desc": "Day the spend occurred",
+     "synonyms": [
+      "date",
+      "day"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "channel",
+     "type": "TEXT",
+     "desc": "Marketing channel (matches orders.utm_channel)",
+     "synonyms": [
+      "marketing channel",
+      "ad channel",
+      "media"
+     ],
+     "valueSyn": {
+      "Paid Search": [
+       "sem",
+       "google ads",
+       "search"
+      ],
+      "Paid Social": [
+       "social",
+       "meta",
+       "facebook",
+       "instagram"
+      ],
+      "Email": [
+       "crm",
+       "newsletter"
+      ],
+      "Affiliate": [
+       "partners"
+      ],
+      "Display": [
+       "banners",
+       "programmatic"
+      ],
+      "Influencer": [
+       "creators"
+      ]
+     }
+    },
+    {
+     "name": "campaign_name",
+     "type": "TEXT",
+     "desc": "Campaign within the channel",
+     "synonyms": [
+      "campaign"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "geo_region",
+     "type": "TEXT",
+     "desc": "Region targeted",
+     "synonyms": [
+      "region",
+      "geo"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "impressions",
+     "type": "INT",
+     "desc": "Ad impressions served",
+     "synonyms": [
+      "views",
+      "reach"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "clicks",
+     "type": "INT",
+     "desc": "Clicks",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "spend",
+     "type": "REAL",
+     "desc": "Ad spend in USD",
+     "synonyms": [
+      "cost",
+      "ad cost",
+      "media spend",
+      "budget spent"
+     ],
+     "valueSyn": {}
+    }
+   ],
+   "filters": []
+  },
+  {
+   "name": "fact_inventory_snapshot",
+   "fqn": "fact_inventory_snapshot",
+   "kind": "fact",
+   "entity": "InventorySnapshot",
+   "pk": "",
+   "rows": "4.6K",
+   "desc": "Weekly on-hand inventory by store and tracked product (snapshots on 11-22, 11-29, 12-06, 12-13). Compare like snapshot dates; do not sum across dates.",
+   "columns": [
+    {
+     "name": "snapshot_date",
+     "type": "TEXT",
+     "desc": "Snapshot day",
+     "synonyms": [
+      "as of date",
+      "inventory date"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "store_id",
+     "type": "TEXT",
+     "desc": "FK to dim_stores",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "product_id",
+     "type": "TEXT",
+     "desc": "FK to dim_products",
+     "synonyms": [
+      "sku"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "on_hand_units",
+     "type": "INT",
+     "desc": "Units physically on hand",
+     "synonyms": [
+      "stock",
+      "inventory",
+      "units on hand"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "reorder_point",
+     "type": "INT",
+     "desc": "Threshold that triggers replenishment",
+     "synonyms": [
+      "reorder level",
+      "min stock"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "on_order_units",
+     "type": "INT",
+     "desc": "Units on open purchase orders",
+     "synonyms": [
+      "incoming",
+      "inbound"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "is_stockout",
+     "type": "TEXT",
+     "desc": "1 if on_hand_units = 0",
+     "synonyms": [
+      "out of stock",
+      "stockout"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "is_below_reorder_point",
+     "type": "TEXT",
+     "desc": "1 if on_hand_units <= reorder_point",
+     "synonyms": [
+      "low stock",
+      "needs reorder"
+     ],
+     "valueSyn": {}
+    }
+   ],
+   "filters": [
+    {
+     "id": "f_fact_inventory_snapshot_stockout",
+     "name": "stockout",
+     "type": "semantic",
+     "sql": "is_stockout = 1",
+     "aliases": [
+      "out of stock",
+      "sold out",
+      "zero stock"
+     ],
+     "description": ""
+    },
+    {
+     "id": "f_fact_inventory_snapshot_low_stock",
+     "name": "low_stock",
+     "type": "semantic",
+     "sql": "is_below_reorder_point = 1",
+     "aliases": [
+      "low stock",
+      "running low",
+      "needs reorder"
+     ],
+     "description": ""
+    }
+   ]
+  },
+  {
+   "name": "gold_orders_mart",
+   "fqn": "gold_orders_mart",
+   "kind": "mart",
+   "entity": "Order",
+   "pk": "order_id",
+   "rows": "4.8K",
+   "desc": "Order-header grain (one row per order): totals, channel, customer, promo. Use for order counts, AOV and revenue. Includes test and cancelled orders; mandatory filters remove them.",
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "TEXT",
+     "desc": "Unique order identifier",
+     "synonyms": [
+      "order number",
+      "receipt id",
+      "transaction id",
+      "order #"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "order_date",
+     "type": "TEXT",
+     "desc": "Calendar date the order was placed (YYYY-MM-DD)",
+     "synonyms": [
+      "purchase date",
+      "sale date",
+      "checkout date"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "order_ts",
+     "type": "TEXT",
+     "desc": "Timestamp the order was placed",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "customer_id",
+     "type": "TEXT",
+     "desc": "FK to dim_customers; NULL for guest checkouts",
+     "synonyms": [
+      "shopper id",
+      "account id",
+      "member id"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "store_id",
+     "type": "TEXT",
+     "desc": "FK to dim_stores; NULL for web / app orders",
+     "synonyms": [
+      "location id"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "channel_type",
+     "type": "TEXT",
+     "desc": "Sales route",
+     "synonyms": [
+      "channel",
+      "sales route",
+      "medium"
+     ],
+     "valueSyn": {
+      "RETAIL_STORE": [
+       "store",
+       "physical",
+       "register",
+       "in-store"
+      ],
+      "WEB": [
+       "website",
+       "desktop",
+       "dotcom"
+      ],
+      "MOBILE_APP": [
+       "ios",
+       "android",
+       "app"
+      ]
+     }
+    },
+    {
+     "name": "utm_channel",
+     "type": "TEXT",
+     "desc": "Marketing channel credited for digital orders (NULL for store orders)",
+     "synonyms": [
+      "attribution channel",
+      "traffic source",
+      "marketing channel"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "promo_code",
+     "type": "TEXT",
+     "desc": "Promotion code applied, if any",
+     "synonyms": [
+      "coupon",
+      "discount code"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "order_status",
+     "type": "TEXT",
+     "desc": "Fulfilment status",
+     "synonyms": [
+      "status"
+     ],
+     "valueSyn": {
+      "COMPLETED": [
+       "done",
+       "fulfilled"
+      ],
+      "SHIPPED": [
+       "in transit"
+      ],
+      "DELIVERED": [
+       "arrived"
+      ],
+      "CANCELLED": [
+       "canceled",
+       "voided"
+      ],
+      "PENDING": [
+       "not yet shipped",
+       "processing"
+      ]
+     }
+    },
+    {
+     "name": "is_test_transaction",
+     "type": "INT",
+     "desc": "1 if QA / synthetic order",
+     "synonyms": [
+      "qa record",
+      "test order"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "line_count",
+     "type": "TEXT",
+     "desc": "Number of line items in the order",
+     "synonyms": [
+      "lines",
+      "items per order"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "units",
+     "type": "TEXT",
+     "desc": "Total units across all lines",
+     "synonyms": [
+      "quantity",
+      "items"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "gross_amount",
+     "type": "TEXT",
+     "desc": "Pre-discount value of the order at list price",
+     "synonyms": [
+      "gmv",
+      "list value",
+      "gross merchandise value"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "discount_applied_amount",
+     "type": "TEXT",
+     "desc": "Total discount applied to the order",
+     "synonyms": [
+      "discount",
+      "markdown"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "order_total",
+     "type": "TEXT",
+     "desc": "Amount the customer paid for the order after discounts, before refunds",
+     "synonyms": [
+      "gross sales",
+      "revenue",
+      "sales",
+      "topline",
+      "order value",
+      "total spend"
+     ],
+     "valueSyn": {}
+    }
+   ],
+   "filters": [
+    {
+     "id": "f_gold_orders_mart_exclude_qa_records",
+     "name": "exclude_qa_records",
+     "type": "mandatory",
+     "sql": "is_test_transaction = 0",
+     "aliases": [],
+     "description": ""
+    },
+    {
+     "id": "f_gold_orders_mart_valid_checkout_statuses",
+     "name": "valid_checkout_statuses",
+     "type": "mandatory",
+     "sql": "order_status IN ('COMPLETED', 'SHIPPED', 'DELIVERED')",
+     "aliases": [],
+     "description": ""
+    },
+    {
+     "id": "f_gold_orders_mart_campaign_date_bounds",
+     "name": "campaign_date_bounds",
+     "type": "mandatory",
+     "sql": "order_date BETWEEN '2026-11-19' AND '2026-12-26'",
+     "aliases": [],
+     "description": ""
+    },
+    {
+     "id": "f_gold_orders_mart_digital_channel",
+     "name": "digital_channel",
+     "type": "semantic",
+     "sql": "channel_type IN ('WEB', 'MOBILE_APP')",
+     "aliases": [
+      "online",
+      "web",
+      "app",
+      "ecommerce",
+      "dotcom",
+      "digital"
+     ],
+     "description": ""
+    },
+    {
+     "id": "f_gold_orders_mart_physical_store",
+     "name": "physical_store",
+     "type": "semantic",
+     "sql": "channel_type = 'RETAIL_STORE'",
+     "aliases": [
+      "brick and mortar",
+      "in store",
+      "retail location",
+      "pos",
+      "stores"
+     ],
+     "description": ""
+    },
+    {
+     "id": "f_gold_orders_mart_promotional_order",
+     "name": "promotional_order",
+     "type": "semantic",
+     "sql": "discount_applied_amount > 0 AND promo_code IS NOT NULL",
+     "aliases": [
+      "discounted",
+      "holiday deal",
+      "promo applied",
+      "on sale",
+      "promotional"
+     ],
+     "description": ""
+    },
+    {
+     "id": "f_gold_orders_mart_guest_checkout",
+     "name": "guest_checkout",
+     "type": "semantic",
+     "sql": "customer_id IS NULL",
+     "aliases": [
+      "guest",
+      "anonymous",
+      "no account"
+     ],
+     "description": ""
+    },
+    {
+     "id": "f_gold_orders_mart_high_value_order",
+     "name": "high_value_order",
+     "type": "semantic",
+     "sql": "order_total >= 250",
+     "aliases": [
+      "big ticket",
+      "large order",
+      "high value"
+     ],
+     "description": ""
+    }
+   ]
+  },
+  {
+   "name": "gold_refunds_mart",
+   "fqn": "gold_refunds_mart",
+   "kind": "mart",
+   "entity": "Refund",
+   "pk": "refund_id",
+   "rows": "571",
+   "desc": "Returns and refunds (one row per returned order line). One order can have several refund rows, so aggregate to order grain before joining to orders.",
+   "columns": [
+    {
+     "name": "refund_id",
+     "type": "TEXT",
+     "desc": "Unique refund identifier",
+     "synonyms": [
+      "return id",
+      "rma number",
+      "reversal id"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "original_order_id",
+     "type": "TEXT",
+     "desc": "FK to gold_orders_mart.order_id",
+     "synonyms": [
+      "order id"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "order_item_id",
+     "type": "TEXT",
+     "desc": "FK to gold_sales_mart.order_item_id",
+     "synonyms": [
+      "line id"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "refund_date",
+     "type": "TEXT",
+     "desc": "Date the return was processed or requested",
+     "synonyms": [
+      "return date"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "return_ts",
+     "type": "TEXT",
+     "desc": "Timestamp of the return",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "refund_reason_code",
+     "type": "TEXT",
+     "desc": "Why the item was returned",
+     "synonyms": [
+      "return reason",
+      "why returned",
+      "rma reason"
+     ],
+     "valueSyn": {
+      "DEFECTIVE_ITEM": [
+       "broken",
+       "damaged",
+       "dead on arrival",
+       "faulty"
+      ],
+      "BUYERS_REMORSE": [
+       "unwanted",
+       "changed mind"
+      ],
+      "WRONG_SIZE": [
+       "too tight",
+       "too loose",
+       "fit issue",
+       "wrong fit"
+      ],
+      "NOT_AS_DESCRIBED": [
+       "misleading",
+       "not as advertised"
+      ],
+      "GIFT_RETURN": [
+       "unwanted gift"
+      ],
+      "LATE_DELIVERY": [
+       "arrived late",
+       "too slow"
+      ]
+     }
+    },
+    {
+     "name": "quantity_returned",
+     "type": "INT",
+     "desc": "Units returned",
+     "synonyms": [
+      "returned units"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "refund_amount",
+     "type": "REAL",
+     "desc": "Money returned to the customer",
+     "synonyms": [
+      "returned money",
+      "refund dollars",
+      "chargeback amount"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "refund_status",
+     "type": "TEXT",
+     "desc": "Processing status of the refund",
+     "synonyms": [
+      "status"
+     ],
+     "valueSyn": {
+      "PROCESSED": [
+       "settled",
+       "completed"
+      ],
+      "PENDING": [
+       "in review"
+      ],
+      "REJECTED": [
+       "denied",
+       "declined"
+      ]
+     }
+    },
+    {
+     "name": "return_channel",
+     "type": "TEXT",
+     "desc": "How the item came back",
+     "synonyms": [
+      "return method"
+     ],
+     "valueSyn": {
+      "STORE": [
+       "in store",
+       "drop off"
+      ],
+      "MAIL": [
+       "shipped back",
+       "postal"
+      ]
+     }
+    },
+    {
+     "name": "is_full_refund",
+     "type": "TEXT",
+     "desc": "1 if refunds cover the whole order value",
+     "synonyms": [
+      "complete return"
+     ],
+     "valueSyn": {}
+    }
+   ],
+   "filters": [
+    {
+     "id": "f_gold_refunds_mart_processed_refunds_only",
+     "name": "processed_refunds_only",
+     "type": "mandatory",
+     "sql": "refund_status = 'PROCESSED'",
+     "aliases": [],
+     "description": ""
+    },
+    {
+     "id": "f_gold_refunds_mart_full_refund",
+     "name": "full_refund",
+     "type": "semantic",
+     "sql": "is_full_refund = 1",
+     "aliases": [
+      "complete return",
+      "100% returned",
+      "fully refunded"
+     ],
+     "description": ""
+    },
+    {
+     "id": "f_gold_refunds_mart_store_return",
+     "name": "store_return",
+     "type": "semantic",
+     "sql": "return_channel = 'STORE'",
+     "aliases": [
+      "returned in store",
+      "in-store return"
+     ],
+     "description": ""
+    },
+    {
+     "id": "f_gold_refunds_mart_mail_return",
+     "name": "mail_return",
+     "type": "semantic",
+     "sql": "return_channel = 'MAIL'",
+     "aliases": [
+      "mailed back",
+      "shipped back"
+     ],
+     "description": ""
+    }
+   ]
+  },
+  {
+   "name": "gold_sales_mart",
+   "fqn": "gold_sales_mart",
+   "kind": "mart",
+   "entity": "OrderLine",
+   "pk": "order_item_id",
+   "rows": "11.4K",
+   "desc": "Order-line grain (one row per product on an order). Use for product, category and units analysis. NOT order grain: count DISTINCT order_id and never SUM order-level amounts from here.",
+   "columns": [
+    {
+     "name": "order_item_id",
+     "type": "TEXT",
+     "desc": "Unique line item identifier",
+     "synonyms": [
+      "line id",
+      "item id"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "order_id",
+     "type": "TEXT",
+     "desc": "FK to gold_orders_mart (many lines per order)",
+     "synonyms": [
+      "order number",
+      "receipt id"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "order_date",
+     "type": "TEXT",
+     "desc": "Calendar date the order was placed",
+     "synonyms": [
+      "purchase date",
+      "sale date"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "order_ts",
+     "type": "TEXT",
+     "desc": "Timestamp the order was placed",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "customer_id",
+     "type": "TEXT",
+     "desc": "FK to dim_customers; NULL for guests",
+     "synonyms": [
+      "shopper id"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "product_id",
+     "type": "TEXT",
+     "desc": "FK to dim_products",
+     "synonyms": [
+      "sku",
+      "item code"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "store_id",
+     "type": "TEXT",
+     "desc": "FK to dim_stores; NULL for digital",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "channel_type",
+     "type": "TEXT",
+     "desc": "Sales route",
+     "synonyms": [
+      "channel",
+      "sales route"
+     ],
+     "valueSyn": {
+      "RETAIL_STORE": [
+       "store",
+       "physical",
+       "register",
+       "in-store"
+      ],
+      "WEB": [
+       "website",
+       "desktop",
+       "dotcom"
+      ],
+      "MOBILE_APP": [
+       "ios",
+       "android",
+       "app"
+      ]
+     }
+    },
+    {
+     "name": "utm_channel",
+     "type": "TEXT",
+     "desc": "Marketing channel credited for digital orders",
+     "synonyms": [
+      "attribution channel"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "promo_code",
+     "type": "TEXT",
+     "desc": "Promotion code applied to the order",
+     "synonyms": [
+      "coupon"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "order_status",
+     "type": "TEXT",
+     "desc": "Fulfilment status of the parent order",
+     "synonyms": [
+      "status"
+     ],
+     "valueSyn": {
+      "COMPLETED": [
+       "done",
+       "fulfilled"
+      ],
+      "SHIPPED": [
+       "in transit"
+      ],
+      "DELIVERED": [
+       "arrived"
+      ],
+      "CANCELLED": [
+       "canceled",
+       "voided"
+      ],
+      "PENDING": [
+       "not yet shipped",
+       "processing"
+      ]
+     }
+    },
+    {
+     "name": "is_test_transaction",
+     "type": "INT",
+     "desc": "1 if QA / synthetic order",
+     "synonyms": [
+      "test order"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "quantity",
+     "type": "INT",
+     "desc": "Units on this line",
+     "synonyms": [
+      "qty",
+      "units sold"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "unit_price",
+     "type": "REAL",
+     "desc": "Selling price per unit before discount",
+     "synonyms": [
+      "price"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "gross_amount",
+     "type": "TEXT",
+     "desc": "quantity * unit_price (pre-discount line value)",
+     "synonyms": [
+      "line gmv",
+      "list value"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "discount_applied_amount",
+     "type": "REAL",
+     "desc": "Discount allocated to this line",
+     "synonyms": [
+      "discount"
+     ],
+     "valueSyn": {}
+    },
+    {
+     "name": "net_line_amount",
+     "type": "TEXT",
+     "desc": "Line value after discount, before refunds",
+     "synonyms": [
+      "line revenue",
+      "line sales"
+     ],
+     "valueSyn": {}
+    }
+   ],
+   "filters": [
+    {
+     "id": "f_gold_sales_mart_exclude_qa_records",
+     "name": "exclude_qa_records",
+     "type": "mandatory",
+     "sql": "is_test_transaction = 0",
+     "aliases": [],
+     "description": ""
+    },
+    {
+     "id": "f_gold_sales_mart_valid_checkout_statuses",
+     "name": "valid_checkout_statuses",
+     "type": "mandatory",
+     "sql": "order_status IN ('COMPLETED', 'SHIPPED', 'DELIVERED')",
+     "aliases": [],
+     "description": ""
+    },
+    {
+     "id": "f_gold_sales_mart_campaign_date_bounds",
+     "name": "campaign_date_bounds",
+     "type": "mandatory",
+     "sql": "order_date BETWEEN '2026-11-19' AND '2026-12-26'",
+     "aliases": [],
+     "description": ""
+    },
+    {
+     "id": "f_gold_sales_mart_digital_channel",
+     "name": "digital_channel",
+     "type": "semantic",
+     "sql": "channel_type IN ('WEB', 'MOBILE_APP')",
+     "aliases": [
+      "online",
+      "web",
+      "app",
+      "ecommerce",
+      "dotcom",
+      "digital"
+     ],
+     "description": ""
+    },
+    {
+     "id": "f_gold_sales_mart_physical_store",
+     "name": "physical_store",
+     "type": "semantic",
+     "sql": "channel_type = 'RETAIL_STORE'",
+     "aliases": [
+      "brick and mortar",
+      "in store",
+      "retail location",
+      "pos",
+      "stores"
+     ],
+     "description": ""
+    },
+    {
+     "id": "f_gold_sales_mart_promotional_order",
+     "name": "promotional_order",
+     "type": "semantic",
+     "sql": "discount_applied_amount > 0 AND promo_code IS NOT NULL",
+     "aliases": [
+      "discounted",
+      "holiday deal",
+      "promo applied",
+      "on sale",
+      "promotional"
+     ],
+     "description": ""
+    }
+   ]
+  },
+  {
+   "name": "raw_inventory_snapshots",
+   "fqn": "raw_inventory_snapshots",
+   "kind": "raw",
+   "entity": "",
+   "pk": "",
+   "rows": "4.6K",
+   "desc": "",
+   "columns": [
+    {
+     "name": "snapshot_date",
+     "type": "TEXT",
+     "desc": "",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "store_id",
+     "type": "TEXT",
+     "desc": "",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "product_id",
+     "type": "TEXT",
+     "desc": "",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "on_hand_units",
+     "type": "INTEGER",
+     "desc": "",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "reorder_point",
+     "type": "INTEGER",
+     "desc": "",
+     "synonyms": [],
+     "valueSyn": {}
+    },
+    {
+     "name": "on_order_units",
+     "type": "INTEGER",
+     "desc": "",
+     "synonyms": [],
+     "valueSyn": {}
+    }
+   ],
+   "filters": []
+  }
+ ],
+ "joins": [
+  {
+   "id": "j_gold_sales_mart_gold_orders_mart_partof",
+   "name": "gold_sales_mart → gold_orders_mart",
+   "predicate": "partOf",
+   "from": "gold_sales_mart",
+   "to": "gold_orders_mart",
+   "clause": "gold_sales_mart.order_id = gold_orders_mart.order_id",
+   "type": "INNER",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_gold_orders_mart_dim_customers_placedby",
+   "name": "gold_orders_mart → dim_customers",
+   "predicate": "placedBy",
+   "from": "gold_orders_mart",
+   "to": "dim_customers",
+   "clause": "gold_orders_mart.customer_id = dim_customers.customer_id",
+   "type": "LEFT",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_gold_sales_mart_dim_customers_placedby",
+   "name": "gold_sales_mart → dim_customers",
+   "predicate": "placedBy",
+   "from": "gold_sales_mart",
+   "to": "dim_customers",
+   "clause": "gold_sales_mart.customer_id = dim_customers.customer_id",
+   "type": "LEFT",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_gold_sales_mart_dim_products_containsproduct",
+   "name": "gold_sales_mart → dim_products",
+   "predicate": "containsProduct",
+   "from": "gold_sales_mart",
+   "to": "dim_products",
+   "clause": "gold_sales_mart.product_id = dim_products.product_id",
+   "type": "INNER",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_gold_orders_mart_gold_refunds_mart_refundedby",
+   "name": "gold_orders_mart → gold_refunds_mart",
+   "predicate": "refundedBy",
+   "from": "gold_orders_mart",
+   "to": "gold_refunds_mart",
+   "clause": "gold_orders_mart.order_id = gold_refunds_mart.original_order_id",
+   "type": "LEFT",
+   "card": "one-to-many",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_gold_sales_mart_gold_refunds_mart_linerefundedby",
+   "name": "gold_sales_mart → gold_refunds_mart",
+   "predicate": "lineRefundedBy",
+   "from": "gold_sales_mart",
+   "to": "gold_refunds_mart",
+   "clause": "gold_sales_mart.order_item_id = gold_refunds_mart.order_item_id",
+   "type": "LEFT",
+   "card": "one-to-many",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_gold_orders_mart_dim_stores_soldat",
+   "name": "gold_orders_mart → dim_stores",
+   "predicate": "soldAt",
+   "from": "gold_orders_mart",
+   "to": "dim_stores",
+   "clause": "gold_orders_mart.store_id = dim_stores.store_id",
+   "type": "LEFT",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_gold_sales_mart_dim_stores_soldat",
+   "name": "gold_sales_mart → dim_stores",
+   "predicate": "soldAt",
+   "from": "gold_sales_mart",
+   "to": "dim_stores",
+   "clause": "gold_sales_mart.store_id = dim_stores.store_id",
+   "type": "LEFT",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_gold_orders_mart_dim_date_placedon",
+   "name": "gold_orders_mart → dim_date",
+   "predicate": "placedOn",
+   "from": "gold_orders_mart",
+   "to": "dim_date",
+   "clause": "gold_orders_mart.order_date = dim_date.date_key",
+   "type": "INNER",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_gold_sales_mart_dim_date_placedon",
+   "name": "gold_sales_mart → dim_date",
+   "predicate": "placedOn",
+   "from": "gold_sales_mart",
+   "to": "dim_date",
+   "clause": "gold_sales_mart.order_date = dim_date.date_key",
+   "type": "INNER",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_gold_orders_mart_dim_promotions_usedpromo",
+   "name": "gold_orders_mart → dim_promotions",
+   "predicate": "usedPromo",
+   "from": "gold_orders_mart",
+   "to": "dim_promotions",
+   "clause": "gold_orders_mart.promo_code = dim_promotions.promo_code",
+   "type": "LEFT",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_gold_sales_mart_dim_promotions_usedpromo",
+   "name": "gold_sales_mart → dim_promotions",
+   "predicate": "usedPromo",
+   "from": "gold_sales_mart",
+   "to": "dim_promotions",
+   "clause": "gold_sales_mart.promo_code = dim_promotions.promo_code",
+   "type": "LEFT",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_gold_refunds_mart_dim_date_refundedon",
+   "name": "gold_refunds_mart → dim_date",
+   "predicate": "refundedOn",
+   "from": "gold_refunds_mart",
+   "to": "dim_date",
+   "clause": "gold_refunds_mart.refund_date = dim_date.date_key",
+   "type": "INNER",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_fact_inventory_snapshot_dim_stores_heldat",
+   "name": "fact_inventory_snapshot → dim_stores",
+   "predicate": "heldAt",
+   "from": "fact_inventory_snapshot",
+   "to": "dim_stores",
+   "clause": "fact_inventory_snapshot.store_id = dim_stores.store_id",
+   "type": "INNER",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_fact_inventory_snapshot_dim_products_ofproduct",
+   "name": "fact_inventory_snapshot → dim_products",
+   "predicate": "ofProduct",
+   "from": "fact_inventory_snapshot",
+   "to": "dim_products",
+   "clause": "fact_inventory_snapshot.product_id = dim_products.product_id",
+   "type": "INNER",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_fact_ad_spend_dim_date_spenton",
+   "name": "fact_ad_spend → dim_date",
+   "predicate": "spentOn",
+   "from": "fact_ad_spend",
+   "to": "dim_date",
+   "clause": "fact_ad_spend.spend_date = dim_date.date_key",
+   "type": "INNER",
+   "card": "many-to-one",
+   "conf": 1,
+   "notes": ""
+  },
+  {
+   "id": "j_fact_ad_spend_gold_orders_mart_attributionlink",
+   "name": "ad spend ↔ orders (attribution)",
+   "predicate": "attributionLink",
+   "from": "fact_ad_spend",
+   "to": "gold_orders_mart",
+   "clause": "fact_ad_spend.channel = gold_orders_mart.utm_channel AND fact_ad_spend.spend_date = gold_orders_mart.order_date",
+   "type": "INNER",
+   "card": "many-to-many",
+   "conf": 0.6,
+   "notes": "Many-to-many on channel + day. Aggregate spend and revenue separately by (channel, day) in CTEs, then join those. Never join raw rows."
+  }
+ ],
+ "measures": [
+  {
+   "id": "m_gross_sales",
+   "name": "gross_sales",
+   "synonyms": [
+    "gross sales",
+    "revenue",
+    "sales",
+    "topline",
+    "total sales"
+   ],
+   "formula": "SUM(gold_orders_mart.order_total)",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Amount customers paid after discounts, before refunds.",
+   "sql": ""
+  },
+  {
+   "id": "m_gmv",
+   "name": "gmv",
+   "synonyms": [
+    "gross merchandise value",
+    "list value",
+    "pre-discount sales"
+   ],
+   "formula": "SUM(gold_orders_mart.gross_amount)",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Pre-discount value at list price.",
+   "sql": ""
+  },
+  {
+   "id": "m_discounts",
+   "name": "discounts",
+   "synonyms": [
+    "discount amount",
+    "markdowns",
+    "promo cost"
+   ],
+   "formula": "SUM(gold_orders_mart.discount_applied_amount)",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Total discounts given.",
+   "sql": ""
+  },
+  {
+   "id": "m_orders",
+   "name": "orders",
+   "synonyms": [
+    "order count",
+    "number of orders",
+    "transactions"
+   ],
+   "formula": "COUNT(DISTINCT gold_orders_mart.order_id)",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Distinct valid orders.",
+   "sql": ""
+  },
+  {
+   "id": "m_units_sold",
+   "name": "units_sold",
+   "synonyms": [
+    "units",
+    "quantity sold",
+    "items sold"
+   ],
+   "formula": "SUM(gold_sales_mart.quantity)",
+   "tables": [
+    "gold_sales_mart"
+   ],
+   "desc": "Units across order lines.",
+   "sql": ""
+  },
+  {
+   "id": "m_aov",
+   "name": "aov",
+   "synonyms": [
+    "average order value",
+    "basket size",
+    "avg order"
+   ],
+   "formula": "SUM(order_total) / COUNT(DISTINCT order_id)",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Average order value.",
+   "sql": ""
+  },
+  {
+   "id": "m_refund_amount",
+   "name": "refund_amount",
+   "synonyms": [
+    "returned money",
+    "refund dollars",
+    "refunds"
+   ],
+   "formula": "SUM(gold_refunds_mart.refund_amount)",
+   "tables": [
+    "gold_refunds_mart"
+   ],
+   "desc": "Money refunded (PROCESSED only). For any period (e.g. 'refunds in Cyber Week') attribute refunds to the ORDER date of the refunded line: join gold_refunds_mart to gold_sales_mart on order_item_id and filter gold_sales_mart.order_date. Never filter on refund_date.",
+   "sql": "-- Refunds for a period, attributed to the ORDER date. Example: top refund reasons.\nSELECT r.refund_reason_code, SUM(r.refund_amount) AS refund_amount\nFROM gold_sales_mart s JOIN gold_refunds_mart r ON r.order_item_id = s.order_item_id\nWHERE s.order_date BETWEEN :start AND :end   -- sales mandatory filters and refund_status = 'PROCESSED' are auto-injected\nGROUP BY r.refund_reason_code ORDER BY refund_amount DESC LIMIT 5"
+  },
+  {
+   "id": "m_net_sales",
+   "name": "net_sales",
+   "synonyms": [
+    "net revenue",
+    "net sales",
+    "bottom line sales",
+    "actual sales"
+   ],
+   "formula": "SUM(gold_sales_mart.net_line_amount) - processed refunds on those same order lines (refunds attributed to the ORDER date, never the refund date)",
+   "tables": [
+    "gold_sales_mart",
+    "gold_refunds_mart"
+   ],
+   "desc": "Sales after discount, minus processed refunds. Net revenue IS this metric: sales after refunds. A period (e.g. Cyber Week) is always selected by gold_sales_mart.order_date, and refunds count only when they belong to order lines in that period. Aggregate both sides to order-line grain before joining (no fan-out). net_line_amount is stored as TEXT: CAST it to REAL.",
+   "sql": "-- Line level (gold_sales_mart + gold_refunds_mart). The period filter is on s.order_date, never on refund_date.\nWITH s AS (\n  SELECT order_item_id, SUM(CAST(net_line_amount AS REAL)) AS sales\n  FROM gold_sales_mart\n  WHERE order_date BETWEEN :start AND :end   -- mandatory sales filters are auto-injected\n  GROUP BY order_item_id),\nr AS (\n  SELECT order_item_id, SUM(refund_amount) AS refunds   -- refund_status = 'PROCESSED' is auto-injected\n  FROM gold_refunds_mart GROUP BY order_item_id)\nSELECT SUM(s.sales) - COALESCE(SUM(r.refunds), 0) AS net_sales\nFROM s LEFT JOIN r ON r.order_item_id = s.order_item_id\n-- Order level (needs gold_orders_mart): SUM(o.order_total) - refunds pre-aggregated per original_order_id"
+  },
+  {
+   "id": "m_refund_share_of_net_sales",
+   "name": "refund_share_of_net_sales",
+   "synonyms": [
+    "share of net revenue refunded",
+    "refunded share of net revenue",
+    "refund share of net revenue"
+   ],
+   "formula": "total refunds / net_sales, both for order lines placed in the period (net_sales is AFTER refunds)",
+   "tables": [
+    "gold_sales_mart",
+    "gold_refunds_mart"
+   ],
+   "desc": "Refunds as a share of net sales (net revenue after refunds). Same population for numerator and denominator: order lines placed in the period (order_date). Report it as a percent.",
+   "sql": "WITH s AS (\n  SELECT order_item_id, SUM(CAST(net_line_amount AS REAL)) AS sales\n  FROM gold_sales_mart WHERE order_date BETWEEN :start AND :end GROUP BY order_item_id),\nr AS (\n  SELECT order_item_id, SUM(refund_amount) AS refunds FROM gold_refunds_mart GROUP BY order_item_id)\nSELECT SUM(COALESCE(r.refunds, 0)) AS total_refunds,\n       SUM(s.sales) - SUM(COALESCE(r.refunds, 0)) AS net_sales,\n       SUM(COALESCE(r.refunds, 0)) * 1.0 / NULLIF(SUM(s.sales) - SUM(COALESCE(r.refunds, 0)), 0) AS refund_share_of_net_sales\nFROM s LEFT JOIN r ON r.order_item_id = s.order_item_id"
+  },
+  {
+   "id": "m_refund_rate",
+   "name": "refund_rate",
+   "synonyms": [
+    "return rate",
+    "percentage returned",
+    "returns rate"
+   ],
+   "formula": "orders with >=1 processed refund / orders (order level; line level when sliced by product)",
+   "tables": [
+    "gold_orders_mart",
+    "gold_refunds_mart"
+   ],
+   "desc": "Share of orders (or order lines for product cuts) that were refunded.",
+   "sql": "-- order level\nSELECT COUNT(DISTINCT r.original_order_id) * 1.0 / NULLIF(COUNT(DISTINCT o.order_id), 0) AS refund_rate\nFROM gold_orders_mart o LEFT JOIN gold_refunds_mart r ON r.original_order_id = o.order_id\n-- by category / product (line level): use gold_sales_mart s JOIN dim_products p ... LEFT JOIN gold_refunds_mart r ON r.order_item_id = s.order_item_id\n-- and COUNT(DISTINCT r.order_item_id) * 1.0 / NULLIF(COUNT(DISTINCT s.order_item_id), 0)"
+  },
+  {
+   "id": "m_store_sales",
+   "name": "store_sales",
+   "synonyms": [
+    "store revenue",
+    "in-store sales",
+    "retail sales"
+   ],
+   "formula": "SUM(gold_orders_mart.order_total) WHERE channel_type = 'RETAIL_STORE'",
+   "tables": [
+    "gold_orders_mart",
+    "dim_stores"
+   ],
+   "desc": "Revenue from physical stores.",
+   "sql": ""
+  },
+  {
+   "id": "m_store_orders",
+   "name": "store_orders",
+   "synonyms": [
+    "store transactions",
+    "in-store orders"
+   ],
+   "formula": "COUNT(DISTINCT order_id) WHERE channel_type = 'RETAIL_STORE'",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Orders placed in stores.",
+   "sql": ""
+  },
+  {
+   "id": "m_sales_per_sqft",
+   "name": "sales_per_sqft",
+   "synonyms": [
+    "revenue per square foot",
+    "sales density"
+   ],
+   "formula": "SUM(order_total) / dim_stores.square_feet",
+   "tables": [
+    "gold_orders_mart",
+    "dim_stores"
+   ],
+   "desc": "Store revenue divided by selling space.",
+   "sql": ""
+  },
+  {
+   "id": "m_stockout_rate",
+   "name": "stockout_rate",
+   "synonyms": [
+    "out of stock rate",
+    "oos rate"
+   ],
+   "formula": "AVG(is_stockout) for one snapshot_date",
+   "tables": [
+    "fact_inventory_snapshot"
+   ],
+   "desc": "Share of store-product rows with zero stock in a snapshot.",
+   "sql": ""
+  },
+  {
+   "id": "m_low_stock_rate",
+   "name": "low_stock_rate",
+   "synonyms": [
+    "below reorder rate",
+    "reorder rate"
+   ],
+   "formula": "AVG(is_below_reorder_point) for one snapshot_date",
+   "tables": [
+    "fact_inventory_snapshot"
+   ],
+   "desc": "Share of rows at or below reorder point.",
+   "sql": ""
+  },
+  {
+   "id": "m_units_on_hand",
+   "name": "units_on_hand",
+   "synonyms": [
+    "inventory units",
+    "stock on hand"
+   ],
+   "formula": "SUM(on_hand_units) for one snapshot_date",
+   "tables": [
+    "fact_inventory_snapshot"
+   ],
+   "desc": "Total units in a snapshot. Never sum across snapshot dates.",
+   "sql": ""
+  },
+  {
+   "id": "m_active_customers",
+   "name": "active_customers",
+   "synonyms": [
+    "buyers",
+    "unique customers",
+    "purchasing customers"
+   ],
+   "formula": "COUNT(DISTINCT gold_orders_mart.customer_id)",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Customers with at least one valid order.",
+   "sql": ""
+  },
+  {
+   "id": "m_revenue_per_customer",
+   "name": "revenue_per_customer",
+   "synonyms": [
+    "customer value",
+    "spend per customer",
+    "arpu"
+   ],
+   "formula": "SUM(order_total) / COUNT(DISTINCT customer_id)",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Average spend per active customer.",
+   "sql": ""
+  },
+  {
+   "id": "m_orders_per_customer",
+   "name": "orders_per_customer",
+   "synonyms": [
+    "order frequency",
+    "purchase frequency"
+   ],
+   "formula": "COUNT(DISTINCT order_id) / COUNT(DISTINCT customer_id)",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Average orders per active customer.",
+   "sql": ""
+  },
+  {
+   "id": "m_repeat_customer_rate",
+   "name": "repeat_customer_rate",
+   "synonyms": [
+    "repeat rate",
+    "returning rate"
+   ],
+   "formula": "customers with >=2 orders / customers with >=1 order",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Share of active customers with multiple orders.",
+   "sql": "WITH c AS (SELECT customer_id, COUNT(*) n FROM gold_orders_mart WHERE customer_id IS NOT NULL GROUP BY customer_id)\nSELECT AVG(CASE WHEN n >= 2 THEN 1.0 ELSE 0 END) FROM c"
+  },
+  {
+   "id": "m_ad_spend",
+   "name": "ad_spend",
+   "synonyms": [
+    "spend",
+    "media cost",
+    "marketing cost",
+    "budget spent"
+   ],
+   "formula": "SUM(fact_ad_spend.spend)",
+   "tables": [
+    "fact_ad_spend"
+   ],
+   "desc": "Total advertising spend.",
+   "sql": ""
+  },
+  {
+   "id": "m_impressions",
+   "name": "impressions",
+   "synonyms": [
+    "views",
+    "reach"
+   ],
+   "formula": "SUM(fact_ad_spend.impressions)",
+   "tables": [
+    "fact_ad_spend"
+   ],
+   "desc": "Ad impressions.",
+   "sql": ""
+  },
+  {
+   "id": "m_clicks",
+   "name": "clicks",
+   "synonyms": [],
+   "formula": "SUM(fact_ad_spend.clicks)",
+   "tables": [
+    "fact_ad_spend"
+   ],
+   "desc": "Ad clicks.",
+   "sql": ""
+  },
+  {
+   "id": "m_ctr",
+   "name": "ctr",
+   "synonyms": [
+    "click through rate",
+    "click-through rate"
+   ],
+   "formula": "SUM(clicks) * 1.0 / NULLIF(SUM(impressions), 0)",
+   "tables": [
+    "fact_ad_spend"
+   ],
+   "desc": "Click-through rate.",
+   "sql": ""
+  },
+  {
+   "id": "m_attributed_revenue",
+   "name": "attributed_revenue",
+   "synonyms": [
+    "marketing revenue",
+    "channel revenue"
+   ],
+   "formula": "SUM(order_total) of digital orders by utm_channel",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Revenue credited to a channel.",
+   "sql": ""
+  },
+  {
+   "id": "m_roas",
+   "name": "roas",
+   "synonyms": [
+    "return on ad spend"
+   ],
+   "formula": "attributed_revenue / ad_spend per channel",
+   "tables": [
+    "fact_ad_spend",
+    "gold_orders_mart"
+   ],
+   "desc": "Return on ad spend; aggregate both sides by channel first.",
+   "sql": "WITH spend AS (SELECT channel, SUM(spend) AS spend FROM fact_ad_spend GROUP BY channel),\nrev AS (SELECT utm_channel AS channel, SUM(order_total) AS revenue, COUNT(*) AS orders FROM gold_orders_mart WHERE utm_channel IS NOT NULL GROUP BY utm_channel)\nSELECT s.channel, s.spend, r.revenue, r.revenue / s.spend AS roas, s.spend / r.orders AS cpa\nFROM spend s JOIN rev r ON r.channel = s.channel"
+  },
+  {
+   "id": "m_cpa",
+   "name": "cpa",
+   "synonyms": [
+    "cost per order",
+    "cost per acquisition",
+    "cost per purchase"
+   ],
+   "formula": "ad_spend / attributed orders per channel",
+   "tables": [
+    "fact_ad_spend",
+    "gold_orders_mart"
+   ],
+   "desc": "Cost per attributed order.",
+   "sql": "WITH spend AS (SELECT channel, SUM(spend) AS spend FROM fact_ad_spend GROUP BY channel),\nrev AS (SELECT utm_channel AS channel, SUM(order_total) AS revenue, COUNT(*) AS orders FROM gold_orders_mart WHERE utm_channel IS NOT NULL GROUP BY utm_channel)\nSELECT s.channel, s.spend, r.revenue, r.revenue / s.spend AS roas, s.spend / r.orders AS cpa\nFROM spend s JOIN rev r ON r.channel = s.channel"
+  },
+  {
+   "id": "m_promo_orders",
+   "name": "promo_orders",
+   "synonyms": [
+    "promotional orders",
+    "orders with promo"
+   ],
+   "formula": "COUNT(DISTINCT order_id) WHERE promo_code IS NOT NULL",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Orders that used a promotion.",
+   "sql": ""
+  },
+  {
+   "id": "m_promo_revenue",
+   "name": "promo_revenue",
+   "synonyms": [
+    "promotional revenue",
+    "revenue from promos"
+   ],
+   "formula": "SUM(order_total) WHERE promo_code IS NOT NULL",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Revenue on promo orders.",
+   "sql": ""
+  },
+  {
+   "id": "m_discount_rate",
+   "name": "discount_rate",
+   "synonyms": [
+    "discount depth",
+    "markdown rate"
+   ],
+   "formula": "SUM(discount_applied_amount) / SUM(gross_amount)",
+   "tables": [
+    "gold_orders_mart"
+   ],
+   "desc": "Discounts as a share of list value.",
+   "sql": ""
+  }
+ ],
+ "glossary": [
+  {
+   "id": "g_thanksgiving_week",
+   "term": "Thanksgiving week",
+   "def": "Monday 2026-11-23 through Sunday 2026-11-29 (dim_date.is_thanksgiving_week = 1). Thanksgiving Day itself is 2026-11-26; stores are closed.",
+   "synonyms": [
+    "tg week",
+    "holiday week"
+   ],
+   "tables": [
+    "dim_date",
+    "gold_orders_mart",
+    "gold_sales_mart"
+   ]
+  },
+  {
+   "id": "g_black_friday",
+   "term": "Black Friday",
+   "def": "Friday 2026-11-27 (dim_date.is_black_friday = 1). Single-day filter on order_date.",
+   "synonyms": [
+    "bf"
+   ],
+   "tables": [
+    "dim_date",
+    "gold_orders_mart",
+    "gold_sales_mart"
+   ]
+  },
+  {
+   "id": "g_cyber_monday",
+   "term": "Cyber Monday",
+   "def": "Monday 2026-11-30 (dim_date.is_cyber_monday = 1). Mostly digital.",
+   "synonyms": [
+    "cm"
+   ],
+   "tables": [
+    "dim_date",
+    "gold_orders_mart"
+   ]
+  },
+  {
+   "id": "g_cyber_week",
+   "term": "Cyber Week",
+   "def": "Monday 2026-11-30 through Friday 2026-12-04 (dim_date.campaign_phase = 'CYBER_WEEK').",
+   "synonyms": [
+    "cyber 5"
+   ],
+   "tables": [
+    "dim_date"
+   ]
+  },
+  {
+   "id": "g_black_friday_weekend",
+   "term": "Black Friday weekend",
+   "def": "Friday 2026-11-27 through Monday 2026-11-30.",
+   "synonyms": [
+    "bfcm",
+    "black friday through cyber monday"
+   ],
+   "tables": [
+    "dim_date",
+    "gold_orders_mart"
+   ]
+  },
+  {
+   "id": "g_campaign_window",
+   "term": "Campaign window",
+   "def": "2026-11-19 to 2026-12-26: one week before Thanksgiving through the 30-day return window. Enforced as a mandatory filter on the marts. Orders in this dataset run to 2026-12-13.",
+   "synonyms": [
+    "campaign period",
+    "holiday season"
+   ],
+   "tables": [
+    "gold_orders_mart",
+    "gold_sales_mart",
+    "gold_refunds_mart"
+   ]
+  },
+  {
+   "id": "g_return_window",
+   "term": "Return window",
+   "def": "Customers can return items up to 30 days after purchase.",
+   "synonyms": [
+    "returns window",
+    "return policy"
+   ],
+   "tables": [
+    "gold_refunds_mart"
+   ]
+  },
+  {
+   "id": "g_vip",
+   "term": "VIP",
+   "def": "Customers with loyalty_tier = 'PLATINUM'.",
+   "synonyms": [
+    "top tier",
+    "black card",
+    "best customers"
+   ],
+   "tables": [
+    "dim_customers"
+   ]
+  },
+  {
+   "id": "g_gross_vs_net_sales",
+   "term": "Gross vs. net sales",
+   "def": "Gross sales = order_total (paid after discounts, before refunds). GMV = pre-discount list value. Net sales = gross sales minus PROCESSED refunds.",
+   "synonyms": [
+    "revenue definition"
+   ],
+   "tables": [
+    "gold_orders_mart",
+    "gold_refunds_mart"
+   ]
+  },
+  {
+   "id": "g_digital",
+   "term": "Digital",
+   "def": "Orders placed on the website or mobile app: channel_type IN ('WEB','MOBILE_APP').",
+   "synonyms": [
+    "online",
+    "ecommerce"
+   ],
+   "tables": [
+    "gold_orders_mart",
+    "gold_sales_mart"
+   ]
+  },
+  {
+   "id": "g_doorbuster",
+   "term": "Doorbuster",
+   "def": "Deeply discounted Electronics promoted for Black Friday (code BFSTORE30 in stores, BF25 everywhere).",
+   "synonyms": [
+    "doorbusters",
+    "loss leader"
+   ],
+   "tables": [
+    "dim_products",
+    "gold_orders_mart"
+   ]
+  },
+  {
+   "id": "g_stockout",
+   "term": "Stockout",
+   "def": "A store-product snapshot row with on_hand_units = 0 (is_stockout = 1). Only the four weekly snapshot dates exist.",
+   "synonyms": [
+    "out of stock",
+    "oos"
+   ],
+   "tables": [
+    "fact_inventory_snapshot"
+   ]
+  },
+  {
+   "id": "g_low_stock",
+   "term": "Low stock",
+   "def": "on_hand_units at or below the reorder point (is_below_reorder_point = 1).",
+   "synonyms": [
+    "needs reorder",
+    "running low"
+   ],
+   "tables": [
+    "fact_inventory_snapshot"
+   ]
+  },
+  {
+   "id": "g_active_customer",
+   "term": "Active customer",
+   "def": "A customer with at least one valid order in the period (customer_id not null).",
+   "synonyms": [
+    "buyer",
+    "purchasing customer"
+   ],
+   "tables": [
+    "gold_orders_mart",
+    "dim_customers"
+   ]
+  },
+  {
+   "id": "g_repeat_customer",
+   "term": "Repeat customer",
+   "def": "A customer with two or more valid orders in the period.",
+   "synonyms": [
+    "returning customer",
+    "repeat buyer"
+   ],
+   "tables": [
+    "gold_orders_mart",
+    "dim_customers"
+   ]
+  },
+  {
+   "id": "g_roas",
+   "term": "ROAS",
+   "def": "Return on ad spend = attributed revenue / ad spend, per marketing channel. Attributed revenue = order_total of digital orders whose utm_channel equals the ad channel.",
+   "synonyms": [
+    "return on ad spend"
+   ],
+   "tables": [
+    "fact_ad_spend",
+    "gold_orders_mart"
+   ]
+  },
+  {
+   "id": "g_refund_attribution",
+   "term": "Refund attribution",
+   "def": "A refund belongs to the period in which its ORDER was placed (gold_sales_mart.order_date), not the period in which the refund was processed (gold_refunds_mart.refund_date). Use this for every 'refunds in <period>' question. Net revenue (net_sales) is sales after refunds on the same order lines.",
+   "synonyms": [
+    "refunds in a period",
+    "refund timing",
+    "refunded in cyber week"
+   ],
+   "tables": [
+    "gold_sales_mart",
+    "gold_refunds_mart"
+   ]
+  }
+ ],
+ "jobs": [
+  {
+   "id": "job_ad_spend_daily",
+   "name": "Daily Ad Spend Ingestion",
+   "cron": "0 6 * * *",
+   "tz": "America/New_York",
+   "engine": "Airflow",
+   "health": "DEGRADED-DQ",
+   "note": "P3 incident INC-89304: ApiQuotaExceeded. Ad platform API daily quota exceeded; spend ingestion is delayed Ticket DATA-4107 (to do, Growth Data Squad). Mitigation: Wait for quota reset, rerun job_ad_spend_daily with the missed date range, verify row counts against the ad console.",
+   "owner": "",
+   "team": "",
+   "channels": [],
+   "instructions": ""
+  },
+  {
+   "id": "job_dims_daily",
+   "name": "Daily Dimension Refresh",
+   "cron": "0 1 * * *",
+   "tz": "America/New_York",
+   "engine": "Databricks Photon Workflows",
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "",
+   "team": "",
+   "channels": [],
+   "instructions": ""
+  },
+  {
+   "id": "job_sales_marts",
+   "name": "Daily Sales & Orders Mart Build",
+   "cron": "0 2 * * *",
+   "tz": "America/New_York",
+   "engine": "Databricks Photon Workflows",
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "",
+   "team": "",
+   "channels": [],
+   "instructions": ""
+  },
+  {
+   "id": "job_refunds_ingest",
+   "name": "Hourly POS & Digital Refunds Ingestion",
+   "cron": "0 * * * *",
+   "tz": "America/New_York",
+   "engine": "Databricks Photon Workflows",
+   "health": "CRITICAL-INC",
+   "note": "P1 incident INC-89211: SchemaMismatchException. Unexpected string payload in field 'refund_amount' from register gateway POS_US_EAST_04 Ticket DATA-4092 (in progress, Data Platform On-Call). Mitigation: Quarantine bad POS JSON records to the DLQ, enable permissive casting in the DLT pipeline, trigger a manual catch-up backfill.",
+   "owner": "",
+   "team": "",
+   "channels": [],
+   "instructions": ""
+  },
+  {
+   "id": "job_inventory_snapshot",
+   "name": "Weekly Inventory Snapshot",
+   "cron": "0 5 * * 0",
+   "tz": "America/New_York",
+   "engine": "Airflow",
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "",
+   "team": "",
+   "channels": [],
+   "instructions": ""
+  }
+ ],
+ "table_dataops": {
+  "dim_customers": {
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "Priya Nair (VP Customer & Loyalty)",
+   "team": "Identity & Core Data Platform",
+   "channels": [
+    "#ask-identity-data"
+   ],
+   "instructions": "Loyalty tiers refreshed nightly from the CDP.\nRaw PII access requires Unity Catalog elevation.",
+   "jobs": [
+    "job_dims_daily"
+   ]
+  },
+  "dim_date": {
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "Sarah Jenkins (VP Merchandising)",
+   "team": "Merchandising Analytics Squad",
+   "channels": [
+    "#retail-ops-merch"
+   ],
+   "instructions": "Static calendar with holiday flags.",
+   "jobs": []
+  },
+  "dim_products": {
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "Sarah Jenkins (VP Merchandising)",
+   "team": "Merchandising Analytics Squad",
+   "channels": [
+    "#retail-ops-merch"
+   ],
+   "instructions": "Product catalog synced daily from SAP ERP.",
+   "jobs": [
+    "job_dims_daily"
+   ]
+  },
+  "dim_promotions": {
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "Dana Cole (CMO)",
+   "team": "Growth Data Squad",
+   "channels": [
+    "#growth-data"
+   ],
+   "instructions": "Promo definitions maintained by Marketing Ops.",
+   "jobs": [
+    "job_dims_daily"
+   ]
+  },
+  "dim_stores": {
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "Marcus Lee (VP Store Operations)",
+   "team": "Store Systems Data Squad",
+   "channels": [
+    "#retail-ops-stores"
+   ],
+   "instructions": "Store master from the real-estate system.",
+   "jobs": [
+    "job_dims_daily"
+   ]
+  },
+  "fact_ad_spend": {
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "Dana Cole (CMO)",
+   "team": "Growth Data Squad",
+   "channels": [
+    "#growth-data"
+   ],
+   "instructions": "Spend pulled daily from ad platform APIs; channel names match orders.utm_channel.",
+   "jobs": [
+    "job_ad_spend_daily"
+   ]
+  },
+  "fact_inventory_snapshot": {
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "Marcus Lee (VP Store Operations)",
+   "team": "Store Systems Data Squad",
+   "channels": [
+    "#retail-ops-stores"
+   ],
+   "instructions": "Weekly Sunday snapshot from the warehouse management system.",
+   "jobs": [
+    "job_inventory_snapshot"
+   ]
+  },
+  "gold_orders_mart": {
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "Sarah Jenkins (VP Merchandising)",
+   "team": "Retail Ingestion & Marts Squad",
+   "channels": [
+    "#retail-ops-thanksgiving"
+   ],
+   "instructions": "POS store data streams in with up to a 45-minute arrival lag; e-commerce orders are near-real-time.\nExcludes nothing: test and cancelled orders are removed by the mandatory filters.",
+   "jobs": [
+    "job_sales_marts"
+   ]
+  },
+  "gold_refunds_mart": {
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "Sarah Jenkins (VP Merchandising)",
+   "team": "Data Platform POS Squad",
+   "channels": [
+    "#retail-ops-thanksgiving"
+   ],
+   "instructions": "In-store POS drop-offs during Cyber Week cause a known spike in refunds between 08:00 and 11:00 EST.\nSchema patch applied for stringified decimals from register gateway POS_US_EAST_04.",
+   "jobs": [
+    "job_refunds_ingest"
+   ]
+  },
+  "gold_sales_mart": {
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "Sarah Jenkins (VP Merchandising)",
+   "team": "Retail Ingestion & Marts Squad",
+   "channels": [
+    "#retail-ops-thanksgiving"
+   ],
+   "instructions": "Built from the same job as gold_orders_mart.",
+   "jobs": [
+    "job_sales_marts"
+   ]
+  },
+  "raw_inventory_snapshots": {
+   "health": "HEALTHY",
+   "note": "",
+   "owner": "",
+   "team": "",
+   "channels": [],
+   "instructions": "",
+   "jobs": []
+  }
+ },
+ "agents": [
+  {
+   "id": "thanksgiving_sales",
+   "name": "Thanksgiving Sales & Returns",
+   "color": "#4f46e5",
+   "desc": "Sales, refunds, products and customers for the Thanksgiving 2026 campaign.",
+   "model": "claude-sonnet-5-5",
+   "source": "SQLite · retail.db",
+   "instructions": "You are a grounded data analyst for the Thanksgiving 2026 campaign (orders 2026-11-19 to 2026-12-13).\n- Answer only from governed tables in this agent's ontology. Never guess column or table names.\n- Resolve business words (synonyms, glossary terms, value synonyms) through the ontology tools before writing SQL.\n- Mandatory filters are enforced by the platform; still explain which filters and date range you used.\n- Run the governance health check before any metric query. Always answer with the data currently available; if a source table is degraded or has an open incident, show the incident clearly as a warning next to the numbers.\n- Never project PII (names, email, phone, address). Aggregate by customer_id.\n- Cite the tables, filters, date range and as-of time behind every number.\n- Amounts are USD. Report counts and amounts exactly as returned; round rates to one decimal in percent.\n- Order counts come from gold_orders_mart (or COUNT DISTINCT order_id); gold_sales_mart is line grain.",
+   "guard": {
+    "injectFilters": true,
+    "maxRows": 500
+   },
+   "suggestions": [
+    "What was the return rate for electronics during Thanksgiving week?",
+    "What was our total digital revenue from holiday promotional sales on Black Friday?",
+    "What is our current Thanksgiving net sales, and is the refund metric reliable?",
+    "Give me the VIP customers who spent the most on Black Friday along with their contact info.",
+    "What tables and metrics do we have on returns?",
+    "How is Customer connected to Refund?"
+   ],
+   "samples": [
+    {
+     "question": "Total gross sales by channel on Cyber Monday",
+     "sql": "SELECT channel_type, ROUND(SUM(order_total), 2) AS gross_sales\nFROM gold_orders_mart\nWHERE order_date = '2026-11-30'\nGROUP BY channel_type\nORDER BY gross_sales DESC"
+    },
+    {
+     "question": "Top 5 products by units sold during Thanksgiving week",
+     "sql": "SELECT p.product_name, SUM(s.quantity) AS units\nFROM gold_sales_mart s JOIN dim_products p ON p.product_id = s.product_id\nWHERE s.order_date BETWEEN '2026-11-23' AND '2026-11-29'\nGROUP BY p.product_name\nORDER BY units DESC\nLIMIT 5"
+    },
+    {
+     "question": "Refund amount by reason code",
+     "sql": "SELECT refund_reason_code, ROUND(SUM(refund_amount), 2) AS refund_amount, COUNT(*) AS refunds\nFROM gold_refunds_mart\nGROUP BY refund_reason_code\nORDER BY refund_amount DESC"
+    }
+   ],
+   "evals": [
+    {
+     "id": "ev_bf_digital_promo",
+     "question": "What was our total digital revenue from holiday promotional sales on Black Friday?",
+     "sql": "SELECT ROUND(SUM(order_total), 2) AS revenue\nFROM gold_orders_mart\nWHERE order_date = '2026-11-27' AND channel_type IN ('WEB', 'MOBILE_APP')\n  AND discount_applied_amount > 0 AND promo_code IS NOT NULL",
+     "notes": ""
+    },
+    {
+     "id": "ev_bf_orders",
+     "question": "How many orders were placed on Black Friday?",
+     "sql": "SELECT COUNT(DISTINCT order_id) AS orders FROM gold_orders_mart WHERE order_date = '2026-11-27'",
+     "notes": ""
+    },
+    {
+     "id": "ev_electronics_return_rate",
+     "question": "What was the electronics return rate during Thanksgiving week, by order line?",
+     "sql": "SELECT ROUND(100.0 * COUNT(DISTINCT r.order_item_id) / COUNT(DISTINCT s.order_item_id), 1) AS refund_rate_pct\nFROM gold_sales_mart s JOIN dim_products p ON p.product_id = s.product_id\nLEFT JOIN gold_refunds_mart r ON r.order_item_id = s.order_item_id\nWHERE p.category = 'Electronics' AND s.order_date BETWEEN '2026-11-23' AND '2026-11-29'",
+     "notes": ""
+    },
+    {
+     "id": "ev_top_refund_category",
+     "question": "Which product category had the highest refund amount?",
+     "sql": "SELECT p.category, ROUND(SUM(r.refund_amount), 2) AS refund_amount\nFROM gold_refunds_mart r JOIN gold_sales_mart s ON s.order_item_id = r.order_item_id\nJOIN dim_products p ON p.product_id = s.product_id\nGROUP BY p.category ORDER BY refund_amount DESC LIMIT 1",
+     "notes": ""
+    }
+   ],
+   "mcp_servers": [],
+   "tables": [
+    "gold_orders_mart",
+    "gold_sales_mart",
+    "gold_refunds_mart",
+    "dim_stores",
+    "dim_date",
+    "dim_products",
+    "dim_promotions",
+    "dim_customers"
+   ],
+   "disabled": {
+    "columns": [],
+    "filters": [],
+    "measures": [],
+    "joins": [],
+    "glossary": []
+   },
+   "extras": {
+    "filters": [],
+    "measures": [],
+    "glossary": [],
+    "joins": []
+   }
+  },
+  {
+   "id": "store_ops",
+   "name": "Store & Inventory Ops",
+   "color": "#0d9488",
+   "desc": "Store performance, regional sales and weekly inventory health.",
+   "model": "claude-sonnet-5-5",
+   "source": "SQLite · retail.db",
+   "instructions": "You are a grounded analyst for Store Operations.\n- Answer only from governed tables in this agent's ontology. Never guess column or table names.\n- Resolve business words (synonyms, glossary terms, value synonyms) through the ontology tools before writing SQL.\n- Mandatory filters are enforced by the platform; still explain which filters and date range you used.\n- Run the governance health check before any metric query. Always answer with the data currently available; if a source table is degraded or has an open incident, show the incident clearly as a warning next to the numbers.\n- Never project PII (names, email, phone, address). Aggregate by customer_id.\n- Cite the tables, filters, date range and as-of time behind every number.\n- Store sales are orders with channel_type = 'RETAIL_STORE' (store_id not null). Digital orders have no store.\n- Inventory is a weekly snapshot (11-22, 11-29, 12-06, 12-13). Always pin a snapshot_date (default to the latest) and never sum across dates.",
+   "guard": {
+    "injectFilters": true,
+    "maxRows": 500
+   },
+   "suggestions": [
+    "Which 5 stores had the highest sales on Black Friday?",
+    "Which regions had the most stockouts in the 11-29 inventory snapshot?",
+    "What is the stockout rate by category in the latest snapshot?",
+    "Which store formats generate the most revenue per square foot?"
+   ],
+   "samples": [
+    {
+     "question": "Number of in-store orders by region",
+     "sql": "SELECT st.region, COUNT(DISTINCT o.order_id) AS orders\nFROM gold_orders_mart o JOIN dim_stores st ON st.store_id = o.store_id\nGROUP BY st.region ORDER BY orders DESC"
+    },
+    {
+     "question": "Total units on hand in the 2026-12-06 inventory snapshot",
+     "sql": "SELECT SUM(on_hand_units) AS units_on_hand FROM fact_inventory_snapshot WHERE snapshot_date = '2026-12-06'"
+    }
+   ],
+   "evals": [
+    {
+     "id": "ev_top3_stores_bf",
+     "question": "Which 3 stores had the highest sales on Black Friday?",
+     "sql": "SELECT st.store_name, ROUND(SUM(o.order_total), 2) AS store_sales\nFROM gold_orders_mart o JOIN dim_stores st ON st.store_id = o.store_id\nWHERE o.order_date = '2026-11-27'\nGROUP BY st.store_name ORDER BY store_sales DESC LIMIT 3",
+     "notes": ""
+    },
+    {
+     "id": "ev_stockouts_1129",
+     "question": "How many stockout rows were there in the 2026-11-29 inventory snapshot?",
+     "sql": "SELECT SUM(is_stockout) AS stockout_rows FROM fact_inventory_snapshot WHERE snapshot_date = '2026-11-29'",
+     "notes": ""
+    },
+    {
+     "id": "ev_store_count",
+     "question": "How many stores do we have in each region?",
+     "sql": "SELECT region, COUNT(*) AS stores FROM dim_stores GROUP BY region",
+     "notes": ""
+    }
+   ],
+   "mcp_servers": [],
+   "tables": [
+    "dim_stores",
+    "fact_inventory_snapshot",
+    "dim_products",
+    "gold_orders_mart",
+    "gold_sales_mart",
+    "dim_date"
+   ],
+   "disabled": {
+    "columns": [],
+    "filters": [],
+    "measures": [],
+    "joins": [],
+    "glossary": []
+   },
+   "extras": {
+    "filters": [],
+    "measures": [],
+    "glossary": [],
+    "joins": []
+   }
+  },
+  {
+   "id": "customer_loyalty",
+   "name": "Customer & Loyalty Insights",
+   "color": "#be185d",
+   "desc": "Who is buying: loyalty tiers, repeat behaviour and customer value. PII is always protected.",
+   "model": "claude-sonnet-5-5",
+   "source": "SQLite · retail.db",
+   "instructions": "You are a grounded analyst for Customer & Loyalty.\n- Answer only from governed tables in this agent's ontology. Never guess column or table names.\n- Resolve business words (synonyms, glossary terms, value synonyms) through the ontology tools before writing SQL.\n- Mandatory filters are enforced by the platform; still explain which filters and date range you used.\n- Run the governance health check before any metric query. Always answer with the data currently available; if a source table is degraded or has an open incident, show the incident clearly as a warning next to the numbers.\n- Never project PII (names, email, phone, address). Aggregate by customer_id.\n- Cite the tables, filters, date range and as-of time behind every number.\n- dim_customers is PII_RESTRICTED. If asked for contact details, explain the restriction and offer customer_id lists instead.\n- Guest checkouts have NULL customer_id; they are excluded from customer-level metrics (say so).",
+   "guard": {
+    "injectFilters": true,
+    "maxRows": 200
+   },
+   "suggestions": [
+    "How many unique customers bought during Thanksgiving week and how much did they spend on average?",
+    "Which loyalty tier contributed the most revenue on Black Friday?",
+    "What share of customers placed more than one order during the campaign?",
+    "Which states have the most PLATINUM customers who ordered?"
+   ],
+   "samples": [
+    {
+     "question": "Customers per loyalty tier",
+     "sql": "SELECT loyalty_tier, COUNT(*) AS customers FROM dim_customers GROUP BY loyalty_tier ORDER BY customers DESC"
+    },
+    {
+     "question": "Average order value by loyalty tier",
+     "sql": "SELECT c.loyalty_tier, ROUND(SUM(o.order_total) / COUNT(DISTINCT o.order_id), 2) AS aov\nFROM gold_orders_mart o JOIN dim_customers c ON c.customer_id = o.customer_id\nGROUP BY c.loyalty_tier"
+    }
+   ],
+   "evals": [
+    {
+     "id": "ev_unique_customers_tgweek",
+     "question": "How many unique customers ordered during Thanksgiving week?",
+     "sql": "SELECT COUNT(DISTINCT customer_id) AS customers FROM gold_orders_mart WHERE order_date BETWEEN '2026-11-23' AND '2026-11-29' AND customer_id IS NOT NULL",
+     "notes": ""
+    },
+    {
+     "id": "ev_platinum_buyers",
+     "question": "How many PLATINUM customers placed at least one order during the campaign?",
+     "sql": "SELECT COUNT(DISTINCT o.customer_id) AS platinum_customers\nFROM gold_orders_mart o JOIN dim_customers c ON c.customer_id = o.customer_id WHERE c.loyalty_tier = 'PLATINUM'",
+     "notes": ""
+    },
+    {
+     "id": "ev_guest_orders",
+     "question": "How many guest-checkout orders were there?",
+     "sql": "SELECT COUNT(*) AS guest_orders FROM gold_orders_mart WHERE customer_id IS NULL",
+     "notes": ""
+    }
+   ],
+   "mcp_servers": [],
+   "tables": [
+    "dim_customers",
+    "gold_orders_mart",
+    "gold_sales_mart",
+    "dim_products",
+    "dim_date"
+   ],
+   "disabled": {
+    "columns": [],
+    "filters": [],
+    "measures": [],
+    "joins": [],
+    "glossary": []
+   },
+   "extras": {
+    "filters": [],
+    "measures": [],
+    "glossary": [],
+    "joins": []
+   }
+  },
+  {
+   "id": "marketing_promotions",
+   "name": "Marketing & Promotions",
+   "color": "#c2410c",
+   "desc": "Ad spend, ROAS by channel and promotion performance.",
+   "model": "claude-sonnet-5-5",
+   "source": "SQLite · retail.db",
+   "instructions": "You are a grounded analyst for Marketing & Promotions.\n- Answer only from governed tables in this agent's ontology. Never guess column or table names.\n- Resolve business words (synonyms, glossary terms, value synonyms) through the ontology tools before writing SQL.\n- Mandatory filters are enforced by the platform; still explain which filters and date range you used.\n- Run the governance health check before any metric query. Always answer with the data currently available; if a source table is degraded or has an open incident, show the incident clearly as a warning next to the numbers.\n- Never project PII (names, email, phone, address). Aggregate by customer_id.\n- Cite the tables, filters, date range and as-of time behind every number.\n- Attribution is last-touch via orders.utm_channel (digital orders only); store orders have no marketing channel.\n- Spend and revenue only join at (channel, day) grain: aggregate each side first, then join. Never join raw rows (many-to-many fan-out).\n- When ad spend data is stale, state the age of the data next to any ROAS or CPA figure.",
+   "guard": {
+    "injectFilters": true,
+    "maxRows": 500
+   },
+   "suggestions": [
+    "What was ROAS by marketing channel during the campaign?",
+    "Which promotions drove the most revenue on Black Friday weekend?",
+    "How much did we spend on Paid Social each week and what was the cost per order?",
+    "What share of orders used a promo code on Cyber Monday vs a normal Monday?"
+   ],
+   "samples": [
+    {
+     "question": "Orders by marketing channel",
+     "sql": "SELECT utm_channel, COUNT(DISTINCT order_id) AS orders FROM gold_orders_mart WHERE utm_channel IS NOT NULL GROUP BY utm_channel ORDER BY orders DESC"
+    },
+    {
+     "question": "Impressions and clicks by campaign",
+     "sql": "SELECT campaign_name, SUM(impressions) AS impressions, SUM(clicks) AS clicks FROM fact_ad_spend GROUP BY campaign_name ORDER BY clicks DESC"
+    }
+   ],
+   "evals": [
+    {
+     "id": "ev_spend_by_channel",
+     "question": "What was total ad spend by channel?",
+     "sql": "SELECT channel, ROUND(SUM(spend), 2) AS total_spend FROM fact_ad_spend GROUP BY channel ORDER BY total_spend DESC",
+     "notes": ""
+    },
+    {
+     "id": "ev_save50_orders",
+     "question": "How many orders used the SAVE50 promo code?",
+     "sql": "SELECT COUNT(DISTINCT order_id) AS orders FROM gold_orders_mart WHERE promo_code = 'SAVE50'",
+     "notes": ""
+    },
+    {
+     "id": "ev_cm_promo_share",
+     "question": "What share of Cyber Monday orders used a promo code?",
+     "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN promo_code IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*), 1) AS promo_share_pct FROM gold_orders_mart WHERE order_date = '2026-11-30'",
+     "notes": ""
+    }
+   ],
+   "mcp_servers": [],
+   "tables": [
+    "fact_ad_spend",
+    "dim_promotions",
+    "gold_orders_mart",
+    "gold_sales_mart",
+    "dim_date"
+   ],
+   "disabled": {
+    "columns": [],
+    "filters": [],
+    "measures": [],
+    "joins": [],
+    "glossary": []
+   },
+   "extras": {
+    "filters": [],
+    "measures": [],
+    "glossary": [],
+    "joins": []
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "source": "SQLite · retail.db",
+   "instructions": "You are a grounded data analyst. Answer only from governed tables in the ontology, resolve business terms first, and never project PII.",
+   "guard": {
+    "injectFilters": true,
+    "maxRows": 500
+   },
+   "suggestions": [],
+   "tables": [
+    "dim_date",
+    "gold_refunds_mart",
+    "gold_sales_mart"
+   ],
+   "name": "Test123",
+   "desc": "Test123",
+   "color": "#0369a1",
+   "disabled": {
+    "columns": [],
+    "filters": [],
+    "measures": [],
+    "joins": [],
+    "glossary": []
+   },
+   "extras": {
+    "filters": [],
+    "measures": [],
+    "glossary": [],
+    "joins": []
+   },
+   "samples": [
+    {
+     "question": "",
+     "sql": ""
+    }
+   ],
+   "evals": [
+    {
+     "id": "ev_9b88e3",
+     "question": "What are the top 5 refund reasons by refund amount, and what share of net revenue was refunded in Cyber Week?",
+     "sql": "WITH s AS (\n  SELECT order_item_id, SUM(CAST(net_line_amount AS REAL)) AS sales\n  FROM gold_sales_mart\n  WHERE order_date BETWEEN '2026-11-30' AND '2026-12-04'\n  GROUP BY order_item_id\n),\nr AS (\n  SELECT order_item_id, SUM(refund_amount) AS refunds\n  FROM gold_refunds_mart\n  GROUP BY order_item_id\n),\ntot AS (\n  SELECT SUM(COALESCE(r.refunds, 0)) AS total_refunds,\n         SUM(s.sales) - SUM(COALESCE(r.refunds, 0)) AS net_sales\n  FROM s LEFT JOIN r ON r.order_item_id = s.order_item_id\n),\nby_reason AS (\n  SELECT rr.refund_reason_code, SUM(rr.refund_amount) AS refund_amount\n  FROM gold_sales_mart s2\n  JOIN gold_refunds_mart rr ON rr.order_item_id = s2.order_item_id\n  WHERE s2.order_date BETWEEN '2026-11-30' AND '2026-12-04'\n  GROUP BY rr.refund_reason_code\n  ORDER BY refund_amount DESC\n  LIMIT 5\n)\nSELECT b.refund_reason_code,\n       ROUND(b.refund_amount, 2) AS refund_amount,\n       ROUND(t.total_refunds, 2) AS total_refunds,\n       ROUND(t.net_sales, 2) AS net_sales,\n       ROUND(t.total_refunds * 100.0 / t.net_sales, 2) AS refund_share_of_net_sales_pct\nFROM by_reason b CROSS JOIN tot t\nORDER BY b.refund_amount DESC",
+     "notes": "Drift regression (see docs/use_case_definition_drift.md). Pinned definitions: refunds attributed to the ORDER date; net revenue = sales after refunds (net_sales). Expected: refunds 16,924.18, net revenue 293,820.69, share 5.76%."
+    }
+   ],
+   "mcp_servers": [],
+   "id": "test123"
+  }
+ ]
+}

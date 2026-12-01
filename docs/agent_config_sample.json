@@ -1,0 +1,35 @@
+{
+  "id": "store_ops",
+  "name": "Store & Inventory Ops",
+  "color": "#0d9488",
+  "desc": "Store performance and inventory for the Thanksgiving 2026 campaign.",
+  "model": "claude-sonnet-5-5",
+  "source": "SQLite · retail.db",
+  "instructions": "You are a grounded data analyst for store and inventory operations. Answer only from governed tables and state the scope of every number.",
+  "guard": {
+    "blockPii": true,
+    "requireGovernance": true,
+    "injectFilters": true,
+    "maxRows": 500,
+    "governanceMode": "warn"
+  },
+  "tables": ["dim_stores", "dim_products", "gold_orders_mart", "gold_sales_mart", "fact_inventory_snapshot"],
+  "disabled": { "columns": [], "filters": [], "measures": [], "joins": [], "glossary": [] },
+  "extras": { "filters": [], "measures": [], "glossary": [], "joins": [] },
+  "samples": [
+    {
+      "question": "Number of in-store orders by region",
+      "sql": "SELECT st.region, COUNT(DISTINCT o.order_id) AS orders\nFROM gold_orders_mart o JOIN dim_stores st ON st.store_id = o.store_id\nGROUP BY st.region ORDER BY orders DESC"
+    }
+  ],
+  "evals": [now
+    {
+      "id": "ev_store_count",
+      "question": "How many stores do we have in each region?",
+      "sql": "SELECT region, COUNT(*) AS stores FROM dim_stores GROUP BY region",
+      "notes": ""
+    }
+  ],
+  "suggestions": ["Which 5 stores had the highest sales on Black Friday?"],
+  "mcp_servers": []
+}

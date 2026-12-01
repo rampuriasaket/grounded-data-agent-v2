@@ -1,0 +1,136 @@
+{
+  "name": "dim_date",
+  "fqn": "dim_date",
+  "kind": "dim",
+  "entity": "Date",
+  "pk": "date_key",
+  "classification": "INTERNAL_GENERAL",
+  "rows": "50",
+  "desc": "Calendar with holiday flags and campaign phases. Join on date_key = order_date to filter by holiday or phase.",
+  "columns": [
+    {
+      "name": "date_key",
+      "type": "TEXT",
+      "desc": "Date (YYYY-MM-DD)",
+      "synonyms": [
+        "date",
+        "day"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "full_date",
+      "type": "TEXT",
+      "desc": "Same as date_key",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "day_of_week_num",
+      "type": "TEXT",
+      "desc": "0=Sunday ... 6=Saturday",
+      "synonyms": [],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "day_name",
+      "type": "TEXT",
+      "desc": "Weekday name",
+      "synonyms": [
+        "weekday",
+        "day of week"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "is_weekend",
+      "type": "TEXT",
+      "desc": "1 for Saturday/Sunday",
+      "synonyms": [
+        "weekend"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "is_thanksgiving_day",
+      "type": "TEXT",
+      "desc": "1 on 2026-11-26",
+      "synonyms": [
+        "thanksgiving"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "is_black_friday",
+      "type": "TEXT",
+      "desc": "1 on 2026-11-27",
+      "synonyms": [
+        "black friday",
+        "bf"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "is_small_business_saturday",
+      "type": "TEXT",
+      "desc": "1 on 2026-11-28",
+      "synonyms": [
+        "small business saturday"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "is_cyber_monday",
+      "type": "TEXT",
+      "desc": "1 on 2026-11-30",
+      "synonyms": [
+        "cyber monday"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "is_thanksgiving_week",
+      "type": "TEXT",
+      "desc": "1 for Mon 2026-11-23 through Sun 2026-11-29",
+      "synonyms": [
+        "thanksgiving week",
+        "tg week",
+        "holiday week"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    },
+    {
+      "name": "campaign_phase",
+      "type": "TEXT",
+      "desc": "PRE_THANKSGIVING, THANKSGIVING_WEEK, CYBER_WEEK or DECEMBER",
+      "synonyms": [
+        "phase",
+        "campaign period"
+      ],
+      "pii": false,
+      "valueSyn": {}
+    }
+  ],
+  "filters": [],
+  "ops": {
+    "owner": "Sarah Jenkins (VP Merchandising)",
+    "team": "Merchandising Analytics Squad",
+    "slack": "#retail-ops-merch",
+    "pagerduty": "",
+    "sla": 10080,
+    "job": "",
+    "notes": [
+      "Static calendar with holiday flags."
+    ]
+  }
+}

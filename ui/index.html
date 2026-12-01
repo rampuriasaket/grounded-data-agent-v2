@@ -1,0 +1,1457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounded Data Agents</title>
+<style>
+:root{
+  --bg:#f7f7f8; --panel:#ffffff; --panel2:#f1f2f4; --line:#e3e5e8; --text:#1c1e21; --muted:#6b7280;
+  --accent:#4f46e5; --accent-soft:#eceafd; --ok:#15803d; --ok-soft:#e3f6ea; --warn:#b45309; --warn-soft:#fdf0d9;
+  --bad:#b91c1c; --bad-soft:#fde8e8; --code:#f3f4f6; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121316; --panel:#1b1d21; --panel2:#24262b; --line:#2e3137; --text:#e8e9ec; --muted:#9aa0aa;
+    --accent:#8b85ff; --accent-soft:#2a2850; --ok:#4ade80; --ok-soft:#14301f; --warn:#fbbf24; --warn-soft:#37290c;
+    --bad:#f87171; --bad-soft:#3a1717; --code:#16181b; --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+textarea{resize:vertical}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+h1,h2,h3{margin:0;font-weight:600}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 13px;border-radius:8px;display:inline-flex;gap:6px;align-items:center}
+a.btn{text-decoration:none;color:var(--text)}
+.btn:hover{background:var(--panel2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:transparent}
+.muted{color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--muted);white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok)} .badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)} .badge.acc{background:var(--accent-soft);color:var(--accent)}
+
+/* layout */
+#app{height:100%}
+.shell{display:flex;height:100%}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 40%,transparent) transparent}
+*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 40%,transparent);border-radius:8px}*::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+.side{width:var(--side-w,240px);flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;overflow:auto}
+.side .brand{display:flex;gap:10px;align-items:center;padding:4px 8px 12px}
+.side .nav-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:14px 10px 4px}
+.side a{display:flex;gap:9px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none}
+.side a:hover{background:var(--panel2)} .side a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line);background:var(--panel)}
+.page{flex:1;overflow:auto;padding:26px 28px 60px}
+.wrap{max-width:1240px;margin:0 auto}
+.avatar{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.sec{padding:18px 20px;margin-bottom:16px}
+.sec h3{margin-bottom:4px} .sec .sub{color:var(--muted);margin-bottom:14px}
+.row{display:flex;gap:12px;align-items:center} .row.wrap-r{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label.f{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
+.field{margin-bottom:14px}
+
+/* home */
+.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin-top:20px}
+.acard{padding:18px;cursor:pointer;transition:.12s;position:relative}
+.acard:hover{border-color:var(--accent);transform:translateY(-1px)}
+.acard .del{position:absolute;top:12px;right:12px;opacity:0}
+.acard:hover .del{opacity:1}
+.acard p{color:var(--muted);margin:10px 0 14px;min-height:42px}
+.acard .stats{display:flex;gap:6px;flex-wrap:wrap}
+.newcard{display:grid;place-items:center;min-height:170px;border:2px dashed var(--line);box-shadow:none;color:var(--muted)}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50}
+.modal{width:min(480px,92vw);padding:22px}
+.modal h3{margin-bottom:14px} .modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+
+/* chat */
+.chat{flex:1;display:flex;flex-direction:column;min-height:0}
+.msgs{flex:1;overflow:auto;padding:24px 28px}
+.msgs .in{max-width:1000px;margin:0 auto}
+.empty{text-align:center;margin-top:9vh}
+.empty h2{font-size:22px;margin:12px 0 6px}
+.sugg{display:flex;flex-direction:column;gap:8px;max-width:560px;margin:22px auto 0}
+.sugg button{text-align:left;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.sugg button:hover{border-color:var(--accent)}
+.m{margin-bottom:22px;display:flex;flex-direction:column}
+.m.user{align-items:flex-end}
+.fb{margin-top:6px}
+.bubble{background:var(--accent);color:#fff;padding:9px 14px;border-radius:14px 14px 3px 14px;max-width:80%;white-space:pre-wrap}
+.ans{width:100%}
+details.think{border:1px solid var(--line);background:var(--panel);border-radius:10px;margin-bottom:10px}
+details.think summary{cursor:pointer;padding:8px 12px;color:var(--muted);display:flex;gap:8px;align-items:center;list-style:none;user-select:none}
+details.think summary::-webkit-details-marker{display:none}
+details.think summary:before{content:"▸";display:inline-block;transition:.15s}
+details.think[open] summary:before{transform:rotate(90deg)}
+.steps{padding:2px 14px 12px;border-top:1px solid var(--line)}
+.step{display:flex;gap:10px;padding:7px 0;animation:fade .25s}
+.step .who{flex:none;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;height:20px;margin-top:1px}
+.who.Supervisor{background:var(--accent-soft);color:var(--accent)} .who.Governance,.who.Data{background:var(--warn-soft);color:var(--warn)}
+.who.SQL,.who.KG{background:var(--ok-soft);color:var(--ok)} .who.Tool{background:var(--panel2);color:var(--muted)}
+.step .tx{min-width:0}
+.tx.report,.tx.think{white-space:pre-wrap} .step code{display:block;margin-top:3px;color:var(--muted);word-break:break-word}
+.gshell{display:flex;flex-direction:column;height:100%}
+.gshell>.shell{flex:1;min-height:0;height:auto}
+.lvlpill{flex:none;align-self:flex-end;height:38px;display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--panel2);border-radius:99px;padding:0 14px;font-size:13px;font-weight:600;color:var(--muted)}.lvlpill:hover{border-color:var(--accent)}.lvlpill.low{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.composer .box{position:relative}
+.lvlpop{position:absolute;left:0;bottom:calc(100% + 10px);width:380px;max-height:calc(100vh - 250px);overflow:auto;z-index:40;padding:8px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.lvlhead{padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}.lvlhead .sm{margin-top:3px}
+.lvl{display:flex;gap:12px;padding:7px 12px;border-radius:10px;cursor:pointer;align-items:flex-start}.lvl:hover{background:var(--panel2)}.lvl.on{background:var(--accent-soft)}
+.lvlno{flex:none;width:38px;height:30px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-weight:700;color:var(--accent)}.lvl.on .lvlno{background:var(--accent);color:#fff}
+.lvl .sm{font-size:13px;margin-top:2px}.lvltools{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.gnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:56px;padding:0 22px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+.gnav .logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:15.5px;color:var(--text);text-decoration:none;justify-self:start}
+.gnav .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#8b85ff,#5b54e8);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.gnav nav{display:flex;gap:4px}
+.gnav nav a{padding:8px 20px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:500;font-size:14.5px}
+.gnav nav a:hover{background:var(--panel2);color:var(--text)}.gnav nav a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.gnav-r{justify-self:end;display:flex;align-items:center;gap:10px}
+.alink{padding:7px 14px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:500;font-size:14.5px}.alink:hover{background:var(--panel2);color:var(--text)}.alink.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.gnav .adm{display:inline-flex;gap:8px;align-items:center;cursor:pointer;padding:5px 13px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--muted)}
+.gnav .adm.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}.gnav .adm input{width:auto}
+.dop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}.dop-jobs{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.jobtags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px;margin-bottom:8px}
+.jobchip{padding:3px 6px 3px 10px;gap:8px;font-size:13px}.jobchip button{cursor:pointer;font-size:12px;opacity:.8}.jobchip button:hover{opacity:1;color:var(--bad)}
+.jobsearch{position:relative}.jobdrop{position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:230px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;z-index:20;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.jobopt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;color:inherit;cursor:pointer}.jobopt:hover{background:var(--accent-soft)}.jobopt span.muted{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jobcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;background:var(--panel)}
+@media (max-width:900px){.gnav nav a{padding:8px 11px}.gnav .logo span.t{display:none}}
+.gbody{flex:1;overflow:auto;min-height:0}.gpage{max-width:1240px;margin:0 auto;padding:26px 28px 60px}
+.gbody.onto{display:flex;flex-direction:column;overflow:hidden}
+.onto-head{display:grid;grid-template-columns:1fr minmax(220px,380px) 1fr;align-items:center;gap:20px;padding:16px 28px 12px;flex:none}
+@media (max-width:900px){.onto-head{grid-template-columns:1fr}}
+.onto-head h2{font-size:20px}
+.onto-stage{position:relative;flex:1;min-height:0;display:flex}
+.onto-stage svg.graph{flex:1;min-width:0;width:auto;height:100%;border-radius:0;border:0;border-top:1px solid var(--line);background:var(--bg)}
+.kgstage{position:relative}
+.kgpop{position:absolute;width:380px;max-width:calc(100% - 16px);max-height:72%;overflow:auto;margin:0;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.kgpop{padding-right:40px}.kgpop h3{margin:0 0 4px}.kgpop .btn{white-space:nowrap}.kgpop .x{position:absolute;top:8px;right:8px;padding:2px 8px}
+.gfloat{position:absolute;left:18px;bottom:18px;max-width:440px;max-height:55%;overflow:auto;margin:0;z-index:3}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.prow{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;background:var(--bg)}
+.prow:hover{border-color:var(--accent)}.prow.on{border-color:var(--accent);background:var(--accent-soft)}.prow input{width:auto;margin-top:3px}
+.colgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;padding-top:8px}
+.inh{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px;background:var(--bg)}
+.inh.off{opacity:.5}.inh.off b{text-decoration:line-through}.inh .tog input{width:auto}
+.sm{font-size:12px}.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 6px}
+.list a.li{text-decoration:none;color:inherit}
+.inh a,.sm a{color:var(--accent);text-decoration:none}.inh a:hover,.sm a:hover{text-decoration:underline}
+.hd-about{margin:10px 0;font-size:13px}.hd-about summary{cursor:pointer;color:var(--muted)}
+.usedby{display:flex;flex-wrap:wrap;gap:6px}.usedby .chip{text-decoration:none;padding:3px 10px}.usedby .chip:hover{filter:brightness(1.15)}
+.catlay{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;align-items:start}.catmain{min-width:0}
+.catnav{position:sticky;top:0;display:flex;flex-direction:column;gap:2px}
+.catnav button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:9px 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:14px;cursor:pointer}
+.catnav button:hover{background:var(--panel2);color:var(--text)}.catnav button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}.catnav .n{font-size:12px;opacity:.75}
+@media (max-width:900px){.catlay{grid-template-columns:1fr}.catnav{position:static;flex-direction:row;flex-wrap:wrap}}
+.tagp{position:relative;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:3px 5px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:36px}
+.tagp:focus-within{border-color:var(--accent)}.tagp-in{border:0!important;outline:0!important;flex:1;min-width:130px;background:transparent!important;padding:4px!important}
+.tagp-list{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:30;max-height:230px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.tagp-opt{padding:7px 12px;cursor:pointer;font-size:13.5px}.tagp-opt:hover{background:var(--accent-soft)}
+.onto-body{flex:1;min-height:0;overflow:auto;padding:0 28px 24px}
+.onto-body .kgside{max-height:calc(100vh - 230px)}
+.hd-h{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.hd-rows{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13px;margin:10px 0}
+.hd-rows dt{color:var(--muted)}.hd-rows dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.hd-chips{display:flex;flex-wrap:wrap;gap:4px}.hd-chip{background:var(--panel2);border-radius:99px;padding:1px 8px;font-size:12px}
+.hd-rel{font-size:13px;margin:4px 0}.hd-rn{font-weight:600;color:var(--accent)}
+.hd-table{width:100%;border-collapse:collapse;font-size:12.5px}.hd-table th{text-align:left;color:var(--muted);font-weight:600;padding:4px 6px}.hd-table td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+.adm-row{display:grid;grid-template-columns:minmax(180px,1.1fr) 1fr 1.6fr auto;gap:8px;align-items:center;margin:4px 0}
+@media (max-width:900px){.adm-row{grid-template-columns:1fr}}
+.kgwrap{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+.kgmain{min-width:0}.kgside{position:sticky;top:0;padding:12px;max-height:calc(100vh - 150px);overflow:auto}
+.kgc{display:flex;gap:8px;align-items:center;padding:4px 2px;cursor:pointer;font-size:13.5px}.kgc input{width:auto}
+.kgc i{width:10px;height:10px;border-radius:3px;flex:none}.kgc.zero{opacity:.45}
+@media (max-width:900px){.kgwrap{grid-template-columns:1fr}.kgside{position:static;max-height:none}}
+.mlayout{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start}
+.mcontent{min-width:0}
+.subnav{position:sticky;top:0;display:flex;flex-direction:column;gap:2px;padding-top:2px}
+.subnav a{display:flex;gap:9px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:13.5px}
+.subnav a:hover{background:var(--panel2)}.subnav a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.subnav .cnt{font-size:12px}
+.subnav .grow{white-space:normal;overflow:visible;text-overflow:clip}.num.sm{width:20px;height:20px;font-size:11.5px;margin-top:0}
+.card.sec[id]{scroll-margin-top:8px}
+@media (max-width:900px){.mlayout{grid-template-columns:1fr}.subnav{display:none}}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;margin-top:2px}
+.item{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--bg)}
+details.itm{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--bg)}
+details.itm>summary{cursor:pointer;display:flex;gap:10px;align-items:center;padding:9px 12px;list-style:none}
+details.itm>summary::-webkit-details-marker{display:none}
+.itm-body{padding:6px 14px 14px;border-top:1px solid var(--line)}
+.grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:rot .8s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.rep.running{background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:12px 14px}
+.flash{animation:flash 2s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:3px;background:var(--line)}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.rep{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.drift{font-size:13px;margin:6px 0}
+textarea.mono,input.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.who.Evaluator{background:var(--panel2);color:var(--muted)}
+.who.Response{background:var(--accent-soft);color:var(--accent)}
+.step code{white-space:pre-wrap;max-height:160px;overflow:auto}
+.step .dlab{margin-top:4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.step code.in{max-height:320px;color:var(--text);background:var(--panel2);border-left:3px solid var(--accent);padding:6px 10px;border-radius:6px}
+.sqld summary{cursor:pointer;font-size:12.5px;color:var(--muted);margin-top:10px}
+.answer .md p:first-child{margin-top:0}
+.side{min-height:0}.side a button{margin-left:6px;opacity:.55}.side a:hover button{opacity:1;color:var(--bad)}
+.side-toggle{align-self:flex-end;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 8px;border-radius:6px}.side-toggle:hover{background:var(--panel2);color:var(--text)}
+.side{transition:width .15s}html.sdrag .side{transition:none}html.sdrag{cursor:col-resize;user-select:none}.side.collapsed{width:60px;padding-left:6px;padding-right:6px}.side.collapsed+.side-grip{display:none}
+.side-grip{width:6px;flex:none;margin-left:-3px;cursor:col-resize;z-index:4;background:transparent;transition:background .12s}.side-grip:hover,.side-grip.drag{background:var(--accent)}
+.recent-h{cursor:pointer;user-select:none}.recent-h:hover{color:var(--text)}.recent-h .caret{display:inline-block;width:12px}
+.side.recent-closed #sess-list{display:none}.side #sess-list{max-height:40vh;overflow:auto}.side.collapsed .side-toggle{align-self:center}
+.side.collapsed .nl,.side.collapsed .nav-h,.side.collapsed #sess-list,.side.collapsed .brand>div:not(.avatar){display:none}.side.collapsed .brand{justify-content:center;padding-left:0;padding-right:0}.side.collapsed a{justify-content:center;padding-left:0;padding-right:0}
+.dots span{animation:blink 1.2s infinite;opacity:.2} .dots span:nth-child(2){animation-delay:.2s} .dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:1}} @keyframes fade{from{opacity:0;transform:translateY(3px)}}
+.answer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;animation:fade .3s}
+.answer p{margin:.3em 0 .6em} .answer ul{margin:.3em 0;padding-left:20px}
+pre.sql{background:var(--code);border-radius:8px;padding:10px 12px;overflow:auto;margin:10px 0;line-height:1.5}
+.sqlh{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:10px}
+table.dt{border-collapse:collapse;width:100%;margin:8px 0}
+table.dt th,table.dt td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px}
+table.dt th{color:var(--muted);font-weight:500;background:var(--panel2)}
+.split>*{min-width:0}
+.sdata{overflow:auto;max-height:540px;border:1px solid var(--line);border-radius:10px}
+table.sdt{margin:0;border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+table.sdt th{position:sticky;top:0;z-index:1;white-space:nowrap}
+table.sdt td{white-space:nowrap;max-width:380px;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+table.sdt td.r{text-align:right}
+table.sdt th.i,table.sdt td.i{color:var(--muted);text-align:right;width:1%;font-size:12px}
+.nul{color:var(--muted);font-style:italic;font-size:12px}
+.spager{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.sload .skel{height:14px;border-radius:6px;background:linear-gradient(90deg,var(--panel2),var(--line),var(--panel2));background-size:200% 100%;animation:skel 1.2s infinite;margin:12px 0}
+@keyframes skel{from{background-position:200% 0}to{background-position:-200% 0}}
+#sample-sql{font-size:13px;line-height:1.5;resize:vertical;min-height:70px;margin-top:10px}
+.ground{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.composer{padding:12px 28px 20px}
+.composer #send{flex:none;align-self:flex-end;height:38px;white-space:nowrap;padding:0 18px}
+.composer .box{max-width:1000px;margin:0 auto;display:flex;gap:10px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:var(--shadow)}
+.composer textarea{border:0;outline:0;padding:8px 0;line-height:22px;min-height:38px;resize:none;max-height:140px;background:transparent}
+.composer textarea:focus{outline:0}
+.alert{border-left:4px solid var(--bad);background:var(--bad-soft);padding:10px 14px;border-radius:8px;margin:6px 0 10px}
+
+/* settings */
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+.pagehead.kgh{display:grid;grid-template-columns:1fr minmax(220px,380px) 1fr;align-items:start;gap:20px}
+.kgsearch input{width:100%}
+@media (max-width:900px){.pagehead.kgh{grid-template-columns:1fr}}
+.pagehead h2{font-size:20px} .pagehead p{margin:2px 0 0;color:var(--muted)}
+.split{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+.list{padding:6px}
+.li{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer}
+.li:hover{background:var(--panel2)} .li.on{background:var(--accent-soft)}
+.li .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.t{border-collapse:collapse;width:100%}
+table.t th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line);font-weight:500}
+table.t td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t input,table.t select{padding:5px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:3px 5px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:32px}
+.chips:focus-within{border-color:var(--accent)}
+.chip{display:inline-flex;gap:4px;align-items:center;background:var(--accent-soft);color:var(--accent);padding:1px 4px 1px 8px;border-radius:99px;font-size:12px}
+.chip button{border:0;background:none;padding:0 3px;color:inherit;opacity:.7}
+.chips input{border:0;outline:0!important;flex:1;min-width:70px;padding:3px;background:transparent}
+.valsyn{margin-top:6px;display:grid;grid-template-columns:130px 1fr;gap:6px;align-items:center}
+.tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.tog input{width:auto}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{border:0;background:none;padding:8px 12px;border-bottom:2px solid transparent;color:var(--muted)}
+.tabs button.on{color:var(--accent);border-color:var(--accent);font-weight:600}
+.banner{background:var(--accent-soft);color:var(--accent);padding:10px 14px;border-radius:10px;margin-bottom:16px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;align-items:center}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--text);color:var(--bg);padding:7px 14px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;z-index:60}
+.toast.show{opacity:.92}
+svg.graph{width:100%;height:660px;touch-action:none;cursor:grab;user-select:none;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+svg.graph text{font-family:inherit;fill:var(--text)}
+.gnode{cursor:grab}
+.gnode rect{stroke-width:1.5}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0;color:var(--muted);font-size:12.5px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+@media (max-width:800px){.side,.side-grip{display:none}.split,.grid2{grid-template-columns:1fr}.page,.msgs,.composer,.topbar{padding-left:16px;padding-right:16px}}
+
+/* onboarding (Guide) */
+.onb{flex:1;display:flex;min-height:0}
+.onb-chat{flex:1;display:flex;flex-direction:column;min-width:0}
+.onb-side{width:450px;flex:none;border-left:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;min-height:0}
+.onb-side .tabs{padding:0 14px;margin:0;background:var(--panel)}
+.onb-pane{flex:1;overflow:auto;padding:14px}
+.onb-foot{padding:12px 14px;border-top:1px solid var(--line);background:var(--panel);display:flex;gap:10px;align-items:center}
+.onb-who{font-size:12px;font-weight:600;color:var(--accent);margin:0 0 4px 2px}
+.onb-note{align-self:center;font-size:12.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 14px;max-width:85%}
+.onb-note p{margin:0}
+.onb-tool{display:flex;gap:8px;align-items:baseline;font-size:12.5px;color:var(--muted);padding:2px 0}
+.onb-tool .tk{width:14px;flex:none;text-align:center}.onb-tool .tk.ok{color:var(--ok)}.onb-tool .tk.no{color:var(--warn)}
+.onb-cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;max-height:230px;overflow:auto}
+.onb-col{display:flex;gap:6px;align-items:center;font-size:13px;min-width:0}.onb-col input{width:auto;flex:none}.onb-col span.mono{overflow:hidden;text-overflow:ellipsis}
+.onb-gate{background:var(--warn-soft);color:var(--warn);padding:7px 14px;margin:0 28px;border-radius:8px;font-size:13px;max-width:1000px}
+.onb-pick{max-height:56vh;overflow:auto}
+.onb-pick label.li{cursor:pointer}.onb-pick label.li input{width:auto}
+.onb-ed{width:100%;font-size:13px;padding:5px 8px;margin:2px 0 8px}
+.onb-kv{display:grid;grid-template-columns:96px 1fr;gap:3px 10px;font-size:13px;margin:6px 0}.onb-kv>div:nth-child(odd){color:var(--muted)}
+.onb .composer .btn{white-space:nowrap}
+@media (max-width:1100px){.onb-side{width:380px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast">Saved</div>
+
+<link rel="stylesheet" href="/ui/setup.css">
+<script src="/ui/setup.js"></script>
+<script>
+/* ───────────────────────── state ───────────────────────── */
+let S={agents:[]}, PLAT=null, CAT=null, ONTO=null, MAT=null; const saved={}, savedCat={};
+const LEVEL_KEY='gda-level';
+const MODELS=['claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5','claude-fable-5-1'];
+const ui={recentClosed:(()=>{try{return localStorage.getItem('gda-recent')==='0';}catch(e){return false;}})(),side:(()=>{try{return localStorage.getItem('gda-side')==='1';}catch(e){return false;}})(),kgFull:{},kgSel:{},kgQ:{},admin:(()=>{try{return localStorage.getItem('gda-admin')==='1';}catch(e){return false;}})(),catQ:'',pickQ:'',unreg:[],tbl:{},opsTbl:{},chat:{},sessions:{},busy:false,open:new Set(),evalRes:{},evRunning:new Set(),saveBuf:{},evStart:{},evTimer:null,graph:{cols:false,filters:true,sem:true,ops:true,live:true,labelsO:false,labelsK:false},pos:{},view:{},cur:null,sel:null};
+ui.level=(()=>{ try{ const v=+localStorage.getItem(LEVEL_KEY); return v>=1&&v<=5?v:5; }catch(e){ return 5; } })();
+try{ const sw=+localStorage.getItem('gda-side-w'); if(sw>=200&&sw<=520) document.documentElement.style.setProperty('--side-w',sw+'px'); }catch(_){}
+const agentById=id=>S.agents.find(a=>a.id===id);
+const idx=id=>S.agents.findIndex(a=>a.id===id);
+async function api(url,opt={}){ const o={...opt}; o.headers={...(o.headers||{})}; if(o.body&&typeof o.body!=='string') o.body=JSON.stringify(o.body); if(o.body&&!o.headers['Content-Type']) o.headers['Content-Type']='application/json';
+  if(ui.admin) o.headers['X-Admin']='1';
+  const r=await fetch(url,o); if(!r.ok){ let m=url+' → '+r.status; try{ const d=await r.json(); m=(d.detail&&(d.detail.errors?d.detail.errors.join('; '):d.detail))||m; }catch(e){} throw new Error(m); } return r.json(); }
+let saveT;
+function persist(){ clearTimeout(saveT); saveT=setTimeout(()=>{ flush(); flushCat(); },350); toast('Saving…'); }
+async function flush(){ clearTimeout(saveT); let n=0;
+  for(const a of S.agents){ const j=JSON.stringify(a); if(saved[a.id]===j) continue; saved[a.id]=j;
+    try{ await api('/api/agents/'+a.id,{method:'PUT',body:j,headers:{'Content-Type':'application/json'}}); n++; }catch(e){ saved[a.id]=null; toast('Save failed'); } }
+  if(n) toast('Saved'); }
+async function flushCat(){ if(!CAT||!ui.admin) return; let n=0;
+  for(const [name,t] of Object.entries(CAT.tables)){ const j=JSON.stringify(t), k='t:'+name; if(savedCat[k]===j) continue; savedCat[k]=j;
+    try{ await api('/api/catalog/tables/'+name,{method:'PUT',body:j}); n++; }catch(e){ savedCat[k]=null; toast('Catalog save failed: '+e.message); } }
+  for(const part of ['joins','measures','glossary','domains','knowledge','incidents']){ const j=JSON.stringify(CAT[part]), k='p:'+part; if(savedCat[k]===j) continue; savedCat[k]=j;
+    try{ await api('/api/catalog/'+part,{method:'PUT',body:j}); n++; }catch(e){ savedCat[k]=null; toast('Catalog save failed: '+e.message); } }
+  if(n) toast('Catalog saved'); }
+const flushAll=async()=>{ await flush(); await flushCat(); };
+async function loadCat(){ CAT=await api('/api/catalog');
+  Object.values(CAT.tables).forEach(t=>{ t.grain=t.grain||[]; t.built_from=t.built_from||[]; t.domains=t.domains||[]; t.defining_sql=t.defining_sql||''; });
+  ['domains','knowledge','incidents'].forEach(p=>{ CAT[p]=CAT[p]||[]; });
+  Object.entries(CAT.tables).forEach(([n,t])=>savedCat['t:'+n]=JSON.stringify(t)); ['joins','measures','glossary','domains','knowledge','incidents'].forEach(p=>savedCat['p:'+p]=JSON.stringify(CAT[p])); }
+async function loadAgents(){ S.agents=await api('/api/agents'); S.agents.forEach(a=>saved[a.id]=JSON.stringify(a)); }
+async function loadMat(){ try{ MAT=await api('/api/maturity'); }catch(e){ MAT=null; } }
+async function loadPlat(){ try{ PLAT=await api('/api/platform'); }catch(e){ PLAT=null; } }
+
+/* ───────────────────────── helpers ───────────────────────── */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const $=(s,r=document)=>r.querySelector(s);
+let toastT;
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),900); }
+function getP(obj,path){ return path.split('.').reduce((o,k)=>o?.[k],obj); }
+function setP(obj,path,val){ const ks=path.split('.'); const last=ks.pop(); const o=ks.reduce((o,k)=>o[k],obj); o[last]=val; }
+const initials=n=>n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const avatar=a=>`<div class="avatar" style="background:${a.color}">${esc(initials(a.name))}</div>`;
+const engBadge=t=>{ const c=(CAT.connections||{})[t.connection]; return c?`<span class="badge" title="Connection: ${esc(c.name)}">${esc(c.engine)}</span>`:''; };
+
+function chips(path,arr,ph='add…',ro=false){
+  return `<div class="chips" data-chips="${path}">${arr.map((c,i)=>`<span class="chip">${esc(c)}${ro?'':`<button data-act="chip-del" data-i="${i}" title="remove">×</button>`}</span>`).join('')}${ro?'':`<input placeholder="${ph}">`}</div>`;
+}
+const input=(path,val,extra='')=>`<input data-b="${path}" value="${esc(val)}" ${extra}>`;
+const area=(path,val,rows=3,extra='')=>`<textarea data-b="${path}" rows="${rows}" ${extra}>${esc(val)}</textarea>`;
+const toggle=(path,val,label)=>`<label class="tog"><input type="checkbox" data-b="${path}" ${val?'checked':''}> ${label||''}</label>`;
+const selKV=(path,val,opts)=>`<select data-b="${path}">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===val?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+const CRO=()=>ui.admin?'':' disabled';
+const cinput=(p,v,x='')=>input(p,v,x+CRO());
+const carea=(p,v,r=3,x='')=>area(p,v,r,x+CRO());
+const csel=(p,v,o)=>sel(p,v,o).replace('<select ','<select'+CRO()+' ');
+const ctog=(p,v,l)=>toggle(p,v,l).replace('<input type="checkbox"','<input type="checkbox"'+CRO());
+const cchips=(p,a,ph)=>chips(p,a,ph,!ui.admin);
+const TAGOPTS={};
+const tagpick=(path,selected,options,ph)=>{ TAGOPTS[path]=options; const lab=Object.fromEntries(options.map(o=>[o[0],o[1]])), ed=!(String(path).startsWith('cat.')&&!ui.admin);
+  return `<div class="tagp" data-tagp="${esc(path)}">${selected.map((v,i)=>`<span class="chip">${esc(lab[v]||v)}${ed?`<button class="tagp-x" data-path="${esc(path)}" data-i="${i}" title="remove">×</button>`:''}</span>`).join('')}${ed?`<input class="tagp-in" placeholder="${esc(ph||'search…')}" autocomplete="off"><div class="tagp-list" hidden></div>`:''}</div>`; };
+const tableOpts=(except)=>Object.keys(CAT.tables).filter(n=>n!==except).map(n=>[n,n]);
+function tagList(T){ const box=T.closest('.tagp'), path=box.dataset.tagp, sel=getP(root(),path)||[], q=T.value.toLowerCase();
+  const m=(TAGOPTS[path]||[]).filter(o=>!sel.includes(o[0])&&(!q||String(o[1]).toLowerCase().includes(q))).slice(0,10), l=box.querySelector('.tagp-list');
+  l.innerHTML=m.map(o=>`<div class="tagp-opt" data-val="${esc(o[0])}">${esc(o[1])}</div>`).join('')||'<div class="muted sm" style="padding:7px 12px">No match</div>'; l.hidden=false; }
+function tagAdd(path,val){ if(needAdmin(path)) return; let arr=getP(root(),path); if(!Array.isArray(arr)){ setP(root(),path,[]); arr=getP(root(),path); }
+  if(!arr.includes(val)) arr.push(val); persist(); render(); setTimeout(()=>{ const i=document.querySelector(`.tagp[data-tagp="${CSS.escape(path)}"] .tagp-in`); if(i) i.focus(); },0); }
+document.addEventListener('input',e=>{ const T=e.target; if(T.classList&&T.classList.contains('tagp-in')) tagList(T);
+  if(T.id==='kg-q'){ const rr=route(), ga=rr.page==='home'?{id:'__onto'}:agentById(rr.id); if(ga){ ui.kgQ[ga.id]=T.value; clearTimeout(ui.kgT); ui.kgT=setTimeout(()=>drawKg(ga),180); } } });
+document.addEventListener('focusin',e=>{ const T=e.target; if(T.classList&&T.classList.contains('tagp-in')) tagList(T); });
+document.addEventListener('focusout',e=>{ const T=e.target; if(T.classList&&T.classList.contains('tagp-in')) setTimeout(()=>{ const l=T.parentElement&&T.parentElement.querySelector('.tagp-list'); if(l) l.hidden=true; },180); });
+document.addEventListener('keydown',e=>{ const T=e.target; if(T.classList&&T.classList.contains('tagp-in')&&e.key==='Enter'){ e.preventDefault(); const f=T.parentElement.querySelector('.tagp-opt'); if(f) tagAdd(T.parentElement.dataset.tagp,f.dataset.val); } });
+document.addEventListener('mousedown',e=>{ const o=e.target.closest&&e.target.closest('.tagp-opt'); if(o){ e.preventDefault(); tagAdd(o.closest('.tagp').dataset.tagp,o.dataset.val); } },true);
+document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('.tagp-x'); if(x){ if(needAdmin(x.dataset.path)) return; const arr=getP(root(),x.dataset.path); if(Array.isArray(arr)){ arr.splice(+x.dataset.i,1); persist(); render(); } } });
+const sel=(path,val,opts)=>`<select data-b="${path}">${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+
+/* ───────────────────────── router + shell ───────────────────────── */
+function route(){ const h=location.hash.replace(/^#\/?/,'').split('/');
+  if(h[0]==='a'&&agentById(h[1])) return {page:h[2]||'chat',id:h[1],tab:h[3]};
+  if(h[0]==='agents') return {page:'agents'};
+  if(h[0]==='connections') return {page:'connections'};
+  if(h[0]==='admin') return {page:'admin'};
+  if(h[0]==='setup') return {page:'setup',run:h[1]||null};
+  if(h[0]==='catalog') return {page:'catalog',sec:h[1]||'tables',table:h[2]||null,sub:h[3]||'overview'};
+  return {page:'home'}; }
+window.addEventListener('hashchange',render);
+
+const TABS=[['general','General','⚙'],['tables','Tables','▦'],['joins','Joins','⋈'],['glossary','Glossary','Aa'],['metrics','Metrics','Σ'],['dataops','Data Ops','♡'],['tools','Tools','⚒'],['evals','Evals','✓'],['kg','Context graph','⬡'],['feedbacks','Feedbacks','★']];
+
+function topnav(active){
+  const a=(k,h,t)=>`<a href="${h}" class="${active===k?'on':''}">${t}</a>`;
+  return `<header class="gnav"><a class="logo" href="#/"><span class="mark">G</span><span class="t">Grounded Data Agent</span></a>
+   <nav>${a('home','#/','Ontology')}${a('conn','#/connections','Connections')}${a('catalog','#/catalog','Catalog')}${a('agents','#/agents','Agents')}${a('setup','#/setup','Setup using AI Agent')}</nav>
+   <div class="gnav-r"><a class="alink ${active==='admin'?'on':''}" href="#/admin">Admin</a><label class="adm ${ui.admin?'on':''}" title="Admins can change labels, edit the catalog and save connections"><input type="checkbox" id="adm" ${ui.admin?'checked':''}> <span>Admin mode</span></label></div></header>`;
+}
+
+function render(){
+  const r=route(); const app=$('#app');
+  if(!CAT){ app.innerHTML='<div style="padding:40px" class="muted">Loading…</div>'; return; }
+  if(r.page==='home'){ app.innerHTML=`<div class="gshell">${ontologyView()}</div>`; initOntologyPage(); return; }
+  if(r.page==='agents'){ app.innerHTML=`<div class="gshell">${agentsView()}</div>`; return; }
+  if(r.page==='admin'){ app.innerHTML=`<div class="gshell">${adminView()}</div>`; initAdminPage(); return; }
+  if(r.page==='setup'){ app.innerHTML=`<div class="gshell">${topnav('setup')}<div id="su-root"></div></div>`; if(window.SETUP) SETUP.mount(r.run); else $('#su-root').innerHTML='<div class="alert" style="margin:24px"><b>The server is running older code.</b> Restart it (Ctrl+C, then scripts/run.sh) so it serves the Setup page, then reload.</div>'; return; }
+  if(r.page==='connections'){ onbConnections(); return; }
+  if(r.page==='catalog'){ app.innerHTML=`<div class="gshell">${catalogView(r)}</div>`; initCatalogPage(r); return; }
+  const a=agentById(r.id);
+  const nav=`<a href="#/a/${a.id}/chat" title="Chat" class="${r.page==='chat'?'on':''}"><span style="width:16px;text-align:center">💬</span> <span class="nl">Chat</span></a><div class="nav-h">Agent setup</div>`+
+    TABS.map(t=>`<a href="#/a/${a.id}/settings/${t[0]}" title="${t[1]}" class="${r.page==='settings'&&(r.tab||'general')===t[0]?'on':''}"><span style="width:16px;text-align:center">${t[2]}</span> <span class="nl">${t[1]}</span></a>`).join('');
+  const body = r.page==='chat'?chatView(a): settingsView(a,r.tab||'general');
+  app.innerHTML=`<div class="gshell">${topnav('agents')}<div class="shell"><aside class="side ${ui.side?'collapsed':''} ${ui.recentClosed?'recent-closed':''}" id="side">
+    <button type="button" class="side-toggle" data-do="side-toggle" title="Collapse or expand this menu" aria-label="Collapse or expand this menu">${ui.side?'»':'«'}</button>
+    <div class="brand">${avatar(a)}<div style="min-width:0"><div id="side-name" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</div><div class="muted" style="font-size:12px">${esc(a.model)}</div></div></div>${nav}<div class="nav-h recent-h" id="recent-h" data-do="recent-toggle" title="Show or hide recent chats"><span class="caret">${ui.recentClosed?'▸':'▾'}</span>Recent chats</div><div id="sess-list"></div>
+    </aside><div class="side-grip" id="side-grip" title="Drag to change the width of this menu"></div>
+    <div class="main">${body}</div></div></div>`;
+  loadSessions(a.id);
+  if(r.page==='chat') afterChat(a);
+  if(r.page==='settings'&&r.tab==='kg') initGraph(a,'kg');
+  if(r.page==='settings'&&r.tab==='evals') loadEvals(a.id);
+  if(r.page==='settings'&&r.tab==='feedbacks') loadFeedbacks(a.id);
+  if(r.page==='settings'&&r.tab==='dataops') loadAgentDataOps(a.id);
+  if(r.page==='settings'&&r.tab==='metrics') initSubnav();
+}
+
+/* counts derived from the catalog + the agent's own choices */
+function inheritedOf(a){
+  const sel=a.tables.filter(n=>CAT.tables[n]), S_=new Set(sel);
+  return {tables:sel.map(n=>CAT.tables[n]),
+    filters:sel.flatMap(n=>CAT.tables[n].filters.map(f=>({t:n,f}))),
+    measures:CAT.measures.filter(m=>(m.tables||[]).every(t=>S_.has(t))), joins:CAT.joins.filter(j=>S_.has(j.from)&&S_.has(j.to)),
+    glossary:CAT.glossary.filter(g=>(g.tables||[]).some(t=>S_.has(t)))};
+}
+const isOff=(a,kind,id)=>((a.disabled||{})[kind]||[]).includes(id);
+function agentCounts(a){ const I=inheritedOf(a), ex=a.extras||{};
+  return {tables:a.tables.length, measures:I.measures.filter(m=>!isOff(a,'measures',m.id)).length+(ex.measures||[]).length, terms:I.glossary.filter(g=>!isOff(a,'glossary',g.id)).length+(ex.glossary||[]).length, joins:I.joins.filter(j=>!isOff(a,'joins',j.id)).length+(ex.joins||[]).length}; }
+const usedBy=name=>S.agents.filter(a=>(a.tables||[]).includes(name));
+
+/* ───────────────────────── agents page ───────────────────────── */
+function agentsView(){
+  return `${topnav('agents')}<div class="gbody"><div class="gpage"><div class="pagehead"><div><h2>Agents</h2><p>Each agent selects tables from the catalog and adds its own instructions. Everything tied to those tables comes along.</p></div><button class="btn primary" data-act="new-agent">New agent</button></div>
+  <div class="agents">${S.agents.map(a=>{ const c=agentCounts(a); return `<div class="card acard" data-act="open-agent" data-id="${a.id}">
+    <button class="btn sm danger del" data-act="del-agent" data-id="${a.id}">Delete</button>
+    <div class="row">${avatar(a)}<div><h3>${esc(a.name)}</h3><div class="muted" style="font-size:12px">${esc(a.model)} · ${esc(a.source)}</div></div></div>
+    <p>${esc(a.desc)||'<i>No description</i>'}</p>
+    <div class="stats"><span class="badge">${c.tables} tables</span><span class="badge">${c.measures} measures</span><span class="badge">${c.terms} terms</span><span class="badge">${c.joins} joins</span></div></div>`; }).join('')}
+   <div class="card acard newcard" data-act="new-agent"><div style="text-align:center"><div style="font-size:26px">＋</div>Create agent</div></div></div></div></div>`;
+}
+function modal(html){ const d=document.createElement('div'); d.className='scrim'; d.id='modal'; d.innerHTML=`<div class="card modal">${html}</div>`; d.addEventListener('click',e=>{if(e.target===d)d.remove();}); document.body.appendChild(d); const f=$('input',d); f&&f.focus(); }
+const closeModal=()=>$('#modal')?.remove();
+
+/* ───────────────────────── ontology page (home): read-only, same view as the context graph ───────────────────────── */
+function ontologyView(){
+  return `${topnav('home')}<div class="gbody onto"><div class="onto-head"><div><h2>Ontology for Data Agent</h2></div>
+   ${kgSearch({id:'__onto'})}<div class="row wrap-r" style="justify-self:end"><a class="btn" href="/api/ontology.cypher" download>Download openCypher</a></div></div>
+   <div class="onto-body">${graphTab({id:'__onto'},'ontology')}</div></div>`;
+}
+async function initOntologyPage(){
+  const a={id:'__onto'};
+  try{ ONTO=await api('/api/ontology'); }catch(e){ const b=$('#gbanner'); b&&(b.innerHTML=`<div class="banner">Could not load the ontology: ${esc(e.message)}</div>`); return; }
+  const m=JSON.parse(JSON.stringify(ONTO.graph)); decorate(m.nodes); const ix=Object.fromEntries(m.nodes.map(n=>[n.id,n])); m.edges=m.edges.map(e=>({...e,f:ix[e.f],t:ix[e.t]})).filter(e=>e.f&&e.t);
+  ui.kgFull.__onto={m,classes:ONTO.schema.classes.map(c=>({id:c.id,name:c.name,group:c.group}))};
+  if(!ui.kgSel.__onto) ui.kgSel.__onto=new Set(ONTO.schema.classes.map(c=>c.id));
+  const b=$('#gfoot'); if(b) b.innerHTML=`<div class="banner" style="margin-top:10px">${ONTO.schema.classes.length} entities · ${ONTO.schema.relations.length} relationship types · schema version ${ONTO.schema.version}</div>`;
+  renderKgClasses(a); drawKg(a);
+}
+
+/* ───────────────────────── readable details for any node or edge (no JSON) ───────────────────────── */
+const CID={TABLE:'cls.table',COLUMN:'cls.column',FILTER:'cls.filter',METRIC:'cls.metric',GLOSSARY_TERM:'cls.glossary_term',SAMPLE_QUERY:'cls.sample_query',JOB:'cls.job',DATA_OPS:'cls.data_ops'};
+const CARDW={'1':'exactly one','0..1':'at most one','1..*':'one or more','0..*':'any number of'};
+const schemaCls=id=>ONTO&&ONTO.schema.classes.find(c=>c.id===id);
+const schemaRel=id=>ONTO&&ONTO.schema.relations.find(r=>r.id===id);
+const humanize=k=>String(k).replace(/([A-Z])/g,' $1').replace(/[_-]/g,' ').replace(/^./,c=>c.toUpperCase());
+const typeWords=a=>({string:'text',text:'long text',int:'whole number',bool:'yes or no',datetime:'date and time','list<string>':'list of text',json:'structured text'}[a.type]||(a.type==='enum'?'one of: '+a.values.join(', '):a.type));
+function valHtml(a,v){
+  if(v===null||v===undefined||v===''||(Array.isArray(v)&&!v.length)) return '';
+  if(typeof v==='boolean') return v?'Yes':'No';
+  if(Array.isArray(v)) return `<span class="hd-chips">${v.map(x=>`<span class="hd-chip">${esc(String(x))}</span>`).join('')}</span>`;
+  if(typeof v==='object') return Object.entries(v).map(([k,x])=>`<div><b>${esc(k)}</b>: ${esc(Array.isArray(x)?x.join(', '):String(x))}</div>`).join('');
+  const s=String(v); if((a&&['sql','definingSql','formula','clause'].includes(a.key))||(s.length>90&&/\n|SELECT|\bFROM\b/.test(s))) return `<pre class="sql"><code>${esc(s)}</code></pre>`;
+  return esc(s);
+}
+function rowsHtml(attrs,props){
+  const known=new Set(attrs.map(a=>a.key));
+  const rows=attrs.filter(a=>a.key in props).map(a=>[a.name,valHtml(a,props[a.key])]).concat(Object.keys(props).filter(k=>!known.has(k)).map(k=>[humanize(k),valHtml(null,props[k])])).filter(r=>r[1]!=='');
+  return rows.length?`<dl class="hd-rows">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>`:'';
+}
+const cardLine=(f,t,o,i)=>f===t?`A <b>${esc(f)}</b> can be linked to ${CARDW[o]} other <b>${esc(t)}</b>, and from ${CARDW[i]} other <b>${esc(f)}</b>.`:`Each <b>${esc(f)}</b> has ${CARDW[o]} <b>${esc(t)}</b>. Each <b>${esc(t)}</b> has ${CARDW[i]} <b>${esc(f)}</b>.`;
+function attrTable(attrs){
+  if(!attrs||!attrs.length) return '<div class="muted sm">No attributes.</div>';
+  return `<table class="hd-table"><tr><th>Attribute</th><th>Kind of value</th><th></th></tr>${attrs.map(a=>`<tr><td><b>${esc(a.name)}</b>${a.description?`<div class="muted sm">${esc(a.description)}</div>`:''}</td><td>${esc(typeWords(a))}</td><td>${a.card[0]==='1'?'<span class="badge">required</span>':''}${a.card.endsWith('*')&&a.type!=='list<string>'?'<span class="badge">many</span>':''}</td></tr>`).join('')}</table>`;
+}
+function groupedRels(edges,self,dir,kind){
+  const g={};
+  edges.forEach(e=>{ const o=dir==='out'?e.t:e.f; const k=e.rel_name+'|'+o.class_name; (g[k]=g[k]||{rel:e.rel_name,cls:o.class_name,names:[],e:[]}); g[k].names.push(o.label+(kind==='kg'&&e.label?` (${e.label})`:'')); g[k].e.push(e); });
+  return Object.values(g).sort((a,b)=>b.names.length-a.names.length).map(x=>{
+    const shown=x.names.slice(0,6).map(esc).join(', ')+(x.names.length>6?` and ${x.names.length-6} more`:'');
+    return dir==='out'?`<div class="hd-rel"><span class="hd-rn">${esc(x.rel)}</span> → ${esc(x.cls)}${x.names.length>1?` ×${x.names.length}`:''}: ${shown}</div>`:`<div class="hd-rel">${esc(x.cls)}${x.names.length>1?` ×${x.names.length}`:''}: ${shown} → <span class="hd-rn">${esc(x.rel)}</span> → this</div>`; }).join('');
+}
+function nodeHtml(n,m,kind){
+  const c=schemaCls(n.cls), out=m.edges.filter(e=>e.f===n), inn=m.edges.filter(e=>e.t===n);
+  const head=`<div class="row" style="justify-content:space-between"><div><h3>${esc(n.label)}</h3><div class="sub" style="margin:0"><span class="badge" style="background:${n.color}22;color:${n.color}">${esc(n.class_name||n.cls)}</span> ${kind==='kg'?esc(n.sub):''}</div></div></div>`;
+  if(kind==='ontology'){
+    const attrs=(n.props.attributes||[]);
+    const rel=(e,dir)=>{ const o=dir==='out'?e.t:e.f; return `<div class="hd-rel">${dir==='out'?`<span class="hd-rn">${esc(e.rel_name)}</span> → <b>${esc(o.label)}</b>`:`<b>${esc(o.label)}</b> → <span class="hd-rn">${esc(e.rel_name)}</span> → this`}<div class="muted sm">${dir==='out'?cardLine(n.label,o.label,e.props.out,e.props.in):cardLine(o.label,n.label,e.props.out,e.props.in)}</div></div>`; };
+    return `${head}<div style="margin:8px 0">${esc(n.props.description||'')}</div>${n.props.standard?`<div class="muted sm" style="margin-bottom:8px">Follows: ${esc(n.props.standard)}</div>`:''}<h4 class="hd-h">Attributes</h4>${attrTable(attrs)}
+      <h4 class="hd-h">Outgoing relationships</h4>${out.length?out.map(e=>rel(e,'out')).join(''):'<div class="muted sm">None.</div>'}<h4 class="hd-h">Incoming relationships</h4>${inn.length?inn.map(e=>rel(e,'in')).join(''):'<div class="muted sm">None.</div>'}`;
+  }
+  const rows=rowsHtml(c?c.attributes:[],n.props||{});
+  const about=c?`<details class="hd-about"><summary>About this kind of thing: ${esc(c.name)}</summary><div style="margin:6px 0">${esc(c.description||'')}</div>${c.standard?`<div class="muted sm" style="margin-bottom:8px">Follows: ${esc(c.standard)}</div>`:''}${attrTable(c.attributes)}</details>`:'';
+  return `${head}${rows||''}${about}<h4 class="hd-h">Outgoing</h4>${out.length?groupedRels(out,n,'out',kind):'<div class="muted sm">None.</div>'}<h4 class="hd-h">Incoming</h4>${inn.length?groupedRels(inn,n,'in',kind):'<div class="muted sm">None.</div>'}`;
+}
+function edgeHtml(e,m,kind){
+  const r=schemaRel(e.rel), pair=r&&r.pairs.find(p=>p.from===e.f.cls&&p.to===e.t.cls), fname=e.f.class_name||e.f.cls, tname=e.t.class_name||e.t.cls;
+  const head=`<h3>${esc(e.rel_name)}</h3><div class="sub" style="margin:0">${esc(e.f.label)} → ${esc(e.t.label)}</div>`;
+  const desc=r&&r.description?`<div style="margin:8px 0">${esc(r.description)}</div>`:'';
+  if(kind==='ontology'){
+    const attrs=(e.props.attributes||[]);
+    return `${head}${desc}<div class="muted sm" style="margin-bottom:8px">${cardLine(e.f.label,e.t.label,e.props.out,e.props.in)}${e.props.symmetric?' It works the same in both directions.':''}</div><h4 class="hd-h">Attributes of the relationship</h4>${attrTable(attrs)}`;
+  }
+  return `${head}${desc}${pair?`<div class="muted sm" style="margin-bottom:8px">${cardLine(fname,tname,pair.out,pair.in)}</div>`:''}${e.label?`<dl class="hd-rows"><dt>Label</dt><dd>${esc(e.label)}</dd></dl>`:''}${rowsHtml(r?r.attributes:[],e.props||{})}`;
+}
+
+/* ───────────────────────── admin page: labels and descriptions (structure changes by pull request) ───────────────────────── */
+function adminView(){
+  return `${topnav('admin')}<div class="gbody"><div class="gpage"><h2>Admin</h2>
+   <div class="muted" style="margin-bottom:14px">Change what people read: the label and the description of every entity, attribute and relationship. Each one has a permanent ID, so renaming never changes a graph and nothing is rebuilt. Adding or removing an entity, attribute or relationship is a code change made by pull request.</div>
+   ${ui.admin?'<div id="adm-root"><div class="muted">Loading…</div></div>':'<div class="banner">Turn on <b>Admin mode</b> (top right) to change labels.</div>'}</div></div>`;
+}
+async function initAdminPage(){
+  const root=$('#adm-root'); if(!root) return;
+  let d; try{ d=await api('/api/admin/labels'); }catch(e){ root.innerHTML=`<div class="alert">${esc(e.message)}</div>`; return; }
+  ui.adm={items:d.items,problems:d.lock_problems,q:(ui.adm&&ui.adm.q)||''}; drawAdmin();
+}
+function drawAdmin(){
+  const root=$('#adm-root'); if(!root||!ui.adm) return;
+  const q=ui.adm.q.toLowerCase(), all=ui.adm.items, kinds=[['entity','Entities'],['attribute','Attributes'],['relationship','Relationships'],['relationship attribute','Relationship attributes']];
+  const hit=i=>!q||[i.id,i.label,i.default_label,i.owner].some(x=>String(x||'').toLowerCase().includes(q));
+  const row=i=>`<div class="adm-row" data-id="${esc(i.id)}"><div class="adm-id mono">${esc(i.id)}${i.owner?`<div class="muted sm">${esc(i.owner)}</div>`:''}</div>
+     <input class="adm-l" placeholder="${esc(i.default_label)}" value="${esc(i.label===i.default_label?'':i.label)}" maxlength="80" title="Label (empty means the default: ${esc(i.default_label)})">
+     <input class="adm-d" placeholder="${esc(i.default_description||'Description')}" value="${esc(i.description===i.default_description?'':i.description)}" maxlength="600" title="Description (empty means the default)">
+     <span class="row" style="gap:6px"><button class="btn sm primary" data-act="adm-save" data-id="${esc(i.id)}">Save</button><button class="btn sm" data-act="adm-reset" data-id="${esc(i.id)}" ${(i.label!==i.default_label||i.description!==i.default_description)?'':'disabled'}>Reset</button></span></div>`;
+  root.innerHTML=`${ui.adm.problems.length?`<div class="alert" style="margin-bottom:12px"><b>The ID lock needs attention:</b> ${ui.adm.problems.map(esc).join(' · ')}</div>`:`<div class="banner" style="margin-bottom:12px;background:var(--ok-soft);color:var(--ok)">✓ Every ID is accounted for in the lock. No ID has been removed or changed.</div>`}
+   <input id="adm-q" placeholder="Filter by ID or label" value="${esc(ui.adm.q)}" style="max-width:340px;margin-bottom:12px">
+   ${kinds.map(k=>{ const rs=all.filter(i=>i.kind===k[0]&&hit(i)); return rs.length?`<h3 style="margin:18px 0 6px">${k[1]} <span class="muted sm">${rs.length}</span></h3>${rs.map(row).join('')}`:''; }).join('')||'<div class="muted">Nothing matches.</div>'}`;
+  const f=$('#adm-q'); if(f){ f.oninput=()=>{ const p=f.selectionStart; ui.adm.q=f.value; drawAdmin(); const g=$('#adm-q'); g.focus(); g.setSelectionRange(p,p); }; }
+}
+async function admSave(id,reset){
+  const row=document.querySelector(`.adm-row[data-id="${CSS.escape(id)}"]`); if(!row) return;
+  try{
+    if(reset) await api('/api/admin/labels/'+id,{method:'DELETE'});
+    else await api('/api/admin/labels/'+id,{method:'PUT',body:{label:row.querySelector('.adm-l').value,description:row.querySelector('.adm-d').value}});
+    toast(reset?'Back to the default':'Saved'); await initAdminPage();
+  }catch(e){ toast(e.message); }
+}
+
+/* ───────────────────────── catalog page ───────────────────────── */
+const CSECS=[['tables','Tables'],['joins','Joins'],['measures','Measures'],['glossary','Glossary'],['jobs','Jobs'],['domains','Domains'],['knowledge','Knowledge'],['incidents','Incidents']];
+const addBtn=(path,tpl,label='Add')=>`<button class="btn primary sm" data-act="add" data-path="${path}" data-tpl="${tpl}" ${ui.admin?'':'disabled'}>${label}</button>`;
+const delBtn=(path,i)=>`<button class="btn sm ghost danger" data-act="del" data-path="${path}" data-i="${i}" ${ui.admin?'':'disabled'}>✕</button>`;
+function catalogView(r){
+  const ro=ui.admin?'':'<div class="banner" style="margin-bottom:14px">View only. Turn on <b>Admin mode</b> (top right) to edit the catalog.</div>';
+  const count={tables:Object.keys(CAT.tables).length,joins:CAT.joins.length,measures:CAT.measures.length,glossary:CAT.glossary.length,jobs:(((CAT.dataops||{}).jobs)||[]).length,domains:CAT.domains.length,knowledge:CAT.knowledge.length,incidents:CAT.incidents.length};
+  const nav=`<nav class="catnav">${CSECS.map(s=>`<button class="${r.sec===s[0]?'on':''}" data-act="cat-sec" data-sec="${s[0]}"><span>${s[1]}</span><span class="n">${count[s[0]]}</span></button>`).join('')}</nav>`;
+  const body={tables:catTables,joins:catJoins,measures:catMeasures,glossary:catGlossary,jobs:catJobs,domains:catDomains,knowledge:catKnowledge,incidents:catIncidents}[r.sec]||catTables;
+  return `${topnav('catalog')}<div class="gbody"><div class="gpage" style="max-width:1440px"><div class="pagehead"><div><h2>Catalog</h2><p>Everything tied to a table, defined once. Agents select tables and inherit it all.</p></div></div>${ro}<div class="catlay">${nav}<div class="catmain">${body(r)}</div></div></div></div>`;
+}
+function unregHtml(){ const u=ui.unreg||[]; if(!u.length) return '';
+  return `<div class="card list" style="margin-top:12px"><div class="muted" style="padding:8px 10px;font-size:12px">In the database, not in the catalog</div>${u.map(x=>`<div class="li"><span class="n mono">${esc(x.name)}</span><button class="btn sm" data-act="cat-register" data-name="${esc(x.name)}" ${ui.admin?'':'disabled'}>Register</button></div>`).join('')}</div>`; }
+async function initCatalogPage(r){ if(r.sec==='tables'){ const nm=r.table&&CAT.tables[r.table]?r.table:Object.keys(CAT.tables)[0]; if(nm) sampleEnsure(nm); }
+  if(ui.focusId){ const el=$('#'+ui.focusId); ui.focusId=null; if(el){ el.scrollIntoView({block:'center'}); el.classList.add('flash'); } }
+}
+function catList(sel){
+  const q=(ui.catQ||'').toLowerCase();
+  return Object.keys(CAT.tables).filter(n=>!q||n.includes(q)||(CAT.tables[n].entity||'').toLowerCase().includes(q)).map(n=>{ const t=CAT.tables[n];
+    return `<a class="li ${n===sel?'on':''}" href="#/catalog/tables/${n}"><span class="n mono">${esc(n)}</span>${engBadge(t)}</a>`; }).join('')||'<div class="muted" style="padding:10px">No match.</div>';
+}
+function catTables(r){
+  const names=Object.keys(CAT.tables), sel=r.table&&CAT.tables[r.table]?r.table:names[0];
+  return `<div class="split"><div><div class="card list"><div style="padding:6px 6px 0"><button class="btn primary sm" style="width:100%;justify-content:center" data-onb="cat-add" ${ui.admin?'':'disabled title="Turn on Admin mode to add tables"'}>＋ Add tables</button></div><div style="padding:6px"><input id="ctab-q" placeholder="Search tables" value="${esc(ui.catQ||'')}"></div><div id="ctab-list">${catList(sel)}</div></div></div><div>${tableDetail(sel,r.sub||'overview')}</div></div>`;
+}
+/* ── sample data for a table: starts loading in the background when the table page opens; read-only; 50 rows a page, 500 at most ── */
+const CS={}, SPAGE=50;
+function sampleDefault(name){ const t=CAT.tables[name]||{}, eng=((CAT.connections||{})[t.connection]||{}).engine, f=t.fqn||name, q=x=>'"'+x.replace(/"/g,'""')+'"';
+  const ref=(eng==='postgres'&&f.includes('.'))?q(f.slice(0,f.indexOf('.')))+'.'+q(f.slice(f.indexOf('.')+1)):q(f); return `SELECT * FROM ${ref} LIMIT 100`; }
+function sampleState(name){ return CS[name]||(CS[name]={sql:sampleDefault(name),state:'idle',page:0,seq:0}); }
+function sampleEnsure(name){ if(!CAT.tables[name]) return; if(sampleState(name).state==='idle') sampleRun(name,true); }
+const sampleShown=name=>{ const o=$('#sample-out'); return !!o&&o.dataset.t===name; };
+async function sampleRun(name,useDefault){
+  const s=sampleState(name); const ta=$('#sample-sql');
+  if(useDefault){ s.sql=sampleDefault(name); if(ta&&sampleShown(name)) ta.value=s.sql; } else if(ta&&sampleShown(name)) s.sql=ta.value;
+  const my=++s.seq; s.state='loading'; s.err=null; s.page=0; sampleOut(name);
+  const body={sql:s.sql.trim()===sampleDefault(name)?null:s.sql};
+  try{ const res=await api(`/api/catalog/tables/${encodeURIComponent(name)}/query`,{method:'POST',body}); if(s.seq!==my) return; s.res=res; s.state='ok'; }
+  catch(e){ if(s.seq!==my) return; s.res=null; s.err=String(e.message||e); s.state='error'; }
+  sampleOut(name); }
+function sampleOut(name){ const el=$('#sample-out'); if(el&&el.dataset.t===name) el.innerHTML=sampleOutHtml(name); }
+function sampleOutHtml(name){ const s=sampleState(name);
+  if(s.state==='idle'||s.state==='loading') return `<div class="sload"><div class="muted"><span class="dots">Loading sample data<span>.</span><span>.</span><span>.</span></span></div><div class="skel"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:70%"></div></div>`;
+  if(s.state==='error') return `<div class="alert"><b>${s.sql.trim()===sampleDefault(name)?'Could not load the sample data.':'The query could not run.'}</b><div style="margin-top:4px">${esc(s.err)}</div><button class="btn sm" style="margin-top:8px" data-act="sample-run" data-t="${esc(name)}">Try again</button></div>`;
+  const r=s.res, total=r.rows.length, pages=Math.max(1,Math.ceil(total/SPAGE)), p=Math.min(s.page,pages-1), from=p*SPAGE, rows=r.rows.slice(from,from+SPAGE);
+  const cell=v=>v===null?'<td><span class="nul">NULL</span></td>':typeof v==='number'?`<td class="r">${v}</td>`:typeof v==='boolean'?`<td>${v}</td>`:`<td title="${esc(String(v))}">${esc(String(v).length>140?String(v).slice(0,140)+'…':String(v))}</td>`;
+  const meta=`${total} row${total===1?'':'s'}${r.truncated?` (the first ${r.max_rows}; narrow the query to see others)`:''} · ${r.ms} ms`;
+  if(!r.columns.length) return `<div class="muted">The query ran but returned no columns. ${esc(meta)}</div>`;
+  const table=total?`<div class="sdata"><table class="dt sdt"><thead><tr><th class="i">#</th>${r.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((row,i)=>`<tr><td class="i">${from+i+1}</td>${row.map(cell).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="muted" style="padding:10px 0">The query returned no rows.</div>`;
+  const pager=pages>1?`<div class="spager"><button class="btn sm" data-act="sample-page" data-t="${esc(name)}" data-d="-1" ${p===0?'disabled':''}>‹ Prev</button><span>Page ${p+1} of ${pages}</span><button class="btn sm" data-act="sample-page" data-t="${esc(name)}" data-d="1" ${p>=pages-1?'disabled':''}>Next ›</button><span class="muted sm">Rows ${from+1}–${from+rows.length} of ${total}</span></div>`:'';
+  return `<div class="muted sm" style="margin-bottom:8px">${esc(meta)}${r.truncated?' <span class="badge warn">limit reached</span>':''}</div>${table}${pager}`; }
+function sampleTab(name){ const s=sampleState(name);
+  return `<div class="card sec" id="sample-box"><div><h3>Sample data</h3><div class="sub">Read-only. Any single SELECT, up to 500 rows, ${SPAGE} to a page. It runs on this table’s own database connection.</div></div>
+   <textarea id="sample-sql" class="mono" rows="3" spellcheck="false" ${ui.admin?'':'readonly'}>${esc(s.sql)}</textarea>
+   <div class="row" style="gap:10px;margin:8px 0 14px"><button class="btn primary sm" data-act="sample-run" data-t="${esc(name)}">Run query</button><button class="btn sm" data-act="sample-reset" data-t="${esc(name)}">Reset</button><span class="muted sm">${ui.admin?'Ctrl or ⌘ + Enter runs it':'Turn on Admin mode to run your own queries'}</span></div>
+   <div id="sample-out" data-t="${esc(name)}">${sampleOutHtml(name)}</div></div>`; }
+function tableDetail(name,sub){
+  const t=CAT.tables[name]; if(!t) return '<div class="card sec muted">No table selected.</div>';
+  const P=k=>`cat.tables.${name}.${k}`, users=usedBy(name);
+  const rel={measures:CAT.measures.filter(m=>(m.tables||[]).includes(name)),glossary:CAT.glossary.filter(g=>(g.tables||[]).includes(name)),joins:CAT.joins.filter(j=>j.from===name||j.to===name)};
+  const subs=[['overview','Overview'],['columns',`Columns (${t.columns.length})`],['sample','Sample data'],['filters',`Filters (${t.filters.length})`],['measures',`Measures (${rel.measures.length})`],['glossary',`Glossary (${rel.glossary.length})`],['joins',`Joins (${rel.joins.length})`],['dataops','Data Ops']];
+  const tlink=n=>n===name?`<b>${esc(n)}</b>`:`<a href="#/catalog/tables/${esc(n)}/overview">${esc(n)}</a>`;
+  const goBtn=(sec,id,label)=>`<button class="btn sm" data-act="cat-goto" data-sec="${sec}" data-id="${esc(id)}">${label} →</button>`;
+  const refCard=(title,sub,rows,empty)=>`<div class="card sec"><h3>${title}</h3><div class="sub">${sub}</div>${rows||`<div class="muted">${empty}</div>`}</div>`;
+  const head=`<div class="card sec"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 class="mono">${esc(t.fqn)}</h3>${(CAT.connections||{})[t.connection]?`<div class="muted" style="font-size:12.5px;margin-top:4px">${esc(CAT.connections[t.connection].name)} · ${esc(CAT.connections[t.connection].engine)}</div>`:''}</div>
+    <div style="text-align:right"><button class="btn sm danger" data-onb="cat-unreg" data-name="${esc(name)}" ${ui.admin?'':'disabled title="Turn on Admin mode to unregister"'}>Unregister</button></div></div>
+    <div class="tabs" style="margin:14px 0 0">${subs.map(s=>`<button class="${sub===s[0]?'on':''}" data-act="cat-sub" data-sub="${s[0]}" data-t="${name}">${s[1]}</button>`).join('')}</div></div>`;
+  let body='';
+  if(sub==='sample') body=sampleTab(name);
+  if(sub==='overview') body=`<div class="card sec"><div class="field"><label class="f">Description</label>${carea(P('desc'),t.desc||'',3)}</div><div class="grid2">
+    <div class="field"><label class="f">Kind <span class="muted sm">(your own word: fact, dim, mart, raw, view…)</span></label>${cinput(P('kind'),t.kind||'','placeholder="fact, dim, mart, raw, view"')}</div>
+    <div class="field"><label class="f">Business entity <span class="muted sm">(what one row represents, such as Customer)</span></label>${cinput(P('entity'),t.entity||'')}</div>
+    <div class="field"><label class="f">Primary key</label>${cinput(P('pk'),t.pk||'')}</div>
+    <div class="field"><label class="f">Grain <span class="muted sm">(the columns that make a row unique)</span></label>${tagpick(P('grain'),t.grain||[],t.columns.map(c=>[c.name,c.name]),'search columns')}</div>
+    <div class="field"><label class="f">Built from <span class="muted sm">(tables this one is made from)</span></label>${tagpick(P('built_from'),t.built_from||[],tableOpts(name),'search tables')}</div>
+    <div class="field"><label class="f">Domains</label>${tagpick(P('domains'),t.domains||[],(CAT.domains||[]).map(d=>[d.id,d.name]),CAT.domains.length?'search domains':'add domains in the Domains section')}</div></div>
+    ${(/view/i.test(t.kind||'')||t.defining_sql)?`<div class="field"><label class="f">Defining SQL <span class="muted sm">(the query behind a view)</span></label>${carea(P('defining_sql'),t.defining_sql||'',4)}</div>`:''}</div>`;
+  if(sub==='overview') body+=`<div class="card sec"><h3>Used by</h3><div class="sub">The agents that select this table.</div><div class="usedby">${users.length?users.map(a=>`<a class="chip" href="#/a/${esc(a.id)}/settings/tables">${esc(a.name)}</a>`).join(''):'<span class="muted sm">No agents use this table yet.</span>'}</div></div>`;
+  if(sub==='columns') body=`<div class="card sec" style="padding:8px 12px"><table class="t"><thead><tr><th>Column</th><th>Description</th><th>Synonyms</th></tr></thead><tbody>${t.columns.map((c,i)=>{ const vs=Object.keys(c.valueSyn||{});
+    return `<tr><td style="width:190px"><div class="mono"><b>${esc(c.name)}</b></div><div class="muted mono" style="font-size:11px">${esc(c.type)}</div></td>
+     <td>${cinput(P(`columns.${i}.desc`),c.desc||'','placeholder="Describe this column"')}${vs.length?`<details style="margin-top:6px"><summary class="muted" style="cursor:pointer;font-size:12px">Value synonyms (${vs.length})</summary>${vs.map(v=>`<div class="valsyn"><span class="mono">${esc(v)}</span>${cchips(P(`columns.${i}.valueSyn.${v}`),c.valueSyn[v])}</div>`).join('')}</details>`:''}</td>
+     <td style="width:280px">${cchips(P(`columns.${i}.synonyms`),c.synonyms||[],'add synonym')}</td></tr>`; }).join('')}</tbody></table></div>`;
+  if(sub==='filters') body=`<div class="card sec"><div class="row" style="justify-content:space-between"><div><h3>Filters</h3><div class="sub">Business conditions agents can use. “Always applied” filters are enforced on every query and agents cannot turn them off.</div></div>${addBtn(P('filters'),'cfilter')}</div>
+    ${t.filters.map((f,i)=>`<div class="item"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="row" style="flex:1">${cinput(P(`filters.${i}.name`),f.name,'style="max-width:260px"')}<label class="tog"><input type="checkbox" data-mand="${P(`filters.${i}.type`)}" ${f.type==='mandatory'?'checked':''} ${ui.admin?'':'disabled'}> Always applied</label></div>${delBtn(P('filters'),i)}</div>
+      <div class="field">${cinput(P(`filters.${i}.sql`),f.sql,'class="mono" placeholder="SQL condition"')}</div><div class="grid2"><div>${cinput(P(`filters.${i}.description`),f.description||'','placeholder="When should this filter apply? (optional)"')}</div><div>${cchips(P(`filters.${i}.aliases`),f.aliases||[],'add synonym')}</div></div></div>`).join('')||'<div class="muted">No filters yet.</div>'}</div>`;
+  if(sub==='measures') body=refCard('Measures','Shown because this table is tagged on them. They are defined once under Measures; an agent gets one when it selects every table it needs.',
+    rel.measures.map(m=>`<div class="inh"><span class="badge ok">measure</span><div class="grow"><b>${esc(m.name)}</b><div class="muted sm"><span class="mono">${esc(shortTxt(m.formula,110))}</span></div><div class="muted sm">needs ${(m.tables||[]).map(tlink).join(', ')}</div></div>${goBtn('measures',m.id,'Edit in Measures')}</div>`).join(''),
+    'No measure uses this table yet. Add one under Measures and tag this table.');
+  if(sub==='glossary') body=refCard('Glossary','Shown because this table is tagged on the term. Defined once under Glossary; an agent gets a term when it selects any of its tables.',
+    rel.glossary.map(g=>`<div class="inh"><span class="badge">term</span><div class="grow"><b>${esc(g.term)}</b><div class="muted sm">${esc(shortTxt(g.def,160))}</div><div class="muted sm">tagged: ${(g.tables||[]).map(tlink).join(', ')}</div></div>${goBtn('glossary',g.id,'Edit in Glossary')}</div>`).join(''),
+    'No glossary term is tagged to this table yet. Add one under Glossary and tag this table.');
+  if(sub==='joins') body=refCard('Joins','Every join that touches this table. Defined once under Joins; an agent gets a join when it selects both tables.',
+    rel.joins.map(j=>`<div class="inh"><span class="badge">${esc(j.card||'')}</span><div class="grow"><b>${tlink(j.from)} → ${tlink(j.to)}</b><div class="muted sm">${esc(j.predicate||'')} · ${esc(j.type||'')} join · <span class="mono">${esc(j.clause||'')}</span></div></div>${goBtn('joins',j.id,'Edit in Joins')}</div>`).join(''),
+    'No join touches this table yet. Add one under Joins.');
+  if(sub==='dataops') body=dataopsPane(t);
+  return head+body;
+}
+function catJoins(){
+  const names=Object.keys(CAT.tables);
+  return `<div class="card sec"><div class="row" style="justify-content:space-between"><div><h3>Joins</h3><div class="sub">How two tables connect. An agent gets a join when it selects both tables.</div></div>${addBtn('cat.joins','cjoin')}</div>
+   ${CAT.joins.map((j,n)=>{ const p=k=>`cat.joins.${n}.${k}`; return `<div class="item" id="cj-${esc(j.id)}"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="row" style="flex:1;flex-wrap:wrap">${csel(p('from'),j.from,['',...names])}<span>→</span>${csel(p('to'),j.to,['',...names])}${cinput(p('predicate'),j.predicate||'','placeholder="readable name, e.g. placedBy" style="max-width:200px"')}${csel(p('type'),j.type||'INNER',['INNER','LEFT','RIGHT','FULL'])}${csel(p('card'),j.card||'many-to-one',['one-to-one','one-to-many','many-to-one','many-to-many'])}</div>${delBtn('cat.joins',n)}</div>
+      <div class="field" style="margin-bottom:6px">${cinput(p('clause'),j.clause||'','class="mono" placeholder="a.col = b.col"')}</div>${cinput(p('notes'),j.notes||'','placeholder="Notes, e.g. fan-out warning (optional)"')}</div>`; }).join('')||'<div class="muted">No joins yet.</div>'}</div>`;
+}
+function catMeasures(){
+  return `<datalist id="dl-tn">${Object.keys(CAT.tables).map(n=>`<option value="${n}">`).join('')}</datalist><div class="card sec"><div class="row" style="justify-content:space-between"><div><h3>Measures</h3><div class="sub">A number and how to measure it. An agent gets a measure when it selects all the tables it needs.</div></div>${addBtn('cat.measures','cmeasure')}</div>
+   ${CAT.measures.map((m,n)=>{ const p=k=>`cat.measures.${n}.${k}`; return `<details class="itm" id="cm-${esc(m.id)}" data-okey="cm:${n}" ${isOpen('cm:'+n)}><summary><span class="badge ok">measure</span><b>${esc(m.name)}</b><span class="muted mono grow">${esc(shortTxt(m.formula))}</span>${delBtn('cat.measures',n)}</summary>
+    <div class="itm-body"><div class="field"><label class="f">Name</label>${cinput(p('name'),m.name)}</div><div class="field"><label class="f">Description</label>${cinput(p('desc'),m.desc||'')}</div><div class="field"><label class="f">Synonyms</label>${cchips(p('synonyms'),m.synonyms||[],'add synonym')}</div>
+    <div class="field"><label class="f">How to measure it</label>${carea(p('formula'),m.formula||'',2,'class="mono"')}</div><div class="field"><label class="f">Tables it needs</label>${tagpick(p('tables'),m.tables||[],tableOpts(),'search tables')}</div>
+    <details><summary class="muted" style="cursor:pointer;font-size:12.5px">Canonical SQL example (optional)</summary><div style="margin-top:6px">${carea(p('sql'),m.sql||'',4,'class="mono"')}</div></details></div></details>`; }).join('')||'<div class="muted">No measures yet.</div>'}</div>`;
+}
+function catGlossary(){
+  return `<div class="card sec"><div class="row" style="justify-content:space-between"><div><h3>Glossary</h3><div class="sub">Business terms, always tied to one or more tables. An agent gets a term when it selects any of them.</div></div>${addBtn('cat.glossary','cterm')}</div>
+   ${CAT.glossary.map((g,n)=>{ const p=k=>`cat.glossary.${n}.${k}`; return `<div class="item" id="cg-${esc(g.id)}"><div class="row" style="justify-content:space-between;margin-bottom:8px">${cinput(p('term'),g.term,'style="max-width:300px"')}${delBtn('cat.glossary',n)}</div>
+     <div class="field">${carea(p('def'),g.def||'',2)}</div><div class="grid2"><div><label class="f">Synonyms</label>${cchips(p('synonyms'),g.synonyms||[],'add synonym')}</div><div><label class="f">Tables ${(g.tables||[]).length?'':'<span style="color:var(--bad)">(required)</span>'}</label>${tagpick(p('tables'),g.tables||[],tableOpts(),'search tables')}</div></div></div>`; }).join('')||'<div class="muted">No terms yet.</div>'}</div>`;
+}
+function catJobs(){
+  const jobs=(CAT.dataops||{}).jobs||[];
+  return `<div class="card sec"><div class="row" style="justify-content:space-between"><div><h3>Jobs</h3><div class="sub">Pipelines that build tables. Defined once. A table points to one or more of them and inherits their status (the worst one wins).</div></div><button class="btn primary sm" data-do="job-new">＋ New job</button></div>
+   ${jobs.length?jobs.map(jobCard).join(''):'<div class="muted" style="margin-top:10px">No jobs yet.</div>'}</div>`;
+}
+const KN_KINDS=['document','runbook','dictionary','contract','faq','postmortem','other'], SEVERITIES=['low','medium','high','critical'], INC_STATUS=['open','investigating','mitigated','resolved'];
+const jobOpts=()=>(((CAT.dataops||{}).jobs)||[]).map(j=>[j.id,j.name]);
+function catDomains(){
+  const used=id=>Object.values(CAT.tables).filter(t=>(t.domains||[]).includes(id)).length;
+  return `<div class="card sec"><div class="row" style="justify-content:space-between"><div><h3>Domains</h3><div class="sub">Business subject areas, such as Sales or Supply Chain. Tag a table with them on its Overview tab.</div></div>${addBtn('cat.domains','cdomain')}</div>
+   ${CAT.domains.map((d,n)=>{ const p=k=>`cat.domains.${n}.${k}`, u=used(d.id); return `<div class="item" id="cd-${esc(d.id)}"><div class="row" style="justify-content:space-between;margin-bottom:8px">${cinput(p('name'),d.name,'style="max-width:300px"')}<span class="muted sm">${u} table${u===1?'':'s'}</span>${delBtn('cat.domains',n)}</div>${carea(p('description'),d.description||'',2,'placeholder="What this area covers"')}</div>`; }).join('')||'<div class="muted" style="margin-top:10px">No domains yet.</div>'}</div>`;
+}
+function catKnowledge(){
+  return `<div class="card sec"><div class="row" style="justify-content:space-between"><div><h3>Knowledge</h3><div class="sub">Documents, runbooks, dictionaries and contracts that explain how to run or read the data. The content stays where it is kept; the catalog links to it. Agents see the ones linked to their tables and jobs.</div></div>${addBtn('cat.knowledge','cknowledge')}</div>
+   ${CAT.knowledge.map((k,n)=>{ const p=x=>`cat.knowledge.${n}.${x}`; return `<div class="item" id="ck-${esc(k.id)}"><div class="row" style="justify-content:space-between;margin-bottom:8px">${cinput(p('title'),k.title||'','style="max-width:340px"')}${delBtn('cat.knowledge',n)}</div>
+     <div class="grid2"><div class="field"><label class="f">Kind</label>${csel(p('kind'),k.kind||'document',KN_KINDS)}</div><div class="field"><label class="f">Kept in</label>${cinput(p('store'),k.store||'','placeholder="Confluence, Notion, Drive…"')}</div>
+     <div class="field"><label class="f">Link ${k.url?'':'<span style="color:var(--bad)">(required)</span>'}</label>${cinput(p('url'),k.url||'','placeholder="https://"')}</div><div class="field"><label class="f">Last reviewed</label>${cinput(p('updated_at'),k.updated_at||'','placeholder="2026-11-20"')}</div></div>
+     <div class="field">${carea(p('description'),k.description||'',2,'placeholder="What it explains"')}</div>
+     <div class="grid2"><div><label class="f">Tables</label>${tagpick(p('tables'),k.tables||[],tableOpts(),'search tables')}</div><div><label class="f">Metrics</label>${tagpick(p('metrics'),k.metrics||[],CAT.measures.map(m=>[m.name,m.name]),'search metrics')}</div></div>
+     <div class="field" style="margin-top:8px"><label class="f">Jobs</label>${tagpick(p('jobs'),k.jobs||[],jobOpts(),'search jobs')}</div></div>`; }).join('')||'<div class="muted" style="margin-top:10px">No knowledge items yet.</div>'}</div>`;
+}
+function catIncidents(){
+  return `<div class="card sec"><div class="row" style="justify-content:space-between"><div><h3>Incidents</h3><div class="sub">Something that went wrong with a table or a job. Each incident is its own record, so the history is kept. Agents see the ones on their tables and jobs, open ones first.</div></div>${addBtn('cat.incidents','cincident')}</div>
+   ${CAT.incidents.map((i,n)=>{ const p=x=>`cat.incidents.${n}.${x}`; return `<div class="item" id="ci-${esc(i.id)}"><div class="row" style="justify-content:space-between;margin-bottom:8px">${cinput(p('title'),i.title||'','style="max-width:340px"')}${delBtn('cat.incidents',n)}</div>
+     <div class="grid2"><div class="field"><label class="f">Severity</label>${csel(p('severity'),i.severity||'medium',SEVERITIES)}</div><div class="field"><label class="f">Status</label>${csel(p('status'),i.status||'open',INC_STATUS)}</div>
+     <div class="field"><label class="f">Started</label>${cinput(p('started_at'),i.started_at||'','placeholder="2026-11-20"')}</div><div class="field"><label class="f">Resolved</label>${cinput(p('resolved_at'),i.resolved_at||'','placeholder="2026-11-21"')}</div>
+     <div class="field"><label class="f">Team handling it</label>${cinput(p('team'),i.team||'')}</div><div class="field"><label class="f">Ticket or page</label>${cinput(p('external_id'),i.external_id||'','placeholder="INC-1234"')}</div></div>
+     <div class="field"><label class="f">What happened</label>${carea(p('summary'),i.summary||'',2)}</div><div class="field"><label class="f">Impact</label>${carea(p('impact'),i.impact||'',2,'placeholder="Who and what is affected"')}</div>
+     <div class="grid2"><div><label class="f">Tables</label>${tagpick(p('tables'),i.tables||[],tableOpts(),'search tables')}</div><div><label class="f">Jobs</label>${tagpick(p('jobs'),i.jobs||[],jobOpts(),'search jobs')}</div></div></div>`; }).join('')||'<div class="muted" style="margin-top:10px">No incidents recorded.</div>'}</div>`;
+}
+
+
+/* ───────────────────────── chat ───────────────────────── */
+const chatState=aid=>ui.chat[aid]||(ui.chat[aid]={sid:null,msgs:[]});
+function chatView(a){
+  return `<div class="topbar"><div><h3>${esc(a.name)}</h3><div class="muted" style="font-size:12px">${a.tables.length} governed tables · ${esc(a.model)}${PLAT?` · platform as-of ${esc(PLAT.as_of)}`:''}</div></div>
+   <button class="btn" data-act="new-chat">＋ New chat</button></div>
+   <div class="chat"><div class="msgs" id="msgs"><div class="in" id="msgs-in"></div></div>
+   <div class="composer"><div class="box">${lvlBtn()}<textarea id="q" rows="1" placeholder="Ask a question about ${esc(a.name)}…"></textarea><button class="btn primary" id="send" data-act="send">Send ↑</button></div></div></div>`;
+}
+function emptyChat(a){ return `<div class="empty"><div class="avatar" style="margin:0 auto;width:48px;height:48px;font-size:18px;background:${a.color}">${esc(initials(a.name))}</div><h2>${esc(a.name)}</h2><div class="muted">Ask anything. I'll show my reasoning as I work.</div>
+  <div class="sugg">${(a.suggestions||[]).map(s=>`<button data-act="ask" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`; }
+const renderMsg=m=>m.role==='user'?userMsg(m.text):assistantStatic(m);
+function afterChat(a){
+  const st=chatState(a.id); const box=$('#msgs-in');
+  box.innerHTML=st.msgs.length?st.msgs.map(renderMsg).join(''):emptyChat(a);
+  const s=$('#msgs'); s.scrollTop=s.scrollHeight;
+  const q=$('#q'); q.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(a.id,q.value);} });
+  q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,140)+'px';});
+  q.focus();
+}
+async function loadSessions(aid){ try{ ui.sessions[aid]=await api(`/api/agents/${aid}/sessions`); }catch(e){ return; } const el=$('#sess-list'); if(el) el.innerHTML=sessHtml(aid); }
+function sessHtml(aid){ const st=chatState(aid);
+  return (ui.sessions[aid]||[]).map(s=>`<a href="javascript:void(0)" class="${s.id===st.sid?'on':''}" data-act="open-session" data-id="${s.id}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${esc(s.title||'Chat')}</span><button class="btn sm ghost" data-act="del-session" data-id="${s.id}" title="Delete chat">✕</button></a>`).join('')||'<div class="muted" style="padding:4px 10px;font-size:12.5px">No chats yet</div>'; }
+const userMsg=t=>`<div class="m user"><div class="bubble">${esc(t)}</div></div>`;
+const safeB=t=>esc(t).replace(/&lt;(\/?)b&gt;/g,'<$1b>');   // step text from the server may contain only <b>
+const stepHtml=s=>`<div class="step"><span class="who ${esc((s.who||'').split(' ')[0])}">${esc(s.who)}</span><div class="tx ${esc(s.kind||'')}">${s.kind==='report'&&s.detail_label?`<div class="dlab">${esc(s.detail_label)}</div>`:''}${safeB(s.text||'')}${s.detail?`${s.detail_label?`<div class="dlab">${esc(s.detail_label)}</div>`:''}<code class="${s.detail_label?'in':''}">${esc(s.detail)}</code>`:''}</div></div>`;
+function assistantStatic(m){
+  return `<div class="m"><div class="ans"><details class="think"><summary>Thought for ${m.answer?.secs??'?'}s · ${m.steps.length} steps</summary><div class="steps">${m.steps.map(stepHtml).join('')}</div></details>${answerHtml(m.answer)}</div></div>`;
+}
+function md(t){
+  const L=esc(t||'').split('\n'); let out='',inList=false;
+  const inline=s=>s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>');
+  const isRow=l=>/^\s*\|.*\|\s*$/.test(l), cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+  for(let k=0;k<L.length;k++){ const ln=L[k];
+    if(isRow(ln)){ const rows=[]; while(k<L.length&&isRow(L[k])){ rows.push(L[k]); k++; } k--;
+      const body=rows.filter(r=>!/^\s*\|[\s:|-]+\|\s*$/.test(r)); if(inList){out+='</ul>';inList=false;}
+      out+=`<div style="overflow:auto"><table class="dt"><thead><tr>${cells(body[0]).map(c=>`<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${body.slice(1).map(r=>`<tr>${cells(r).map(c=>`<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; continue; }
+    const li=ln.match(/^\s*[-*]\s+(.*)/), h=ln.match(/^#{1,4}\s+(.*)/);
+    if(li){ if(!inList){out+='<ul>';inList=true;} out+=`<li>${inline(li[1])}</li>`; continue; }
+    if(inList){out+='</ul>';inList=false;}
+    if(h) out+=`<p><b>${inline(h[1])}</b></p>`; else if(ln.trim()) out+=`<p>${inline(ln)}</p>`;
+  }
+  return out+(inList?'</ul>':'');
+}
+const fmtCell=v=>typeof v==='number'?(Number.isInteger(v)?v.toLocaleString():v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:4})):(v===null?'—':String(v));
+function sourcesHtml(S){
+  if(!S||!S.length) return '';
+  const used=S.filter(r=>r.used), seen=S.filter(r=>!r.used);
+  const row=r=>`<tr><td><span class="badge">${esc(r.cls_name||r.cls)}</span> <b>${esc(r.label)}</b></td><td><code>${esc(r.id)}</code></td><td>${esc(r.file)}${r.field?` <span class="muted">→ ${esc(r.field)}</span>`:''}</td><td class="muted">${r.via.map(esc).join(', ')}</td></tr>`;
+  const grp=(title,rows)=>rows.length?`<div style="margin:10px 0 4px;font-weight:600">${title} (${rows.length})</div><div style="overflow:auto"><table class="dt"><thead><tr><th>Item</th><th>Node id</th><th>Lives in</th><th>Found by</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`:'';
+  return `<details class="sqld src"><summary>Sources · ${used.length} used · ${seen.length} looked at</summary>${grp('Used in this answer',used)}${grp('Looked at, not used',seen)}<div class="muted" style="font-size:12px;margin-top:6px">Used = in the executed SQL (tables, columns, injected filters) or what the answer is about. Everything else a tool returned is listed as looked at.</div></details>`;
+}
+function answerHtml(x){
+  const q=x.query, shown=q?q.rows.slice(0,15):[];
+  return `<div class="answer">${x.notice?`<div class="banner" style="margin-bottom:8px;font-size:13px" title="The graph this chat answers from changed, so it was loaded again">&#9432; ${esc(x.notice)}</div>`:''}${x.level?`<span class="badge" style="margin:0 6px 6px 0" title="Maturity level this answer was produced at">M${x.level}</span>`:''}${x.badge?`<span class="badge ${esc(x.badge[0])}" style="margin-bottom:6px">${esc(x.badge[1])}</span>`:''}<div class="md">${md(x.text)}</div>
+   ${q&&q.columns.length&&!(q.rows.length===1&&q.columns.length===1)?`<div style="overflow:auto"><table class="dt"><thead><tr>${q.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${shown.map(r=>`<tr>${r.map(c=>`<td>${esc(fmtCell(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${q.row_count>shown.length?`<div class="muted" style="font-size:12px">Showing ${shown.length} of ${q.row_count} rows</div>`:''}`:''}
+   ${q?`<details class="sqld"><summary>Generated SQL (SQLite) · ${q.row_count} row${q.row_count===1?'':'s'} · ${q.exec_ms} ms${q.injected.length?` · ${q.injected.length} mandatory filters injected`:''}${q.overridden?' · governance overridden':''}</summary><pre class="sql"><code>${esc(q.final_sql)}</code></pre>${q.injected.length?`<div class="muted" style="font-size:12px">Injected by the platform: ${q.injected.map(esc).join(' · ')}</div>`:''}${x.question?(()=>{ const uid=Math.random().toString(36).slice(2,8); ui.saveBuf[uid]={q:x.question,sql:q.final_sql}; return `<div style="margin-top:8px"><button class="btn sm" data-act="save-eval" data-uid="${uid}">Save as eval case</button></div>`; })():''}</details>`:''}
+   ${x.question&&x.sqls&&x.sqls.length?(()=>{ const uid=Math.random().toString(36).slice(2,8); ui.saveBuf[uid]={q:x.question,a:x.text,sqls:x.sqls}; return `<div class="fb"><button class="btn sm ghost" data-act="thumbs-up" data-uid="${uid}" title="Helpful: save this answer for the owner to review">👍 Helpful</button></div>`; })():''}
+   ${sourcesHtml(x.sources)}</div>`;
+}
+async function send(aid,text){
+  text=(text||'').trim(); if(!text||ui.busy) return; const st=chatState(aid);
+  ui.busy=true; const q=$('#q'); q.value=''; q.style.height='auto'; $('#send').disabled=true;
+  const box=$('#msgs-in'); if(!st.msgs.length) box.innerHTML='';
+  try{ if(!st.sid){ st.sid=(await api(`/api/agents/${aid}/sessions`,{method:'POST'})).id; } }catch(e){ box.insertAdjacentHTML('beforeend',`<div class="alert">Could not start a chat: ${esc(e.message)}</div>`); ui.busy=false; $('#send').disabled=false; return; }
+  st.msgs.push({role:'user',text}); box.insertAdjacentHTML('beforeend',userMsg(text));
+  box.insertAdjacentHTML('beforeend',`<div class="m"><div class="ans"><details class="think" open id="live"><summary><span class="dots">Thinking<span>.</span><span>.</span><span>.</span></span><span class="muted" id="lc"></span></summary><div class="steps" id="ls"></div></details><div id="la"></div></div></div>`);
+  const sc=$('#msgs'), ls=$('#ls'), t0=Date.now(), steps=[]; let final=null, err=null;
+  sc.scrollTop=sc.scrollHeight;
+  const timer=setInterval(()=>{ const c=$('#lc'); if(c) c.textContent=` · ${steps.length} step${steps.length===1?'':'s'} · ${Math.round((Date.now()-t0)/1000)}s`; },500);
+  try{
+    await flushAll();
+    const resp=await fetch(`/api/agents/${aid}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:st.sid,message:text,level:ui.level})});
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
+    loadSessions(aid);
+    const reader=resp.body.getReader(), dec=new TextDecoder(); let buf='';
+    for(;;){ const {done,value}=await reader.read(); if(done) break; buf+=dec.decode(value,{stream:true}); let i;
+      while((i=buf.indexOf('\n\n'))>=0){ const chunk=buf.slice(0,i); buf=buf.slice(i+2); if(!chunk.startsWith('data: ')) continue; const ev=JSON.parse(chunk.slice(6));
+        if(ev.type==='notice'){ ls&&ls.insertAdjacentHTML('beforeend',stepHtml({who:'Context graph',kind:'cg',text:ev.text})); }
+        else if(ev.type==='step'){ steps.push(ev); const atBottom=sc.scrollHeight-sc.scrollTop-sc.clientHeight<150; ls&&ls.insertAdjacentHTML('beforeend',stepHtml(ev)); if(atBottom) sc.scrollTop=sc.scrollHeight; }
+        else if(ev.type==='final') final=ev; else if(ev.type==='error') err=ev; } }
+  }catch(e){ err={message:String(e.message||e)}; }
+  clearInterval(timer);
+  const live=$('#live'); if(live){ live.removeAttribute('open'); live.removeAttribute('id'); }
+  ['ls','lc'].forEach(i=>{ const e=$('#'+i); e&&e.removeAttribute('id'); });   // ids must be unique per message
+  if(final){ live.querySelector('summary').innerHTML=`Thought for ${final.secs}s · ${steps.length} steps`; $('#la').outerHTML=answerHtml(final); st.msgs.push({role:'assistant',steps,answer:final}); }
+  else { live.querySelector('summary').innerHTML='Stopped'; $('#la').outerHTML=`<div class="answer"><div class="alert">${esc(err?.message||'No answer was produced.')}</div></div>`; }
+  if(sc.scrollHeight-sc.scrollTop-sc.clientHeight<400) sc.scrollTop=sc.scrollHeight; ui.busy=false; const sb=$('#send'); if(sb) sb.disabled=false; const qq=$('#q'); qq&&qq.focus(); loadSessions(aid);
+}
+
+/* ───────────────────────── feedbacks (agent corpus) ───────────────────────── */
+const fbS=aid=>(ui.fb=ui.fb||{})[aid]||(ui.fb[aid]={items:null,sub:'pending'});
+const FB_SUBS=[['pending','Pending review'],['approved','Approved'],['rejected','Rejected']];
+function tabFeedbacks(a){ return `<div id="fb-root">${feedbacksHtml(a.id)}</div>`; }
+async function loadFeedbacks(aid){ try{ fbS(aid).items=await api(`/api/agents/${aid}/corpus`); }catch(e){ fbS(aid).items=[]; toast('Could not load feedbacks'); } refreshFeedbacks(aid); }
+function refreshFeedbacks(aid){ const el=$('#fb-root'); if(el&&route().id===aid&&route().tab==='feedbacks') el.innerHTML=feedbacksHtml(aid); }
+function feedbacksHtml(aid){
+  const st=fbS(aid), items=st.items; if(!items) return '<div class="muted">Loading…</div>';
+  const n=k=>items.filter(x=>x.status===k).length, list=items.filter(x=>x.status===st.sub).sort((x,y)=>y.created_at-x.created_at);
+  return `<div class="row" style="justify-content:space-between"><div class="tabs" style="margin:0;flex:1">${FB_SUBS.map(t=>`<button class="${st.sub===t[0]?'on':''}" data-act="fb-sub" data-sub="${t[0]}">${t[1]} <span class="badge">${n(t[0])}</span></button>`).join('')}</div>
+    <button class="btn primary" data-act="fb-add">Add entry</button></div>
+    <div style="margin-top:14px">${list.map(fbCard).join('')||`<div class="card sec muted">${st.sub==='pending'?'Nothing waiting. A 👍 on an answer in chat lands here.':'Nothing here yet.'}</div>`}</div>`;
+}
+function fbCard(x){
+  const dis='', when=x.created_at?new Date(x.created_at*1000).toLocaleString():'';
+  const acts=x.status==='approved'?`<button class="btn sm" data-act="fb-set" data-id="${x.id}" data-st="pending"${dis}>Move to pending</button>`
+    :x.status==='rejected'?`<button class="btn sm" data-act="fb-set" data-id="${x.id}" data-st="pending"${dis}>Restore</button>`
+    :`<button class="btn sm primary" data-act="fb-set" data-id="${x.id}" data-st="approved"${dis}>Approve</button><button class="btn sm" data-act="fb-set" data-id="${x.id}" data-st="rejected"${dis}>Reject</button>`;
+  return `<div class="card sec" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>${esc(x.question)}</b><div class="muted" style="font-size:12px">${x.rating==='manual'?'Added by owner':'👍 from chat'} · ${esc(when)}</div></div>
+    <div class="row" style="gap:6px;flex:none">${acts}<button class="btn sm" data-act="fb-edit" data-id="${x.id}"${dis}>Edit</button><button class="btn sm ghost" style="color:var(--bad)" data-act="fb-del" data-id="${x.id}"${dis}>Remove</button></div></div>
+    <div style="margin-top:8px"><div class="muted" style="font-size:12px">Context</div><div>${esc(x.context_summary||'—')}</div></div>
+    <div style="margin-top:8px"><div class="muted" style="font-size:12px">Response</div><div>${esc(x.response_summary||'—')}</div></div>
+    ${(x.queries||[]).map((q,i)=>`<details class="sqld" style="margin-top:8px"><summary>Query ${i+1}${q.purpose?` · ${esc(q.purpose)}`:''}</summary><pre class="sql"><code>${esc(q.sql)}</code></pre></details>`).join('')}</div>`;
+}
+function fbQueryRow(q={}){ return `<div class="fbq card sec" style="margin-bottom:8px"><input class="fbq-p" placeholder="What this query answers" value="${esc(q.purpose||'')}"><textarea class="fbq-s" rows="4" style="margin-top:6px;font-family:ui-monospace,monospace;font-size:12px" placeholder="SELECT …">${esc(q.sql||'')}</textarea><button class="btn sm ghost" data-act="fb-rmq" style="margin-top:4px">Remove query</button></div>`; }
+function fbForm(x,title,okAct,okLabel,id){
+  x=x||{}; modal(`<h3>${title}</h3><div class="field"><label class="f">Question</label><input id="fb-q" value="${esc(x.question||'')}"></div>
+    <div class="field"><label class="f">Context summary</label><textarea id="fb-c" rows="3">${esc(x.context_summary||'')}</textarea></div>
+    <div class="field"><label class="f">Response summary</label><textarea id="fb-r" rows="3">${esc(x.response_summary||'')}</textarea></div>
+    <label class="f">Queries</label><div id="fb-qs" style="max-height:34vh;overflow:auto">${(x.queries&&x.queries.length?x.queries:[{}]).map(fbQueryRow).join('')}</div>
+    <button class="btn sm" data-act="fb-addq">+ Add query</button>
+    <div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="${okAct}" data-id="${id||''}">${okLabel}</button></div>`);
+}
+function fbRead(){ return {question:$('#fb-q').value.trim(),context_summary:$('#fb-c').value,response_summary:$('#fb-r').value,queries:[...document.querySelectorAll('#fb-qs .fbq')].map(r=>({purpose:r.querySelector('.fbq-p').value,sql:r.querySelector('.fbq-s').value})).filter(q=>q.sql.trim())}; }
+
+/* ───────────────────────── agent setup ───────────────────────── */
+function settingsView(a,tab){
+  const info=TABS.find(t=>t[0]===tab)||TABS[0];
+  const heads={dataops:'What this agent would warn about, per table it uses. Health is declared by the people who run the data (Catalog, Data Ops). Read-only here.',feedbacks:'Answers users marked helpful. Approve the good ones so they become hints for this agent; reject or remove the rest.',general:'Name, model, instructions and guardrails. Agent instructions are the final authority if they conflict with catalog definitions.',tables:'Pick tables from the catalog. Everything tied to them comes along.',joins:'Joins between your selected tables, inherited from the catalog.',glossary:'Business terms for your selected tables, inherited from the catalog.',metrics:'Filters, sample questions and the measures for your tables.',tools:'Built-in tools and external MCP servers this agent can use.',evals:'Ground-truth questions run against the live agent, to catch drift from data, instruction or model changes.',kg:'The Context Graph this agent sees: the ontology applied to the tables you selected.'};
+  const fn={general:tabGeneral,tables:tabTables,joins:tabJoins,glossary:tabGlossary,metrics:tabMetrics,dataops:tabDataOps,tools:tabTools,evals:tabEvals,kg:tabKG,feedbacks:tabFeedbacks}[tab]||tabGeneral;
+  return `<div class="topbar"><div class="row">${avatar(a)}<div><h3>${esc(a.name)}</h3><div class="muted" style="font-size:12px">Agent setup</div></div></div><a class="btn" href="#/a/${a.id}/chat">💬 Open chat</a></div>
+  <div class="page"><div class="wrap"><div class="pagehead ${tab==='kg'?'kgh':''}"><div><h2>${info[1]}</h2><p>${heads[tab]}</p></div>${tab==='kg'?kgSearch(a):''}${tab==='kg'?'<div></div>':''}</div>${fn(a)}</div></div>`;
+}
+function tabGeneral(a){
+  const i=idx(a.id), p=k=>`agents.${i}.${k}`;
+  return `<div class="card sec"><h3>Identity</h3><div class="sub">How this agent appears on the home page.</div><div class="grid2">
+    <div class="field"><label class="f">Name</label>${input(p('name'),a.name,'data-name="1"')}</div>
+    <div class="field"><label class="f">Model</label>${sel(p('model'),a.model,MODELS)}</div></div>
+    <div class="field"><label class="f">Description</label>${input(p('desc'),a.desc)}</div>
+    <div class="grid2"><div class="field"><label class="f">Data source</label>${sel(p('source'),a.source,['SQLite · retail.db','Databricks (coming later)','Snowflake (coming later)'])}</div>
+    <div class="field"><label class="f">Accent color</label><input type="color" data-b="${p('color')}" value="${a.color}" style="height:36px;padding:3px"></div></div></div>
+  <div class="card sec"><h3>General instructions</h3><div class="sub">The system prompt shared by the supervisor and subagents.</div>${area(p('instructions'),a.instructions,9)}</div>
+  <div class="card sec"><h3>Guardrails</h3><div class="sub">Checks the platform enforces in code, whatever the model does. Protecting data at its source (PII, permissions) is the data platform's job.</div>
+   <div class="field">${toggle(p('guard.injectFilters'),a.guard.injectFilters,'Auto-inject mandatory filters in generated SQL')}</div>
+   <div class="field" style="max-width:200px"><label class="f">Max rows returned</label>${input(p('guard.maxRows'),a.guard.maxRows,'type="number"')}</div></div>`;
+}
+
+const isOpen=k=>ui.open.has(k)?'open':'';
+const shortTxt=(t,n=70)=>{ t=String(t||'').replace(/\s+/g,' '); return t.length>n?t.slice(0,n-1)+'…':t; };
+const sect=(id,n,title,sub,btn,body)=>`<div class="card sec" id="${id}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="row" style="align-items:flex-start"><span class="num">${n}</span><div><h3>${title}</h3><div class="sub" style="margin-bottom:10px">${sub}</div></div></div><div class="row">${btn}</div></div>${body}</div>`;
+/* one inherited (read-only) catalog item with an on/off switch; locked items cannot be switched off */
+const inhRow=(a,kind,id,o)=>{ const off=isOff(a,kind,id); return `<div class="inh ${off?'off':''}"><span class="badge ${o.cls||''}">${o.badge||''}</span><div class="grow"><b>${o.title}</b><div class="muted sm">${o.sub||''}</div></div>${o.locked?'<span class="muted" title="Always applied: cannot be switched off">always applied</span>':`<label class="tog" title="${off?'Off for this agent':'On'}"><input type="checkbox" data-dis="${kind}" data-id="${id}" ${off?'':'checked'}></label>`}</div>`; };
+
+function tblTagsHtml(a){
+  const sel=a.tables.filter(n=>CAT.tables[n]);
+  const chips=sel.map(n=>{ const t=CAT.tables[n]; return `<span class="chip jobchip"><b class="mono">${esc(n)}</b>${engBadge(t)}<span class="muted sm">${t.columns.length} columns</span><button type="button" data-act="tbl-del" data-t="${esc(n)}" title="Remove this table from the agent" aria-label="Remove ${esc(n)}">✕</button></span>`; }).join('');
+  return `<div class="jobtags" id="tbl-tags">${chips||'<span class="muted sm">No tables selected yet. Search the catalog below to add one.</span>'}</div>
+   <div class="jobsearch"><input id="pick-q" autocomplete="off" placeholder="Search the catalog to add a table…" value="${esc(ui.pickQ||'')}"><div class="jobdrop" id="tbl-drop" hidden></div></div>`;
+}
+function tblDrop(a){
+  const dr=$('#tbl-drop'); if(!dr) return; const q=(ui.pickQ||'').toLowerCase();
+  const rows=Object.values(CAT.tables).filter(t=>!a.tables.includes(t.name)&&(!q||t.name.toLowerCase().includes(q)||(t.entity||'').toLowerCase().includes(q)||(t.desc||'').toLowerCase().includes(q))).slice(0,30);
+  dr.innerHTML=rows.length?rows.map(t=>`<button type="button" class="jobopt" data-act="tbl-add" data-t="${esc(t.name)}"><b class="mono">${esc(t.name)}</b>${engBadge(t)}<span class="muted sm">${esc(shortTxt(t.desc,90))} · ${t.columns.length} columns</span></button>`).join(''):`<div class="muted sm" style="padding:8px 10px">${q?'No other catalog table matches.':'Every catalog table is already selected.'}</div>`;
+  dr.hidden=false;
+}
+function tabTables(a){
+  const sel=a.tables.filter(n=>CAT.tables[n]);
+  const colSec=sel.map(n=>{ const t=CAT.tables[n], off=t.columns.filter(c=>isOff(a,'columns',`${n}.${c.name}`)).length;
+    return `<details class="itm" data-okey="tc:${n}" ${isOpen('tc:'+n)}><summary><b class="mono">${esc(n)}</b><span class="muted grow">${t.columns.length-off} of ${t.columns.length} columns available</span></summary><div class="itm-body"><div class="colgrid">${t.columns.map(c=>`<label class="tog"><input type="checkbox" data-colpick="${n}.${c.name}" ${isOff(a,'columns',n+'.'+c.name)?'':'checked'}><span class="mono">${esc(c.name)}</span></label>`).join('')}</div></div></details>`; }).join('');
+  return `<div class="card sec"><div class="row" style="justify-content:space-between"><div><h3>Tables</h3><div class="sub">Only the tables this agent uses are shown. Search the catalog to add more. Columns, filters, joins, measures and glossary terms tied to a table come with it.</div></div><span class="badge acc">${sel.length} selected</span></div>
+   ${tblTagsHtml(a)}</div>
+   ${colSec?`<div class="card sec"><h3>Columns</h3><div class="sub">Hide any column this agent should not use.</div>${colSec}</div>`:''}`;
+}
+function tabJoins(a){
+  const i=idx(a.id), I=inheritedOf(a), sel=a.tables.filter(n=>CAT.tables[n]), hidden=CAT.joins.length-I.joins.length;
+  const own=(a.extras.joins||[]).map((j,n)=>{ const p=k=>`agents.${i}.extras.joins.${n}.${k}`; return `<div class="item"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="row" style="flex:1;flex-wrap:wrap">${sel_(p('from'),j.from,['',...sel])}<span>→</span>${sel_(p('to'),j.to,['',...sel])}${input(p('predicate'),j.predicate||'','placeholder="readable name" style="max-width:190px"')}${sel_(p('type'),j.type||'INNER',['INNER','LEFT','RIGHT','FULL'])}${sel_(p('card'),j.card||'many-to-one',['one-to-one','one-to-many','many-to-one','many-to-many'])}</div><button class="btn sm ghost danger" data-act="del" data-path="agents.${i}.extras.joins" data-i="${n}">✕</button></div>${input(p('clause'),j.clause||'','class="mono" placeholder="a.col = b.col"')}</div>`; }).join('');
+  const inh=I.joins.map(j=>inhRow(a,'joins',j.id,{badge:esc(j.card),title:`${esc(j.from)} → ${esc(j.to)}`,sub:`${esc(j.predicate)} · ${esc(j.type)} join · <span class="mono">${esc(j.clause)}</span>`})).join('');
+  return `<div class="card sec"><div class="row" style="justify-content:space-between"><div><h3>Joins</h3><div class="sub">${sel.length<2?'Select at least two tables to see joins.':'Between your selected tables.'}${hidden>0?` ${hidden} more appear as you select more tables.`:''}</div></div><button class="btn primary sm" data-act="add" data-path="agents.${i}.extras.joins" data-tpl="xjoin" ${sel.length<2?'disabled':''}>Add</button></div>
+   ${own?`<div class="lbl">Added for this agent</div>${own}`:''}${inh?`<div class="lbl">From the catalog</div>${inh}`:''}${!own&&!inh?'<div class="muted">No joins yet.</div>':''}</div>`;
+}
+const sel_=(p,v,o)=>sel(p,v,o);
+function tabGlossary(a){
+  const i=idx(a.id), I=inheritedOf(a);
+  const own=(a.extras.glossary||[]).map((g,n)=>{ const p=k=>`agents.${i}.extras.glossary.${n}.${k}`; return `<div class="item"><div class="row" style="justify-content:space-between;margin-bottom:8px">${input(p('term'),g.term,'style="max-width:300px"')}<button class="btn sm ghost danger" data-act="del" data-path="agents.${i}.extras.glossary" data-i="${n}">✕</button></div><div class="field">${area(p('def'),g.def||'',2)}</div><div class="grid2"><div><label class="f">Synonyms</label>${chips(p('synonyms'),g.synonyms||[],'add synonym')}</div><div><label class="f">Tables ${(g.tables||[]).length?'':'<span style="color:var(--bad)">(tie it to at least one)</span>'}</label>${tagpick(p('tables'),g.tables||[],tableOpts(),'search tables')}</div></div></div>`; }).join('');
+  const inh=I.glossary.map(g=>inhRow(a,'glossary',g.id,{badge:'term',title:esc(g.term),sub:`${esc(shortTxt(g.def,140))} · ${(g.tables||[]).map(esc).join(', ')}`})).join('');
+  return `<div class="card sec"><div class="row" style="justify-content:space-between"><div><h3>Glossary</h3><div class="sub">Terms tied to your selected tables. Switch one off to ignore it for this agent.</div></div><button class="btn primary sm" data-act="add" data-path="agents.${i}.extras.glossary" data-tpl="xterm">Add</button></div>
+   ${own?`<div class="lbl">Added for this agent</div>${own}`:''}${inh?`<div class="lbl">From the catalog</div>${inh}`:''}${!own&&!inh?'<div class="muted">Select tables to see their glossary terms.</div>':''}</div>`;
+}
+function tabMetrics(a){
+  const i=idx(a.id), I=inheritedOf(a), sel=a.tables.filter(n=>CAT.tables[n]), ex=a.extras;
+  const tsel=p=>`<select data-b="${p}">${sel.map(n=>`<option ${n===(getP(root(),p))?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+  /* 1 filters */
+  const ownF=(ex.filters||[]).map((f,n)=>{ const p=k=>`agents.${i}.extras.filters.${n}.${k}`; return `<div class="item"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="row" style="flex:1">${input(p('name'),f.name,'style="max-width:240px"')}${tsel(p('table'))}</div><button class="btn sm ghost danger" data-act="del" data-path="agents.${i}.extras.filters" data-i="${n}">✕</button></div>
+    <div class="field">${input(p('sql'),f.sql,'class="mono" placeholder="SQL condition, e.g. channel_type = WEB"')}</div><div class="grid2"><div>${input(p('description'),f.description||'','placeholder="When should this filter apply? (optional)"')}</div><div>${chips(p('aliases'),f.aliases||[],'add synonym')}</div></div></div>`; }).join('');
+  const inhF=I.filters.map(({t,f})=>inhRow(a,'filters',f.id,{badge:esc(t),title:esc(f.name),sub:`<span class="mono">${esc(f.sql)}</span>`,locked:f.type==='mandatory'})).join('');
+  /* 2 samples */
+  const sRows=(a.samples||[]).map((sm,n)=>{ const p=k=>`agents.${i}.samples.${n}.${k}`; return `<div class="item"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b class="muted" style="font-size:12px">SAMPLE</b><span><button class="btn sm" data-act="sql-preview" data-sqlpath="${p('sql')}" data-pv="pv-s${n}">▶ Run SQL</button> <button class="btn sm ghost danger" data-act="del" data-path="agents.${i}.samples" data-i="${n}">✕</button></span></div>
+    <div class="field"><label class="f">Question, in plain language</label>${area(p('question'),sm.question,2)}</div>
+    <div class="field" style="margin-bottom:6px"><label class="f">SQL answer</label>${area(p('sql'),sm.sql,5,'class="mono"')}</div><div id="pv-s${n}"></div></div>`; }).join('');
+  /* 3 measures */
+  const mItem=(m,n)=>{ const p=k=>`agents.${i}.extras.measures.${n}.${k}`; return `<details class="itm" data-okey="m:${n}" ${isOpen('m:'+n)}><summary><span class="badge ok">measure</span><b>${esc(m.name)}</b><span class="muted mono grow">${esc(shortTxt(m.formula))}</span><button class="btn sm ghost danger" data-act="del" data-path="agents.${i}.extras.measures" data-i="${n}">✕</button></summary>
+    <div class="itm-body"><div class="field"><label class="f">Name</label>${input(p('name'),m.name)}</div>
+    <div class="field"><label class="f">Description</label>${input(p('desc'),m.desc||'')}</div><div class="field"><label class="f">Synonyms</label>${chips(p('synonyms'),m.synonyms||[],'add synonym')}</div>
+    <div class="field"><label class="f">How to measure it</label>${area(p('formula'),m.formula||'',2,'class="mono"')}</div><div class="field"><label class="f">Tables it needs</label>${tagpick(p('tables'),m.tables||[],tableOpts(),'search tables')}</div></div></details>`; };
+  const own=(ex.measures||[]).map((x,n)=>({k:'m',n,x})).sort((p,q)=>(q.x._ts||0)-(p.x._ts||0));
+  const inhD=I.measures.map(m=>inhRow(a,'measures',m.id,{badge:'measure',cls:'ok',title:esc(m.name),sub:`<span class="mono">${esc(shortTxt(m.formula,90))}</span>`})).join('');
+  const nav=[['sec-filters','Filters',I.filters.length+(ex.filters||[]).length],['sec-samples','Samples',(a.samples||[]).length],['sec-dims','Measures',I.measures.length+own.length]];
+  return `
+  <div class="mlayout"><nav class="subnav" id="subnav">${nav.map((s,k)=>`<a href="javascript:void(0)" data-act="jump" data-to="${s[0]}" class="${k===0?'on':''}"><span class="num sm">${k+1}</span><span class="grow">${esc(s[1])}</span><span class="muted cnt">${s[2]}</span></a>`).join('')}</nav>
+  <div class="mcontent">
+  ${sect('sec-filters',1,'Filters','Business conditions with synonyms. The catalog ones come with your tables; add your own if this agent needs more.',`<button class="btn primary sm" data-act="add" data-path="agents.${i}.extras.filters" data-tpl="xfilter" ${sel.length?'':'disabled'}>Add</button>`,
+    `${ownF?`<div class="lbl">Added for this agent</div>${ownF}`:''}${inhF?`<div class="lbl">From the catalog</div>${inhF}`:''}${!ownF&&!inhF?'<div class="muted">Select tables to see their filters.</div>':''}`)}
+  ${sect('sec-samples',2,'Samples','Example questions with the SQL that answers them. The SQL Architect sees the closest ones as examples. Keep them different from your Eval questions.',`<button class="btn primary sm" data-act="add" data-path="agents.${i}.samples" data-tpl="sample">Add</button>`,sRows||'<div class="muted">No samples yet.</div>')}
+  ${sect('sec-dims',3,'Measures','A <b>measure</b> is a number and how to measure it. Catalog measures come with your tables; add your own below.',`<button class="btn primary sm" data-act="add" data-path="agents.${i}.extras.measures" data-tpl="xmeasure">Add</button>`,
+    `${own.length?`<div class="lbl">Added for this agent</div>${own.map(it=>mItem(it.x,it.n)).join('')}`:''}${inhD?`<div class="lbl">From the catalog</div>${inhD}`:''}${!own.length&&!inhD?'<div class="muted">Select tables to see their measures.</div>':''}`)}
+  </div></div>`;
+}
+function initSubnav(){
+  const pg=$('.page'); if(!pg||!$('#subnav')) return; const ids=['sec-filters','sec-samples','sec-dims'];
+  const upd=()=>{ const top=pg.getBoundingClientRect().top; let cur=ids[0];
+    ids.forEach(id=>{ const el=$('#'+id); if(el&&el.getBoundingClientRect().top-top<=70) cur=id; });
+    if(pg.scrollTop+pg.clientHeight>=pg.scrollHeight-4) cur=ids[ids.length-1];
+    document.querySelectorAll('#subnav a').forEach(x=>x.classList.toggle('on',x.dataset.to===cur)); };
+  pg.addEventListener('scroll',upd,{passive:true}); upd();
+}
+
+const BUILTIN_TOOLS=[['resolve_term','Maps a business word to columns, values, filters, metrics or glossary terms'],['get_sample_queries','Finds your saved sample questions closest to the question'],['get_table_schema / get_metric / find_join_path','Reads schemas, metric definitions and join paths (with fan-out warnings)'],['kg_search / kg_neighbors','Explores the Context Graph'],['check_table_health','Data Ops: declared health, the owner\'s note, jobs and who to contact'],['validate_sql / run_database','Guardrailed read-only SQL on SQLite'],['evaluate_result','Quality gate on every query result'],['format_response','Response Formatter']];
+function tabTools(a){
+  return `<div class="card sec"><h3>Built-in tools</h3><div class="sub">What every agent can already do. These are managed by the platform.</div>${BUILTIN_TOOLS.map(t=>`<div class="row" style="margin-bottom:6px;align-items:flex-start"><span class="badge" style="min-width:210px;justify-content:flex-start">${esc(t[0])}</span><span class="muted">${esc(t[1])}</span></div>`).join('')}</div>`;
+}
+
+const VCLS={PASS:'ok',PARTIAL:'warn',FAIL:'bad',ERROR:'bad'};
+const miniTable=d=>d&&d.columns?`<div style="overflow:auto"><table class="dt"><thead><tr>${d.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${(d.rows||[]).slice(0,6).map(r=>`<tr>${r.map(c=>`<td>${esc(fmtCell(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="muted" style="font-size:11.5px">${d.row_count} row${d.row_count===1?'':'s'}</div>`:`<div class="muted">${esc(d?.error||'no result')}</div>`;
+const histDots=h=>(h||[]).slice().reverse().map(x=>`<span class="dot ${VCLS[x.verdict]||''}" title="${esc(x.verdict)} · ${x.confidence}% · ${new Date(x.created_at*1000).toLocaleString()}"></span>`).join('');
+function evalReport(r,hist){
+  if(!r) return '';
+  const d=r.drift, tt=r.truth||{}, mm=r.model||{};
+  const driftTxt=d?`<div class="drift">Since the previous run: ground truth <b>${d.truth_changed?'changed':'same'}</b> · agent output <b>${d.model_changed?'changed':'same'}</b> · verdict ${esc(d.prev_verdict)} → <b>${esc(r.verdict)}</b>${d.truth_changed?' · <span style="color:var(--warn)">the data moved</span>':d.model_changed?' · <span style="color:var(--warn)">agent behaviour drifted (instructions, ontology or model)</span>':''}</div>`:'<div class="muted" style="font-size:12px">First run: no earlier result to compare with.</div>';
+  return `<div class="rep"><div class="row wrap-r"><span class="badge ${VCLS[r.verdict]||''}" style="font-size:12.5px">${esc(r.verdict)}</span><div class="bar" style="flex:1;min-width:120px"><i style="width:${r.confidence}%;background:var(--${VCLS[r.verdict]||'accent'})"></i></div><b>${r.confidence}% confidence</b><span class="muted">${histDots(hist)}</span></div>
+   ${r.verdict==='ERROR'?'':`<div class="row wrap-r" style="margin:8px 0"><span class="badge">result match ${Math.round((r.result_score||0)*100)}%</span><span class="badge">columns ${r.columns_matched}/${r.columns_expected}</span><span class="badge">tables match ${Math.round((r.tables_score||0)*100)}%</span><span class="badge">rows: truth ${tt.row_count} · agent ${mm.row_count}</span>${r.sql_identical?'<span class="badge ok">same SQL</span>':''}<span class="badge">${r.duration_s}s</span></div>`}
+   ${driftTxt}${(r.notes||[]).length?`<ul style="margin:6px 0">${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+   <div class="grid2" style="margin-top:8px"><div><div class="muted" style="font-size:12px;margin-bottom:3px">GROUND TRUTH</div>${miniTable(tt)}</div><div><div class="muted" style="font-size:12px;margin-bottom:3px">AGENT OUTPUT</div>${miniTable(mm)}</div></div>
+   <details class="sqld"><summary>Compare the SQL</summary><div class="grid2"><div><div class="muted" style="font-size:12px">Ground truth</div><pre class="sql"><code>${esc(tt.sql||'')}</code></pre></div><div><div class="muted" style="font-size:12px">Agent</div><pre class="sql"><code>${esc(mm.sql||'')}</code></pre></div></div></details>
+   ${mm.text?`<details class="sqld"><summary>Agent's answer</summary><div class="md" style="margin-top:6px">${md(mm.text)}</div></details>`:''}
+   <div class="muted" style="font-size:11.5px;margin-top:6px">Run ${new Date(r.created_at*1000).toLocaleString()}</div></div>`;
+}
+function evalCard(a,c,n){
+  const i=idx(a.id), p=k=>`agents.${i}.evals.${n}.${k}`, e=(ui.evalRes[a.id]?.cases||{})[c.id], running=ui.evRunning.has(c.id);
+  return `<div class="card sec evc" id="ev-${c.id}"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="row">${running?'<span class="badge acc">running…</span>':e?`<span class="badge ${VCLS[e.latest.verdict]||''}">${esc(e.latest.verdict)} · ${e.latest.confidence}%</span>`:'<span class="badge">not run yet</span>'}</div>
+   <span><button class="btn sm" data-act="ev-run" data-id="${c.id}" ${running?'disabled':''}>▶ Run</button> <button class="btn sm ghost danger" data-act="del" data-path="agents.${i}.evals" data-i="${n}">✕</button></span></div>
+   <div class="field"><label class="f">Question</label>${area(p('question'),c.question,2)}</div>
+   <div class="field" style="margin-bottom:6px"><label class="f">Ground-truth SQL (the correct answer)</label>${area(p('sql'),c.sql,5,'class="mono"')}</div>
+   <div class="row" style="margin-bottom:6px"><button class="btn sm" data-act="sql-preview" data-sqlpath="${p('sql')}" data-pv="pv-ev-${c.id}">Preview SQL result</button></div><div id="pv-ev-${c.id}"></div>
+   ${running?`<div class="rep running"><div class="row"><span class="spin"></span><b>Running the agent and your SQL…</b><span class="muted ev-elapsed" data-id="${c.id}">${Math.round((Date.now()-(ui.evStart[c.id]||Date.now()))/1000)}s</span></div><div class="muted" style="font-size:12.5px;margin-top:4px">The previous result was cleared. The new report appears here when this run finishes.</div></div>`:e?evalReport(e.latest,e.history):''}</div>`;
+}
+function evalSummary(a){
+  const nRun=(a.evals||[]).filter(c=>ui.evRunning.has(c.id)).length;
+  const cs=(a.evals||[]).filter(c=>!ui.evRunning.has(c.id)).map(c=>ui.evalRes[a.id]?.cases?.[c.id]?.latest).filter(Boolean);
+  if(!cs.length) return nRun?`<div class="card sec"><div class="row"><span class="spin"></span><b>Running ${nRun} question${nRun===1?'':'s'}…</b></div></div>`:'<div class="card sec muted">No runs yet. Add questions with ground-truth SQL, then press Run all.</div>';
+  const n=v=>cs.filter(x=>x.verdict===v).length, avg=Math.round(cs.reduce((s,x)=>s+x.confidence,0)/cs.length), lr=ui.evalRes[a.id]?.last_run;
+  return `<div class="card sec"><div class="row wrap-r"><b style="font-size:18px">${avg}% avg confidence</b><span class="badge ok">${n('PASS')} pass</span><span class="badge warn">${n('PARTIAL')} partial</span><span class="badge bad">${n('FAIL')+n('ERROR')} fail / error</span>${nRun?`<span class="badge acc"><span class="spin"></span>${nRun} running</span>`:''}${lr?`<span class="muted">last full run ${new Date(lr.created_at*1000).toLocaleString()} · ${lr.summary.duration_s}s</span>`:''}</div></div>`;
+}
+function tabEvals(a){
+  const i=idx(a.id);
+  return `<div class="banner">Each question is answered by the <b>real agent</b>; its result is compared with the result of your SQL (the numbers, not the wording). Re-run after changing data, instructions, ontology or model to see what drifted. This is separate from the quality check the agent runs on its own answers.</div>
+  <div id="ev-sum">${evalSummary(a)}</div>
+  <div class="row" style="justify-content:flex-end;margin:12px 0"><button class="btn" data-act="ev-run-all">▶ Run all</button><button class="btn primary" data-act="add" data-path="agents.${i}.evals" data-tpl="evalcase">Add</button></div>
+  <div id="ev-list">${(a.evals||[]).map((c,n)=>evalCard(a,c,n)).join('')||'<div class="card sec muted">No eval questions yet. Add a question with its ground-truth SQL.</div>'}</div>`;
+}
+function refreshEvals(aid){ const a=agentById(aid), l=$('#ev-list'); if(!a||!l||route().id!==aid||route().tab!=='evals') return; l.innerHTML=(a.evals||[]).map((c,n)=>evalCard(a,c,n)).join(''); const s=$('#ev-sum'); s&&(s.innerHTML=evalSummary(a)); }
+function refreshEvalCard(aid,id){ const a=agentById(aid); if(!a||route().tab!=='evals') return; const n=(a.evals||[]).findIndex(c=>c.id===id), el=$('#ev-'+id); if(n<0||!el) return; el.outerHTML=evalCard(a,a.evals[n],n); const fresh=$('#ev-'+id); fresh&&fresh.classList.add('flash'); const s=$('#ev-sum'); s&&(s.innerHTML=evalSummary(a)); }
+async function loadEvals(aid){ try{ ui.evalRes[aid]=await api(`/api/agents/${aid}/evals`); }catch(e){ return; } refreshEvals(aid); }
+async function runEvals(aid,ids){
+  const a=agentById(aid); await flushAll();
+  const target=ids||(a.evals||[]).filter(c=>c.question&&c.sql).map(c=>c.id); if(!target.length){ toast('Add a question and SQL first'); return; }
+  let failed=false; target.forEach(id=>{ ui.evRunning.add(id); ui.evStart[id]=Date.now(); }); refreshEvals(aid);
+  clearInterval(ui.evTimer); ui.evTimer=setInterval(()=>document.querySelectorAll('.ev-elapsed').forEach(el=>{ el.textContent=Math.round((Date.now()-(ui.evStart[el.dataset.id]||Date.now()))/1000)+'s'; }),1000);
+  try{
+    const resp=await fetch(`/api/agents/${aid}/evals/run`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids})});
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
+    const reader=resp.body.getReader(), dec=new TextDecoder(); let buf='';
+    for(;;){ const {done,value}=await reader.read(); if(done) break; buf+=dec.decode(value,{stream:true}); let k;
+      while((k=buf.indexOf('\n\n'))>=0){ const chunk=buf.slice(0,k); buf=buf.slice(k+2); if(!chunk.startsWith('data: ')) continue; const ev=JSON.parse(chunk.slice(6));
+        const st=ui.evalRes[aid]||(ui.evalRes[aid]={cases:{},last_run:null});
+        if(ev.type==='case'){ const r=ev.result, old=st.cases[r.eval_id]; st.cases[r.eval_id]={latest:r,history:[{run_id:r.run_id,created_at:r.created_at,verdict:r.verdict,confidence:r.confidence},...(old?old.history:[])].slice(0,8)}; ui.evRunning.delete(r.eval_id); refreshEvalCard(aid,r.eval_id); }
+        else if(ev.type==='done'&&!ids){ st.last_run={created_at:Date.now()/1000,summary:ev.summary}; } } }
+  }catch(e){ failed=true; toast('Eval run failed: '+e.message); }
+  const stuck=target.some(id=>ui.evRunning.has(id)); target.forEach(id=>ui.evRunning.delete(id)); if(!ui.evRunning.size) clearInterval(ui.evTimer);
+  if(failed||stuck) refreshEvals(aid); else { const sm=$('#ev-sum'); sm&&(sm.innerHTML=evalSummary(a)); }   // keep the freshly rendered (highlighted) cards
+}
+async function sqlPreview(aid,sqlpath,pvid){
+  const el=$('#'+pvid); if(!el) return; el.innerHTML='<div class="muted">Running…</div>';
+  try{ await flushAll(); const r=await api(`/api/agents/${aid}/sql/preview`,{method:'POST',body:{sql:getP(root(),sqlpath)||''}});
+    el.innerHTML=r.ok?`<div class="muted" style="font-size:12px;margin:4px 0">${r.row_count} row${r.row_count===1?'':'s'} · ${r.exec_ms} ms · tables: ${esc(r.tables.join(', '))}${r.injected.length?` · mandatory filters added by the platform: ${esc(r.injected.map(x=>x.split(': ')[1]).join(', '))}`:''}</div>`+miniTable({columns:r.columns,rows:r.rows,row_count:r.row_count}):`<div class="alert">${esc(r.error)}</div>`;
+  }catch(e){ el.innerHTML=`<div class="alert">${esc(e.message)}</div>`; }
+}
+
+/* ───────────────────────── ontology (schema) + knowledge graph (instances): built by the backend ───────────────────────── */
+const GCOL={data:'#6366f1',semantic:'#16a34a',ops:'#d97706',org:'#0ea5e9',entity:'#9333ea'}, HCOL={'HEALTHY':'#16a34a','DEGRADED-DQ':'#d97706','CRITICAL-INC':'#dc2626'};
+function decorate(nodes){ nodes.forEach(n=>{ n.props=n.props||{}; n.color=n.cls===CID.DATA_OPS?(HCOL[n.props.health]||GCOL.ops):(GCOL[n.group]||GCOL.entity); n.dashed=n.dashed||(n.cls===CID.DATA_OPS&&!!n.props.health&&n.props.health!=='HEALTHY'); n.w=n.cls===CID.COLUMN?126:160; n.h=n.cls===CID.COLUMN?30:44; }); }
+
+/* force layout: seeds new nodes next to placed neighbours so edits don't scramble the picture */
+function layout(m,W,H,P){
+  const hash=s=>{ let h=7; for(const c of s) h=(h*31+c.charCodeAt(0))>>>0; return h/4294967295; };
+  const bands={semantic:.14,data:.38,entity:.38,ops:.66,org:.88};
+  m.nodes.forEach(n=>{ const p=P[n.id]; if(p){ n.x=p.x; n.y=p.y; n.pinned=true; } });
+  m.nodes.forEach(n=>{ if(n.pinned) return;
+    const nb=m.edges.map(e=>e.f===n?e.t:e.t===n?e.f:null).find(x=>x&&x.pinned);
+    if(nb){ n.x=nb.x+(hash(n.id)-.5)*200; n.y=nb.y+(hash(n.id+'y')-.5)*200; }
+    else { n.x=(bands[n.group]??.5)*W+(hash(n.id)-.5)*W*.25; n.y=H*.1+hash(n.id+'y')*H*.8; } });
+  const free=m.nodes.filter(n=>!n.pinned); if(!free.length) return;
+  const iters=free.length===m.nodes.length?300:90; const all=m.nodes;
+  for(let it=0;it<iters;it++){ const cool=1-it/iters;
+    for(let i=0;i<all.length;i++) for(let j=i+1;j<all.length;j++){ const a=all[i],b=all[j]; let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy; if(d2<1){dx=1;dy=1;d2=2;} const d=Math.sqrt(d2); if(d>800) continue; const f=32000/d2; const fx=dx/d*f,fy=dy/d*f; if(!a.pinned){a.x+=fx;a.y+=fy;} if(!b.pinned){b.x-=fx;b.y-=fy;} }
+    m.edges.forEach(e=>{ const a=e.f,b=e.t; if(a===b) return; const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1; const f=(d-230)*.03; const fx=dx/d*f,fy=dy/d*f; if(!a.pinned){a.x+=fx;a.y+=fy;} if(!b.pinned){b.x-=fx;b.y-=fy;} });
+    free.forEach(n=>{ n.x+=(W/2-n.x)*.02; n.y+=(H/2-n.y)*.02; }); }
+  m.nodes.forEach(n=>{ P[n.id]={x:n.x,y:n.y}; });
+}
+
+const EDIT_TAB={[CID.TABLE]:'tables',[CID.COLUMN]:'tables',[CID.FILTER]:'metrics',['cls.sample_query']:'metrics',[CID.METRIC]:'metrics',[CID.GLOSSARY_TERM]:'glossary'};
+function laneLayout(m,W,H,P){
+  const X={data:.1,semantic:.37,ops:.64,org:.9}, deg={}; m.edges.forEach(e=>{ deg[e.f.id]=(deg[e.f.id]||0)+1; deg[e.t.id]=(deg[e.t.id]||0)+1; });
+  m.nodes.forEach(n=>{ const p=P[n.id]; if(p){ n.x=p.x; n.y=p.y; n.pinned=true; } });
+  Object.keys(X).forEach(g=>{ const ns=m.nodes.filter(n=>!n.pinned&&((n.group in X)?n.group:'data')===g).sort((a,b)=>(deg[b.id]||0)-(deg[a.id]||0)); const k=ns.length; if(!k) return;
+    const slots=[...Array(k).keys()].sort((a,b)=>Math.abs(a-(k-1)/2)-Math.abs(b-(k-1)/2)); ns.forEach((n,r)=>{ n.x=X[g]*W; n.y=H*(.1+.8*(k===1?.5:slots[r]/(k-1))); P[n.id]={x:n.x,y:n.y}; }); });
+}
+const kgSearch=a=>`<div class="kgsearch"><input id="kg-q" type="search" placeholder="Search the graph" value="${esc((ui.kgQ&&ui.kgQ[a.id])||'')}"></div>`;
+function graphTab(a,kind){   // the agent's Context Graph: pick exactly which ontology classes to see
+  return `<div id="gbanner"></div><div class="kgwrap"><aside class="kgside card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Ontology classes</b><span class="muted sm" id="kg-count"></span></div>
+   <div class="row" style="gap:6px;margin-bottom:8px"><button class="btn sm" data-act="kg-all">Select all</button><button class="btn sm" data-act="kg-none">Clear all</button></div>
+   <div id="kg-classes"><div class="muted sm">Loading…</div></div><div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">${toggle(kind==='ontology'?'ui.graph.labelsO':'ui.graph.labelsK',kind==='ontology'?ui.graph.labelsO:ui.graph.labelsK,'Edge labels')}</div></aside>
+   <div class="kgmain"><div class="row wrap-r" style="margin-bottom:6px"><span class="muted sm">drag nodes · scroll to zoom · drag background to pan · click a node for details</span><span style="flex:1"></span><button class="btn sm" data-act="gfit">Fit to screen</button><button class="btn sm" data-act="grelayout">Re-layout</button>${kind==='kg'?`<a class="btn sm" href="/api/agents/${a.id}/graph.cypher" download>Download openCypher</a>`:''}</div>
+   <div class="kgstage"><svg class="graph" id="gsvg"><g id="vp"></g></svg><div class="card sec kgpop" id="gdetail" style="display:none"></div></div><div id="gfoot"></div></div></div>`;
+}
+const tabOntology=a=>graphTab(a,'ontology');
+const tabKG=a=>graphTab(a,'kg');
+function renderKgClasses(a){
+  const F=ui.kgFull[a.id], sel=ui.kgSel[a.id], el=$('#kg-classes'); if(!F||!el) return;
+  const cnt={}, onto=a.id==='__onto'; F.m.nodes.forEach(n=>{ cnt[n.cls]=(cnt[n.cls]||0)+1; });
+  const num=c=>onto?((schemaCls(c.id)||{attributes:[]}).attributes.length):(cnt[c.id]||0);
+  el.innerHTML=F.classes.map(c=>`<label class="kgc ${num(c)||onto?'':'zero'}" ${onto?'title="Number of attributes"':''}><input type="checkbox" data-kgclass="${esc(c.id)}" ${sel.has(c.id)?'checked':''}><i style="background:${GCOL[c.group]||GCOL.entity}"></i><span class="grow">${esc(c.name)}</span><span class="muted sm">${num(c)}</span></label>`).join('');
+}
+function drawKg(a){
+  const F=ui.kgFull[a.id], sel=ui.kgSel[a.id], old=$('#gsvg'); if(!F||!old) return;
+  const kind=a.id==='__onto'?'ontology':'kg'; ui.selEdge=null;
+  F.m.nodes.forEach(n=>{ n.pinned=false; n.hit=false; });
+  const q=((ui.kgQ&&ui.kgQ[a.id])||'').trim().toLowerCase();
+  let nodes, note;
+  if(q){   // a search looks at the whole graph, whatever the class filter says: every word must appear somewhere on the node
+    const words=q.split(/\s+/), text=n=>[n.label,n.sub,n.class_name,...Object.values(n.props||{}).map(v=>typeof v==='object'?JSON.stringify(v):String(v))].join(' ').toLowerCase();
+    const hits=F.m.nodes.filter(n=>words.every(w=>text(n).includes(w))), shown=hits.slice(0,200), hs=new Set(shown.map(n=>n.id)); shown.forEach(n=>{ n.hit=true; });
+    const keep=new Set(hs); if(hs.size<=80) F.m.edges.forEach(e=>{ if(hs.has(e.f.id)) keep.add(e.t.id); if(hs.has(e.t.id)) keep.add(e.f.id); });   // a few matches also show what they connect to
+    nodes=F.m.nodes.filter(n=>keep.has(n.id));
+    note=`${hits.length} match${hits.length===1?'':'es'}${hits.length>shown.length?` (showing ${shown.length})`:''}${keep.size>hs.size?` · ${keep.size-hs.size} connected`:''}`;
+  } else { nodes=F.m.nodes.filter(n=>sel.has(n.cls)); note=`${nodes.length} of ${F.m.nodes.length} nodes`; }
+  const ids=new Set(nodes.map(n=>n.id)), edges=F.m.edges.filter(e=>ids.has(e.f.id)&&ids.has(e.t.id));
+  const c=$('#kg-count'); if(c) c.textContent=note;
+  const n2=old.cloneNode(false); n2.innerHTML='<g id="vp"></g>'; old.replaceWith(n2);
+  if(ui.sel&&!ids.has(ui.sel)) ui.sel=null;
+  const d=$('#gdetail'); if(d){ d.style.display='none'; d.innerHTML=''; }
+  if(!nodes.length){ n2.innerHTML=`<text x="50%" y="50%" text-anchor="middle" style="fill:var(--muted)">${q?'Nothing in the graph matches “'+esc(q)+'”.':'Select an ontology class on the left to see its nodes.'}</text>`; return; }
+  delete ui.view[a.id+':'+kind];   // re-fit when the selection changes
+  initGraphModel(a,kind,{nodes,edges},kind==='ontology'?{lanes:true}:undefined);
+}
+async function initGraph(a,kind){
+  const svg=$('#gsvg'); if(!svg) return;
+  await flushAll();   // the backend compiles the graph from the saved config
+  let m,onto; try{ [m,onto]=await Promise.all([api(`/api/agents/${a.id}/graph?cols=true&filters=true&sem=true&ops=true`),api('/api/ontology')]); }
+  catch(e){ const b=$('#gbanner'); b&&(b.innerHTML=`<div class="banner">Could not load the graph: ${esc(e.message)}</div>`); return; }
+  if($('#gsvg')!==svg) return;   // navigated away meanwhile
+  decorate(m.nodes); const ix=Object.fromEntries(m.nodes.map(n=>[n.id,n])); m.edges=m.edges.map(e=>({...e,f:ix[e.f],t:ix[e.t]})).filter(e=>e.f&&e.t);
+  ONTO=onto; const classes=onto.schema.classes.map(c=>({id:c.id,name:c.name,group:c.group}));
+  ui.kgFull[a.id]={m,classes};
+  if(!ui.kgSel[a.id]) ui.kgSel[a.id]=new Set(classes.filter(c=>c.id!==CID.COLUMN).map(c=>c.id));   // columns are many: off until you ask for them
+  const bad=m.violations.length>0, notes=m.violations.concat(m.warnings.map(w=>'⚠ '+w));
+  $('#gfoot').innerHTML=`<div class="banner" style="margin-top:10px;background:${bad?'var(--bad-soft)':'var(--ok-soft)'};color:${bad?'var(--bad)':'var(--ok)'}">${bad?'✕':'✓'} ${bad?`${m.violations.length} ontology violation(s)`:'Conforms to the ontology'} · ${m.nodes.length} nodes · ${m.edges.length} edges${m.warnings.length?` · ${m.warnings.length} warning(s)`:''}${notes.map(v=>`<div style="font-size:12.5px">${esc(v)}</div>`).join('')}</div>`;
+  renderKgClasses(a); drawKg(a);
+}
+function initGraphModel(a,kind,m,opts){
+  const svg=$('#gsvg'); if(!svg) return;
+  const key=a.id+':'+kind, P=ui.pos[key]||(ui.pos[key]={});
+  const rect=()=>svg.getBoundingClientRect(); const W=rect().width,H=rect().height;
+  const LW=Math.max(W,1500),LH=Math.max(H,1000);
+  (opts&&opts.lanes?laneLayout:layout)(m,LW,LH,P);
+  const fit=()=>{ const xs=m.nodes.map(n=>n.x),ys=m.nodes.map(n=>n.y); const x0=Math.min(...xs)-110,x1=Math.max(...xs)+110,y0=Math.min(...ys)-50,y1=Math.max(...ys)+50;
+    const k=Math.max(.25,Math.min(1.1,W/(x1-x0),H/(y1-y0))); return {k,x:W/2-k*(x0+x1)/2,y:H/2-k*(y0+y1)/2}; };
+  const V=ui.view[key]||(ui.view[key]=fit());
+  /* parallel edges get a perpendicular offset */
+  const seen={}; m.edges.forEach(e=>{ const k=[e.f.id,e.t.id].sort().join('|'); (seen[k]=seen[k]||[]).push(e); });
+  Object.values(seen).forEach(arr=>arr.forEach((e,i)=>{ e.off=(i-(arr.length-1)/2)*34; }));
+  const colors=[...new Set(m.nodes.map(n=>n.color))]; const lab=kind==='kg'?ui.graph.labelsK:ui.graph.labelsO;
+  const clip=(n,dx,dy)=>{ const t=Math.min((n.w/2+3)/Math.abs(dx||1e-9),(n.h/2+3)/Math.abs(dy||1e-9)); return [n.x+dx*t,n.y+dy*t]; };
+  const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+  const eText=e=>e.label?`${e.rel_name}: ${e.label}`:e.rel_name;   // e.g. JOINS_TO: soldAt (the relationship's current label, then the join's own name)
+  function draw(){
+    const sel=ui.sel&&m.nodes.find(n=>n.id===ui.sel)?ui.sel:null; const se=ui.selEdge!=null?m.edges[ui.selEdge]:null; const adj=new Set(se?[se]:[]),nb=new Set(sel?[sel]:(se?[se.f.id,se.t.id]:[]));
+    if(sel) m.edges.forEach(e=>{ if(e.f.id===sel||e.t.id===sel){ adj.add(e); nb.add(e.f.id); nb.add(e.t.id); } });
+    let h=`<defs>${colors.map(c=>`<marker id="ar${c.slice(1)}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="${6/Math.max(.6,V.k)>9?9:6}" markerHeight="6" orient="auto"><path d="M0,0L8,4L0,8z" fill="${c}"/></marker>`).join('')}</defs>`;
+    m.edges.forEach((e,ei)=>{ const c=e.f.color, dim=(sel||se)&&!adj.has(e); let d,mx,my;
+      if(e.f===e.t){ const x=e.f.x,y=e.f.y-e.f.h/2; d=`M${x-22},${y} C${x-42},${y-48} ${x+42},${y-48} ${x+22},${y}`; mx=x; my=y-40; }
+      else{ const dx=e.t.x-e.f.x,dy=e.t.y-e.f.y,L=Math.hypot(dx,dy)||1; const ox=-dy/L*(e.off||0)*2,oy=dx/L*(e.off||0)*2; const cx=(e.f.x+e.t.x)/2+ox,cy=(e.f.y+e.t.y)/2+oy;
+        const p1=clip(e.f,cx-e.f.x,cy-e.f.y),p2=clip(e.t,cx-e.t.x,cy-e.t.y); d=`M${p1[0]},${p1[1]} Q${cx},${cy} ${p2[0]},${p2[1]}`; mx=.25*p1[0]+.5*cx+.25*p2[0]; my=.25*p1[1]+.5*cy+.25*p2[1]; }
+      h+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${adj.has(e)?2.4:1.4}" ${e.dashed||(e.t.cls===CID.DATA_OPS&&e.t.props.health&&e.t.props.health!=='HEALTHY')?'stroke-dasharray="5 4"':''} marker-end="url(#ar${c.slice(1)})" opacity="${dim?.12:.75}"/><path class="gedge" data-ei="${ei}" d="${d}" fill="none" stroke="transparent" stroke-width="14" style="cursor:pointer"/>`; e.mid=[mx,my];
+      if((lab&&!dim)||adj.has(e)) h+=`<text x="${mx}" y="${my-3}" font-size="10.5" text-anchor="middle" stroke="var(--panel)" stroke-width="3" paint-order="stroke" style="fill:${c}">${esc(eText(e))}</text>`; });
+    m.nodes.forEach(n=>{ const dim=(sel||se)&&!nb.has(n.id), isc=n.cls===CID.COLUMN; 
+      h+=`<g class="gnode" data-id="${esc(n.id)}" transform="translate(${n.x-n.w/2},${n.y-n.h/2})" opacity="${dim?.25:1}"><rect width="${n.w}" height="${n.h}" rx="${isc?6:9}" fill="${n.color}" fill-opacity="${n.hit?.4:.14}" stroke="${n.color}" stroke-width="${n.id===sel?3:(n.hit?3:1.5)}" ${n.dashed?'stroke-dasharray="4 3"':''}/>
+      <text x="${n.w/2}" y="${isc?19:19}" text-anchor="middle" font-size="${isc?11:12.5}" font-weight="600">${esc(trunc(n.label,isc?17:23))}</text>${isc?'':`<text x="${n.w/2}" y="34" text-anchor="middle" font-size="10" style="fill:var(--muted)">${esc(trunc(n.sub,28))}</text>`}</g>`; });
+    $('#vp').innerHTML=h; $('#vp').setAttribute('transform',`translate(${V.x},${V.y}) scale(${V.k})`);
+  }
+  function details(){
+    const n=m.nodes.find(x=>x.id===ui.sel), e=ui.selEdge!=null?m.edges[ui.selEdge]:null, box=$('#gdetail');
+    if(!box) return;
+    if(!n&&!e){ box.innerHTML=''; box.style.display='none'; return; }
+    box.style.display='';
+    const tab=n&&kind==='kg'?(EDIT_TAB[n.cls]||null):null;
+    box.innerHTML=(n?nodeHtml(n,m,kind):edgeHtml(e,m,kind))+(tab?`<div style="margin-top:10px"><button class="btn sm" data-act="edit-node" data-tab="${tab}">Edit in the ${tab} tab</button></div>`:'');
+    box.insertAdjacentHTML('afterbegin','<button class="btn sm x" title="Close">✕</button>'); box.querySelector('.x').onclick=()=>{ ui.sel=null; ui.selEdge=null; draw(); details(); };
+    const sw=svg.clientWidth,sh=svg.clientHeight,pw=Math.min(400,sw-16), ax=n?n.x:(e.mid?e.mid[0]:0), ay=n?n.y:(e.mid?e.mid[1]:0), nx=ax*V.k+V.x, ny=ay*V.k+V.y, hw=(n?n.w/2:6)*V.k; box.style.width=pw+'px';
+    let left=nx+hw+14; if(left+pw>sw-8) left=nx-hw-14-pw; left=Math.max(8,Math.min(left,sw-pw-8));
+    const bh=box.offsetHeight; box.style.left=left+'px'; box.style.top=Math.max(8,Math.min(ny-bh/2,sh-bh-8))+'px';
+  }
+  /* interaction */
+  let drag=null,pan=null,moved=0,edgeHit=null;
+  const world=e=>{ const r=rect(); return [(e.clientX-r.left-V.x)/V.k,(e.clientY-r.top-V.y)/V.k]; };
+  svg.addEventListener('pointerdown',e=>{ svg.setPointerCapture(e.pointerId); moved=0; const g=e.target.closest('.gnode'); edgeHit=(!g&&e.target.closest('.gedge'))||null;
+    if(g){ const n=m.nodes.find(x=>x.id===g.dataset.id); const [wx,wy]=world(e); drag={n,dx:wx-n.x,dy:wy-n.y}; } else pan={sx:e.clientX,sy:e.clientY,vx:V.x,vy:V.y}; });
+  svg.addEventListener('pointermove',e=>{ if(drag){ const [wx,wy]=world(e); const nx=wx-drag.dx,ny=wy-drag.dy; moved+=Math.abs(nx-drag.n.x)+Math.abs(ny-drag.n.y); if(moved>=4){ const b=$('#gdetail'); if(b) b.style.display='none'; } drag.n.x=nx; drag.n.y=ny; P[drag.n.id]={x:nx,y:ny}; draw(); }
+    else if(pan){ moved+=Math.abs(e.movementX)+Math.abs(e.movementY); if(moved>=4){ const b=$('#gdetail'); if(b) b.style.display='none'; } V.x=pan.vx+e.clientX-pan.sx; V.y=pan.vy+e.clientY-pan.sy; $('#vp').setAttribute('transform',`translate(${V.x},${V.y}) scale(${V.k})`); } });
+  svg.addEventListener('pointerup',()=>{ if(moved<4){ ui.sel=drag?drag.n.id:null; ui.selEdge=(!drag&&edgeHit)?+edgeHit.dataset.ei:null; draw(); details(); } drag=null; pan=null; edgeHit=null; });
+  svg.addEventListener('wheel',e=>{ e.preventDefault(); const r=rect(),px=e.clientX-r.left,py=e.clientY-r.top; const k=Math.max(.2,Math.min(3,V.k*Math.exp(-e.deltaY*.0015)));
+    V.x=px-(px-V.x)*(k/V.k); V.y=py-(py-V.y)*(k/V.k); V.k=k; draw(); { const b=$('#gdetail'); if(b) b.style.display='none'; } },{passive:false});
+  draw(); details();
+}
+
+/* ───────────────────────── events ───────────────────────── */
+const TPL={
+ cfilter:()=>({id:'f_'+rnd(),name:'new_filter',type:'semantic',sql:'',aliases:[],description:''}),
+ cjoin:()=>({id:'j_'+rnd(),name:'',predicate:'',from:'',to:'',clause:'',type:'INNER',card:'many-to-one',conf:1,notes:''}),
+ cmeasure:()=>({id:'m_'+rnd(),name:'new_measure',synonyms:[],formula:'',tables:[],desc:'',sql:''}),
+ cterm:()=>({id:'g_'+rnd(),term:'New term',def:'',synonyms:[],tables:[]}),
+ cjob:()=>({id:'job_'+rnd(),name:'',engine:'',cron:'0 * * * *',tz:'America/New_York'}),
+ cdomain:()=>({id:'dom_'+rnd(),name:'New domain',description:''}),
+ cknowledge:()=>({id:'k_'+rnd(),title:'New item',kind:'document',store:'',url:'',description:'',updated_at:'',tables:[],jobs:[],metrics:[]}),
+ cincident:()=>({id:'inc_'+rnd(),title:'New incident',severity:'medium',status:'open',started_at:new Date().toISOString().slice(0,10),resolved_at:'',summary:'',impact:'',external_id:'',team:'',tables:[],jobs:[]}),
+ xfilter:()=>({id:'f_'+rnd(),table:'',name:'new_filter',type:'semantic',sql:'',aliases:[],description:''}),
+ xjoin:()=>({id:'j_'+rnd(),name:'',predicate:'relatesTo',from:'',to:'',clause:'',type:'INNER',card:'many-to-one'}),
+ xterm:()=>({id:'g_'+rnd(),term:'New term',def:'',synonyms:[],tables:[]}),
+ xmeasure:()=>({id:'m_'+rnd(),name:'new_measure',synonyms:[],formula:'',tables:[],desc:'',sql:'',_ts:Date.now()}),
+ sample:()=>({question:'',sql:''}),
+ evalcase:()=>({id:'ev_'+Math.random().toString(36).slice(2,8),question:'',sql:'',notes:''}),
+ server:()=>({name:'',transport:'http',target:'',description:'',enabled:false}),
+ term:()=>({term:'New term',def:'',synonyms:[]}),
+ join:()=>({name:'new join',predicate:'relatesTo',from:'',to:'',clause:'',type:'INNER',card:'many-to-one',conf:1.0}),
+ job:()=>({id:'new_job',name:'New job',engine:'',cron:'0 * * * *',tz:'America/New_York'}),
+};
+const root=()=>({agents:S.agents,ui,cat:CAT});
+const rnd=()=>Math.random().toString(36).slice(2,8);
+const needAdmin=path=>{ if(path&&String(path).startsWith('cat.')&&!ui.admin){ toast('Turn on Admin mode to edit the catalog'); return true; } return false; };
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const act=b.dataset.act; const r=route();
+  if(e.target.matches('input,select,textarea')) return;
+  if(act==='open-agent'){ if(e.target.closest('[data-act="del-agent"]')) return; location.hash=`#/a/${b.dataset.id}/chat`; }
+  else if(act==='del-agent'){ e.stopPropagation(); const a=agentById(b.dataset.id); modal(`<h3>Delete “${esc(a.name)}”?</h3><div class="muted">This removes its tables, glossary, joins and metrics configuration. This can't be undone.</div><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn primary" style="background:var(--bad);border-color:var(--bad)" data-act="del-agent-ok" data-id="${a.id}">Delete agent</button></div>`); }
+  else if(act==='del-agent-ok'){ api('/api/agents/'+b.dataset.id,{method:'DELETE'}).then(()=>{ S.agents=S.agents.filter(x=>x.id!==b.dataset.id); delete saved[b.dataset.id]; delete ui.chat[b.dataset.id]; closeModal(); render(); }).catch(()=>toast('Delete failed')); }
+  else if(act==='thumbs-up'){ const v=ui.saveBuf[b.dataset.uid], st=chatState(r.id); if(!v||!st.sid||b.disabled) return;
+    const idx=st.msgs.findIndex(m=>m.role==='assistant'&&m.answer&&m.answer.question===v.q&&m.answer.text===v.a); b.disabled=true; b.textContent='Saving…';
+    api(`/api/agents/${r.id}/feedback/up`,{method:'POST',body:JSON.stringify({session_id:st.sid,message_id:String(idx<0?st.msgs.length:idx),question:v.q,answer:v.a,sqls:v.sqls})})
+      .then(()=>{ b.textContent='👍 Saved for review'; }).catch(()=>{ b.disabled=false; b.textContent='👍 Helpful'; toast('Could not save feedback'); }); }
+  else if(act==='fb-sub'){ fbS(r.id).sub=b.dataset.sub; refreshFeedbacks(r.id); }
+  else if(act==='fb-set'){ api(`/api/agents/${r.id}/corpus/${b.dataset.id}`,{method:'PATCH',body:{status:b.dataset.st}}).then(()=>loadFeedbacks(r.id)).catch(()=>toast('Could not update')); }
+  else if(act==='fb-del'){ const id=b.dataset.id; modal(`<h3>Remove this entry?</h3><div class="muted">It is deleted for good and the agent can no longer use it.</div><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn primary" style="background:var(--bad);border-color:var(--bad)" data-act="fb-del-ok" data-id="${id}">Remove</button></div>`); }
+  else if(act==='fb-del-ok'){ api(`/api/agents/${r.id}/corpus/${b.dataset.id}`,{method:'DELETE'}).then(()=>{ closeModal(); loadFeedbacks(r.id); }).catch(()=>toast('Could not remove')); }
+  else if(act==='fb-edit'){ const x=(fbS(r.id).items||[]).find(i=>i.id===b.dataset.id); if(x) fbForm(x,'Edit entry','fb-edit-ok','Save',x.id); }
+  else if(act==='fb-edit-ok'){ api(`/api/agents/${r.id}/corpus/${b.dataset.id}`,{method:'PATCH',body:fbRead()}).then(()=>{ closeModal(); loadFeedbacks(r.id); }).catch(()=>toast('Could not save')); }
+  else if(act==='fb-add'){ fbForm(null,'Add an approved entry','fb-add-ok','Add'); }
+  else if(act==='fb-add-ok'){ const d=fbRead(); if(!d.question){ toast('A question is required'); return; } api(`/api/agents/${r.id}/corpus`,{method:'POST',body:d}).then(()=>{ closeModal(); fbS(r.id).sub='approved'; loadFeedbacks(r.id); }).catch(()=>toast('Could not add')); }
+  else if(act==='fb-addq'){ $('#fb-qs').insertAdjacentHTML('beforeend',fbQueryRow()); }
+  else if(act==='fb-rmq'){ b.closest('.fbq').remove(); }
+  else if(act==='close'){ closeModal(); }
+  else if(act==='tbl-add'){ const ag=agentById(r.id), n=b.dataset.t; if(ag&&!ag.tables.includes(n)){ ag.tables.push(n); ui.pickQ=''; persist(); render(); toast(n+' added'); } }
+  else if(act==='tbl-del'){ const ag=agentById(r.id), n=b.dataset.t; if(!ag) return; const own=(ag.extras.filters||[]).filter(f=>f.table===n).length;
+    modal(`<h3>Remove “${esc(n)}” from ${esc(ag.name)}?</h3><div class="muted">Its columns, filters, joins, measures and glossary terms from the catalog stop applying to this agent.${own?` The ${own} filter${own===1?'':'s'} you added for this agent on this table ${own===1?'is':'are'} deleted.`:''} The table stays in the catalog and other agents keep it.</div><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn primary" style="background:var(--bad);border-color:var(--bad)" data-act="tbl-del-ok" data-t="${esc(n)}">Remove</button></div>`); }
+  else if(act==='tbl-del-ok'){ const ag=agentById(r.id), n=b.dataset.t, k=ag?ag.tables.indexOf(n):-1; if(k>=0){ ag.tables.splice(k,1); ag.extras.filters=(ag.extras.filters||[]).filter(f=>f.table!==n); persist(); toast(n+' removed'); } closeModal(); render(); }
+  else if(act==='new-agent'){ modal(`<h3>Create agent</h3><div class="field"><label class="f">Name</label><input id="na-name" placeholder="e.g. Finance Close Agent"></div><div class="field"><label class="f">Description</label><input id="na-desc" placeholder="What is this agent for?"></div>
+    <div class="field"><label class="f">Start from</label><select id="na-tpl"><option value="blank">Blank (pick tables from the catalog)</option>${S.agents.map(a=>`<option value="${a.id}">Clone “${esc(a.name)}”</option>`).join('')}</select></div><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="create-agent">Create</button></div>`); }
+  else if(act==='create-agent'){
+    const name=$('#na-name').value.trim(); if(!name){ $('#na-name').focus(); return; }
+    api('/api/agents',{method:'POST',body:{name,desc:$('#na-desc').value.trim(),template:$('#na-tpl').value}}).then(n=>{ S.agents.push(n); saved[n.id]=JSON.stringify(n); closeModal(); location.hash=`#/a/${n.id}/settings/general`; }).catch(()=>toast('Create failed')); }
+  else if(act==='new-chat'){ ui.chat[r.id]={sid:null,msgs:[]}; render(); }
+  else if(act==='open-session'){ api('/api/sessions/'+b.dataset.id+'/messages').then(ms=>{ ui.chat[r.id]={sid:b.dataset.id,msgs:ms.map(m=>m.role==='user'?{role:'user',text:m.text}:{role:'assistant',steps:m.steps,answer:m.answer})}; if(r.page==='chat') render(); else location.hash=`#/a/${r.id}/chat`; }); }
+  else if(act==='del-session'){ e.stopPropagation(); e.preventDefault(); const sx=(ui.sessions[r.id]||[]).find(x=>x.id===b.dataset.id);
+    modal(`<h3>Delete this chat?</h3><div class="muted">${esc((sx&&sx.title)||'Chat')} and all its messages are deleted for good. This cannot be undone.</div><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn primary" style="background:var(--bad);border-color:var(--bad)" data-act="del-session-ok" data-id="${esc(b.dataset.id)}">Delete</button></div>`); }
+  else if(act==='del-session-ok'){ api('/api/sessions/'+b.dataset.id,{method:'DELETE'}).then(()=>{ closeModal(); if(chatState(r.id).sid===b.dataset.id) ui.chat[r.id]={sid:null,msgs:[]}; render(); toast('Chat deleted'); }).catch(()=>toast('Could not delete the chat')); }
+  else if(act==='ask'){ send(r.id,b.dataset.q); }
+  else if(act==='send'){ send(r.id,$('#q').value); }
+  else if(act==='add'){ if(needAdmin(b.dataset.path)) return; const arr=getP(root(),b.dataset.path); const it=TPL[b.dataset.tpl]();
+    if(b.dataset.tpl==='xfilter'){ it.table=agentById(r.id).tables[0]||''; } if(b.dataset.tpl==='xterm'){ it.tables=agentById(r.id).tables.slice(0,1); } ui.open.clear(); arr.unshift(it);
+    const ok={xmeasure:'m:0',xdim:'d:0',cmeasure:'cm:0'}[b.dataset.tpl]; if(ok) ui.open.add(ok); persist(); render(); }
+  else if(act==='kg-all'){ const ga=r.page==='home'?{id:'__onto'}:agentById(r.id), F=ui.kgFull[ga.id]; if(F){ ui.kgSel[ga.id]=new Set(F.classes.map(c=>c.id)); renderKgClasses(ga); drawKg(ga); } }
+  else if(act==='kg-none'){ const ga=r.page==='home'?{id:'__onto'}:agentById(r.id); if(ui.kgFull[ga.id]){ ui.kgSel[ga.id]=new Set(); renderKgClasses(ga); drawKg(ga); } }
+  else if(act==='cat-goto'){ const sec=b.dataset.sec, id=b.dataset.id; ui.open.clear();
+    if(sec==='measures'){ const k=CAT.measures.findIndex(m=>m.id===id); if(k>=0) ui.open.add('cm:'+k); ui.focusId='cm-'+id; } else if(sec==='glossary') ui.focusId='cg-'+id; else if(sec==='joins') ui.focusId='cj-'+id; else if(sec==='jobs') ui.focusId='cjob-'+id;
+    location.hash='#/catalog/'+sec; }
+  else if(act==='cat-sec'){ location.hash='#/catalog/'+b.dataset.sec; }
+  else if(act==='sample-run'){ sampleRun(b.dataset.t); }
+  else if(act==='sample-reset'){ sampleRun(b.dataset.t,true); }
+  else if(act==='sample-page'){ const sx=CS[b.dataset.t]; if(sx){ sx.page=Math.max(0,sx.page+(+b.dataset.d)); sampleOut(b.dataset.t); } }
+  else if(act==='cat-sub'){ location.hash=`#/catalog/tables/${b.dataset.t}/${b.dataset.sub}`; }
+  else if(act==='cat-register'){ api('/api/catalog/tables',{method:'POST',body:{name:b.dataset.name}}).then(t=>{ CAT.tables[t.name]=t; savedCat['t:'+t.name]=JSON.stringify(t); location.hash=`#/catalog/tables/${t.name}`; toast('Registered. Add descriptions and synonyms.'); }).catch(e=>toast(e.message)); }
+  else if(act==='jump'){ const el=$('#'+b.dataset.to); el&&el.scrollIntoView({behavior:'smooth',block:'start'}); }
+  else if(act==='sql-preview'){ sqlPreview(r.id,b.dataset.sqlpath,b.dataset.pv); }
+  else if(act==='ev-run'){ runEvals(r.id,[b.dataset.id]); }
+  else if(act==='ev-run-all'){ runEvals(r.id,null); }
+  else if(act==='save-eval'){ const x=ui.saveBuf[b.dataset.uid]; if(x){ agentById(r.id).evals.unshift({id:'ev_'+Math.random().toString(36).slice(2,8),question:x.q,sql:x.sql,notes:''}); persist(); toast('Saved under Evals: check the SQL really is the correct answer'); } }
+  else if(act==='del'){ if(needAdmin(b.dataset.path)) return; getP(root(),b.dataset.path).splice(+b.dataset.i,1); persist(); render(); }
+  else if(act==='chip-del'){ const c=b.closest('[data-chips]'); if(needAdmin(c.dataset.chips)) return; getP(root(),c.dataset.chips).splice(+b.dataset.i,1); persist(); c.outerHTML=chips(c.dataset.chips,getP(root(),c.dataset.chips)); }
+  else if(act==='gfit'){ delete ui.view[(r.page==='home'?'__onto:ontology':r.id+':'+r.tab)]; render(); }
+  else if(act==='grelayout'){ const gk=r.page==='home'?'__onto:ontology':r.id+':'+r.tab; delete ui.pos[gk]; delete ui.view[gk]; render(); }
+  else if(act==='adm-save'){ admSave(b.dataset.id,false); }
+  else if(act==='adm-reset'){ admSave(b.dataset.id,true); }
+  else if(act==='edit-node'){ location.hash=`#/a/${r.id}/settings/${b.dataset.tab}`; }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('.chips input')){
+    e.preventDefault(); const v=e.target.value.trim(); if(!v) return; const c=e.target.closest('[data-chips]'); if(needAdmin(c.dataset.chips)) return; const arr=getP(root(),c.dataset.chips);
+    if(!arr.includes(v)) arr.push(v); persist(); c.outerHTML=chips(c.dataset.chips,arr); const n=$(`[data-chips="${c.dataset.chips}"] input`); n&&n.focus(); }
+  if(e.key==='Enter'&&e.target.id==='na-name') $('[data-act="create-agent"]')?.click();
+});
+document.addEventListener('input',e=>{
+  const T=e.target;
+  if(T.id==='ctab-q'){ ui.catQ=T.value; const r=route(), sel=r.table&&CAT.tables[r.table]?r.table:Object.keys(CAT.tables)[0]; $('#ctab-list').innerHTML=catList(sel); }
+  else if(T.id==='pick-q'){ ui.pickQ=T.value; const a=agentById(route().id); a&&tblDrop(a); }
+});
+document.addEventListener('toggle',e=>{ const d=e.target; if(d.matches&&d.matches('details[data-okey]')){ d.open?ui.open.add(d.dataset.okey):ui.open.delete(d.dataset.okey); } },true);
+document.addEventListener('change',e=>{
+  const T=e.target, aid=route().id, ag=aid&&agentById(aid);
+  if(T.id==='adm'){ ui.admin=T.checked; try{ localStorage.setItem('gda-admin',ui.admin?'1':'0'); }catch(_){} render(); return; }
+  if(T.dataset.colpick&&ag){ const d=ag.disabled.columns, k=d.indexOf(T.dataset.colpick); if(T.checked&&k>=0) d.splice(k,1); if(!T.checked&&k<0) d.push(T.dataset.colpick); persist(); render(); return; }
+  if(T.dataset.dis&&ag){ const d=ag.disabled[T.dataset.dis], id=T.dataset.id, k=d.indexOf(id); if(T.checked&&k>=0) d.splice(k,1); if(!T.checked&&k<0) d.push(id); persist(); render(); return; }
+  if(T.dataset.mand){ if(needAdmin(T.dataset.mand)){ render(); return; } setP(root(),T.dataset.mand,T.checked?'mandatory':'semantic'); persist(); return; }
+  if(T.dataset.kgclass){ const rr=route(), ga=rr.page==='home'?{id:'__onto'}:ag; if(ga){ const set=ui.kgSel[ga.id]; T.checked?set.add(T.dataset.kgclass):set.delete(T.dataset.kgclass); drawKg(ga); } return; }
+  if(T.dataset.b&&needAdmin(T.dataset.b)){ render(); return; }
+  const el=e.target.closest('[data-b]'); if(!el) return; const path=el.dataset.b; let v;
+  if(el.type==='checkbox') v=el.checked; else if(el.type==='number') v=Number(el.value); else if(el.dataset.lines) v=el.value.split('\n').map(s=>s.trim()).filter(Boolean); else v=el.value;
+  setP(root(),path,v); persist();
+  if(path.startsWith('ui.')||/\.enabled$/.test(path)||path.endsWith('.type')&&/filters/.test(path)||/\.(from|to)$/.test(path)||/\.(color|name)$/.test(path)&&!/\.(columns|filters|glossary|metrics|jobs)\./.test(path)) render();
+});
+/* ───────────────────────── connections, Data Ops, catalog add / unregister ───────────────────────── */
+const ENG={sqlite:'SQLite',postgres:'PostgreSQL'};
+const connTarget=c=>c.engine==='sqlite'?c.path:`${c.user}@${c.host}:${c.port}/${c.database}`;
+const ago=t=>{ const d=Date.now()/1000-t; return d<60?'just now':d<3600?Math.round(d/60)+' min ago':d<86400?Math.round(d/3600)+' h ago':Math.round(d/86400)+' d ago'; };
+const CONNS={list:null};
+
+/* ── connections ── */
+async function onbConnections(){
+  $('#app').innerHTML=`<div class="gshell">${topnav('conn')}<div class="gbody"><div class="gpage"><div class="pagehead"><div><h2>Connections</h2><p>The databases the Guide can onboard tables from. Access is read-only: nothing here can change your data.</p></div><button class="btn primary" data-onb="conn-new">＋ Add connection</button></div><div id="conn-list"><div class="muted">Loading…</div></div></div></div></div>`;
+  try{ CONNS.list=await api('/api/connections'); }catch(e){ CONNS.list=[]; }
+  const el=$('#conn-list'); if(el) el.innerHTML=connListHtml();
+}
+function connListHtml(){ const L=CONNS.list||[];
+  if(!L.length) return `<div class="card sec" style="text-align:center;padding:38px"><div style="font-size:26px">🔌</div><h3 style="margin:8px 0 4px">No connections yet</h3><div class="muted" style="margin-bottom:14px">Add a SQLite file or a PostgreSQL database to start onboarding tables.</div><button class="btn primary" data-onb="conn-new">＋ Add connection</button></div>`;
+  return L.map(c=>{ const t=c.last_test; return `<div class="card sec row" style="margin-bottom:10px"><div style="flex:1;min-width:0"><div class="row" style="gap:8px"><b>${esc(c.name)}</b><span class="badge acc">${ENG[c.engine]}</span>${t?`<span class="badge ${t.ok?'ok':'bad'}" title="${esc(t.message)}">● ${t.ok?'Connected':'Failed'} · ${ago(t.at)}</span>`:'<span class="badge">not tested</span>'}</div><div class="muted mono" style="font-size:12.5px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(connTarget(c))}</div></div>
+    <button class="btn sm" data-onb="conn-test" data-id="${c.id}">Test</button><button class="btn sm" data-onb="conn-edit" data-id="${c.id}">Edit</button><button class="btn sm ghost danger" data-onb="conn-del" data-id="${c.id}">Delete</button></div>`; }).join('');
+}
+function connModal(c){ c=c||{engine:'sqlite',port:5432,sslmode:'prefer'};
+  modal(`<h3>${c.id?'Edit':'Add'} connection</h3>
+   <div class="field"><label>Name</label><input id="cf-name" value="${esc(c.name||'')}" placeholder="e.g. Retail warehouse"></div>
+   <div class="field"><label>Database type</label><select id="cf-engine"><option value="sqlite">SQLite (file)</option><option value="postgres">PostgreSQL</option></select></div>
+   <div id="cf-sqlite"><div class="field"><label>File path</label><input id="cf-path" class="mono" value="${esc(c.path||'')}" placeholder="/path/to/database.db"></div></div>
+   <div id="cf-pg" hidden><div class="grid2"><div class="field"><label>Host</label><input id="cf-host" value="${esc(c.host||'')}" placeholder="localhost"></div><div class="field"><label>Port</label><input id="cf-port" type="number" value="${esc(c.port||5432)}"></div></div>
+    <div class="grid2"><div class="field"><label>Database</label><input id="cf-db" value="${esc(c.database||'')}"></div><div class="field"><label>User</label><input id="cf-user" value="${esc(c.user||'')}"></div></div>
+    <div class="grid2"><div class="field"><label>Password</label><input id="cf-pw" type="password" autocomplete="new-password" placeholder="${c.has_password?'unchanged':''}"></div><div class="field"><label>SSL mode</label><select id="cf-ssl"><option>prefer</option><option>require</option><option>disable</option></select></div></div></div>
+   <div id="cf-res"></div>
+   <div class="acts"><button class="btn" data-onb="conn-form-test">Test connection</button><span style="flex:1"></span><button class="btn" data-onb="modal-close">Cancel</button><button class="btn primary" data-onb="conn-save" data-id="${c.id||''}">Save</button></div>`);
+  $('#cf-engine').value=c.engine; $('#cf-ssl').value=c.sslmode||'prefer'; cfEngine();
+  $('#modal .modal').dataset.cid=c.id||'';
+}
+function cfEngine(){ const pg=$('#cf-engine').value==='postgres'; $('#cf-sqlite').hidden=pg; $('#cf-pg').hidden=!pg; }
+function cfRead(){ const g=i=>($('#'+i)?.value||'').trim(); const eng=g('cf-engine');
+  return eng==='sqlite'?{name:g('cf-name'),engine:eng,path:g('cf-path')}:{name:g('cf-name'),engine:eng,host:g('cf-host'),port:+g('cf-port')||5432,database:g('cf-db'),user:g('cf-user'),password:$('#cf-pw').value,sslmode:g('cf-ssl')}; }
+const resHtml=r=>r.ok?`<div class="banner" style="background:var(--ok-soft);color:var(--ok);margin:4px 0 0">✓ Connected · ${esc(r.version||'')} · ${r.tables} table${r.tables===1?'':'s'}, ${r.views} view${r.views===1?'':'s'} · ${r.latency_ms} ms</div>`:`<div class="alert" style="margin:4px 0 0"><b>Could not connect.</b> ${esc(r.message)}</div>`;
+
+/* ── catalog: add tables from a connection, unregister a table ── */
+const CADD={conn:'',conns:[],assets:[],sel:new Set(),q:''};
+async function catAddOpen(){
+  CADD.conns=await api('/api/connections'); CADD.sel=new Set(); CADD.q='';
+  if(!CADD.conns.length){ modal('<h3>Add tables</h3><div class="muted">There is no database connection yet. Add one under Connections first.</div><div class="acts"><button class="btn" data-onb="modal-close">Close</button><a class="btn primary" href="#/connections" data-onb="modal-close">Go to Connections</a></div>'); return; }
+  CADD.conn=CADD.conns[0].id;
+  modal(`<h3>Add tables to the catalog</h3><div class="field"><label>Connection</label><select id="ca-conn">${CADD.conns.map(c=>`<option value="${c.id}">${esc(c.name)} (${ENG[c.engine]})</option>`).join('')}</select></div>
+   <input id="ca-q" placeholder="Filter by name…" style="margin-bottom:8px"><div class="card list onb-pick" id="ca-list"><div class="muted" style="padding:14px">Reading the database…</div></div><div id="ca-err"></div>
+   <div class="row" style="margin-top:12px"><span class="muted" id="ca-count">0 selected</span><span style="flex:1"></span><button class="btn" data-onb="modal-close">Cancel</button><button class="btn primary" id="ca-go" data-onb="cat-add-go" disabled>Add to catalog</button></div>`);
+  $('#modal .modal').style.width='min(560px,94vw)'; await catAddLoad();
+}
+async function catAddLoad(){ $('#ca-err').innerHTML=''; $('#ca-list').innerHTML='<div class="muted" style="padding:14px">Reading the database…</div>';
+  try{ CADD.assets=await api(`/api/connections/${CADD.conn}/assets`); }catch(e){ CADD.assets=[]; $('#ca-err').innerHTML=`<div class="alert">Could not read this database: ${esc(e.message)}</div>`; } catAddDraw(); }
+function catAddDraw(){ const q=CADD.q.toLowerCase(), multi=new Set(CADD.assets.map(a=>a.schema)).size>1;
+  const rows=CADD.assets.filter(a=>!q||a.name.toLowerCase().includes(q)).map(a=>{ const k=a.schema+'.'+a.name, have=!!CAT.tables[a.name];
+    return `<label class="li" style="${have?'opacity:.55;cursor:default':''}"><input type="checkbox" data-ca="${esc(k)}" ${have?'checked disabled':CADD.sel.has(k)?'checked':''}><span class="n mono">${multi?esc(a.schema)+'.':''}${esc(a.name)}</span><span class="muted" style="font-size:12px">${have?'in catalog':a.rows==null?'':a.rows.toLocaleString()+' rows'}</span></label>`; }).join('');
+  $('#ca-list').innerHTML=rows||'<div class="muted" style="padding:14px">Nothing to show.</div>'; $('#ca-count').textContent=CADD.sel.size+' selected'; $('#ca-go').disabled=!CADD.sel.size; }
+function catUnregOpen(n){ const users=usedBy(n);
+  if(users.length){ modal(`<h3>Can't unregister ${esc(n)} yet</h3><div class="muted">It is used by ${users.map(a=>'<b>'+esc(a.name)+'</b>').join(', ')}. Remove it from ${users.length>1?'those agents':'that agent'} first.</div><div class="acts"><button class="btn" data-onb="modal-close">Close</button></div>`); return; }
+  const j=CAT.joins.filter(x=>x.from===n||x.to===n).length, m=CAT.measures.filter(x=>(x.tables||[]).includes(n)).length, g=CAT.glossary.filter(x=>(x.tables||[]).includes(n)), only=g.filter(x=>x.tables.length===1).length;
+  modal(`<h3>Unregister ${esc(n)}?</h3><div class="muted" style="margin-bottom:10px">It is removed from the catalog, along with what can't exist without it:</div><ul style="margin:0 0 10px 18px"><li>${j} join${j===1?'':'s'} that touch it</li><li>${m} measure${m===1?'':'s'} that need it</li><li>${only} glossary term${only===1?'':'s'} that apply only to it${g.length-only?` (${g.length-only} shared term${g.length-only===1?'':'s'} just lose this table)`:''}</li></ul><div class="muted" style="font-size:12.5px">Nothing in the database changes. You can add the table again later.</div><div id="un-err"></div><div class="acts"><button class="btn" data-onb="modal-close">Cancel</button><button class="btn danger" data-onb="cat-unreg-go" data-name="${esc(n)}">Unregister</button></div>`); }
+
+
+/* ── Data Ops (declared health, notes, who to contact) ── */
+const HEALTHS=['HEALTHY','DEGRADED-DQ','CRITICAL-INC'];
+const hBadge=h=>`<span class="badge ${h==='HEALTHY'?'ok':h==='DEGRADED-DQ'?'warn':'bad'}">${esc(h)}</span>`;
+const hOpts=cur=>HEALTHS.map(h=>`<option ${h===cur?'selected':''}>${h}</option>`).join('');
+const sched=j=>[j.cron,j.tz?`(${j.tz})`:''].filter(Boolean).join(' ');
+function dopFields(v,pfx){
+  return `<div class="dop-grid"><div class="field"><label class="f">Owner</label><input id="${pfx}-owner" value="${esc(v.owner||'')}"></div><div class="field"><label class="f">Team</label><input id="${pfx}-team" value="${esc(v.team||'')}"></div></div>
+   <div class="field"><label class="f">Channels (comma separated: Slack, Teams, anything)</label><input id="${pfx}-channels" value="${esc((v.channels||[]).join(', '))}" placeholder="#data-ops, teams: Data Platform"></div>
+   <div class="field"><label class="f">Instructions</label><textarea id="${pfx}-ins" rows="3" placeholder="What someone should do or check first when this is not healthy">${esc(v.instructions||'')}</textarea></div>`;
+}
+const readOps=pfx=>{ const g=i=>document.getElementById(pfx+'-'+i); return {owner:g('owner').value,team:g('team').value,channels:g('channels').value.split(',').map(x=>x.trim()).filter(Boolean),instructions:g('ins').value}; };
+const dopRec=tid=>Object.entries((CAT.dataops||{}).tables||{}).map(([name,v])=>({name,v})).find(x=>x.v.table_id===tid);
+function jobTagsHtml(tname,v){
+  const jobs=(CAT.dataops||{}).jobs||[], byId=Object.fromEntries(jobs.map(j=>[j.id,j]));
+  const chips=v.jobs.map(x=>{ const j=byId[x.id]||x; return `<span class="chip jobchip"><b>${esc(j.name)}</b>${j.cron?`<span class="muted sm">${esc(sched(j))}</span>`:''}${j.health&&j.health!=='HEALTHY'?hBadge(j.health):''}<button type="button" data-do="job-unlink" data-id="${j.id}" data-tid="${v.table_id}" title="Remove this job from the table" aria-label="Remove ${esc(j.name)}">✕</button></span>`; }).join('');
+  return `<div class="jobtags" id="dop-jobtags">${chips||'<span class="muted sm">No jobs linked yet.</span>'}</div>
+   <div class="jobsearch"><input id="dop-jobq" data-tid="${v.table_id}" autocomplete="off" ${jobs.length?'':'disabled'} placeholder="${jobs.length?'Search jobs to add…':'No jobs yet. Add them under Catalog › Jobs.'}"><div class="jobdrop" id="dop-jobdrop" hidden></div></div>`;
+}
+function jobDrop(tid){
+  const inp=$('#dop-jobq'), dr=$('#dop-jobdrop'), r=dopRec(tid); if(!inp||!dr||!r) return;
+  const linked=new Set(r.v.jobs.map(j=>j.id)), q=inp.value.trim().toLowerCase();
+  const rows=((CAT.dataops||{}).jobs||[]).filter(j=>!linked.has(j.id)&&(!q||[j.name,j.engine,j.cron].join(' ').toLowerCase().includes(q))).slice(0,30);
+  dr.innerHTML=rows.length?rows.map(j=>`<button type="button" class="jobopt" data-do="job-link" data-id="${j.id}" data-tid="${tid}"><b>${esc(j.name)}</b><span class="muted sm">${esc([j.engine,sched(j)].filter(Boolean).join(' · '))}</span>${j.health!=='HEALTHY'?hBadge(j.health):''}</button>`).join(''):`<div class="muted sm" style="padding:8px 10px">${q?'No other job matches.':'Every job is already linked.'}</div>`;
+  dr.hidden=false;
+}
+async function dopSetJobs(tid,ids,msg){   // applied at once; text typed in the other fields is kept
+  const keep=['dop-health','dop-note','dop-owner','dop-team','dop-channels','dop-ins'].map(i=>[i,document.getElementById(i)?.value]);
+  await api('/api/dataops/tables/'+tid,{method:'PUT',body:{jobs:ids,source:'catalog UI'}}); await loadCat(); render();
+  keep.forEach(([i,val])=>{ const el=document.getElementById(i); if(el&&val!==undefined) el.value=val; }); toast(msg);
+}
+function dataopsPane(t){
+  const v=((CAT.dataops||{}).tables||{})[t.name]; if(!v||!v.table_id) return '<div class="card sec muted">No Data Ops record for this table yet.</div>';
+  const jobs=(CAT.dataops||{}).jobs||[], linked=new Set(v.jobs.map(j=>j.id)), url=`${location.origin}/api/dataops/tables/${v.table_id}`;
+  return `<div class="card sec"><div class="row" style="gap:10px"><h3 style="margin:0">Status</h3>${hBadge(v.health)}${v.own_health!==v.health?`<span class="muted sm">this table: ${esc(v.own_health)}; the rest comes from its jobs</span>`:''}<span class="grow"></span><span class="muted sm">freshness is ${esc(v.freshness)}</span></div>
+   <div class="sub">Declared by the people who run the data: here, or with a REST call. A table is as unhealthy as the worst of itself and its jobs.</div>
+   ${v.jobs.filter(j=>j.health!=='HEALTHY'&&j.note).map(j=>`<div class="banner" style="margin:10px 0 0;font-size:13px"><b>${esc(j.name)}</b> ${hBadge(j.health)}<div>${esc(j.note)}</div></div>`).join('')}
+   <div class="dop-grid" style="margin-top:12px"><div class="field"><label class="f">Status of this table</label><select id="dop-health">${hOpts(v.own_health)}</select></div>
+    <div class="field"><label class="f">Jobs that build it</label>${jobTagsHtml(t.name,v)}</div></div>
+   <div class="field"><label class="f">Note from the owner</label><textarea id="dop-note" rows="3" maxlength="2000" placeholder="What is going on with this data? Shown with every answer that uses it while it is not healthy.">${esc(v.note||'')}</textarea><div class="muted sm">${v.note_at?`Last published ${ago(v.note_at)}${v.note_by?' by '+esc(v.note_by):''}`:'Nothing published yet.'}</div></div>
+   <h4 style="margin:14px 0 6px">Who to contact <span class="muted sm" style="font-weight:400">· shown to users and agents only when the status is not HEALTHY</span></h4>${dopFields(v,'dop')}
+   <div class="row"><button class="btn primary" data-do="save-table" data-id="${v.table_id}">Save</button><span id="dop-msg"></span></div></div>
+   <div class="card sec"><h3>REST endpoint</h3><div class="sub">Created when the table was added to the catalog; gone when it is unregistered. Anyone can publish.</div>
+    <div class="row" style="margin:8px 0"><b>Table id</b><code class="mono">${v.table_id}</code><button class="btn sm" data-do="copy" data-text="${v.table_id}">Copy</button></div>
+    <pre class="sql"><code>GET  ${esc(url)}\nPUT  ${esc(url)}   (partial update)</code></pre>
+    <pre class="sql"><code>curl -X PUT '${esc(url)}' -H 'Content-Type: application/json' \\\n  -d '{"health":"DEGRADED-DQ","note":"Two stores report late.","source":"my-monitor"}'</code></pre>
+    <div class="muted sm">Fields: health (${HEALTHS.join(', ')}), note, owner, team, channels (list), instructions, jobs (list of job ids), source (who or what is publishing).</div></div>`;
+}
+function jobCard(j){
+  return `<div class="jobcard"><div class="row" style="gap:10px"><b>${esc(j.name)}</b>${hBadge(j.health)}<span class="muted sm mono">${esc(sched(j))||'no schedule'}</span>${j.engine?`<span class="muted sm">${esc(j.engine)}</span>`:''}<span class="grow"></span><button class="btn sm" data-do="job-edit" data-id="${j.id}">Edit</button><button class="btn sm ghost danger" data-do="job-del" data-id="${j.id}">Delete</button></div>
+   ${j.note?`<div style="margin-top:6px">${esc(j.note)}</div><div class="muted sm">${j.note_at?'published '+ago(j.note_at)+(j.note_by?' by '+esc(j.note_by):''):''}</div>`:''}
+   <div class="muted sm" style="margin-top:6px">Builds: ${j.tables.length?j.tables.map(n=>`<a href="#/catalog/tables/${esc(n)}/dataops">${esc(n)}</a>`).join(', '):'no table yet'}</div>
+   <div class="muted sm mono" style="margin-top:4px">${esc(j.id)} · PUT ${esc(location.origin)}/api/dataops/jobs/${esc(j.id)}</div></div>`;
+}
+function jobModal(j){ j=j||{health:'HEALTHY'};
+  modal(`<h3>${j.id?'Edit':'New'} job</h3><div class="field"><label class="f">Name</label><input id="jf-name" value="${esc(j.name||'')}"></div>
+   <div class="dop-grid"><div class="field"><label class="f">Schedule (cron)</label><input id="jf-cron" class="mono" value="${esc(j.cron||'')}" placeholder="0 2 * * *"></div><div class="field"><label class="f">Time zone</label><input id="jf-tz" value="${esc(j.tz||'')}" placeholder="America/New_York"></div></div>
+   <div class="field"><label class="f">Engine (optional)</label><input id="jf-engine" value="${esc(j.engine||'')}" placeholder="Databricks Workflows"></div>
+   <div class="field"><label class="f">Status</label><select id="jf-health">${hOpts(j.health)}</select></div>
+   <div class="field"><label class="f">Note from the owner</label><textarea id="jf-note" rows="2" maxlength="2000">${esc(j.note||'')}</textarea></div>${dopFields(j,'jf')}
+   <div id="jf-res"></div><div class="acts"><button class="btn" data-onb="modal-close">Cancel</button><button class="btn primary" data-do="job-save" data-id="${j.id||''}">Save</button></div>`);
+  $('#modal .modal').style.width='min(560px,94vw)';
+}
+function tabDataOps(a){ return '<div id="aop-root"><div class="muted">Loading…</div></div>'; }
+async function loadAgentDataOps(aid){
+  let d; try{ d=await api(`/api/agents/${aid}/dataops`); }catch(e){ const el=$('#aop-root'); if(el) el.innerHTML=`<div class="alert">${esc(e.message)}</div>`; return; }
+  const el=$('#aop-root'); if(!el||route().id!==aid) return;
+  el.innerHTML=`<div class="card sec"><div class="row" style="gap:10px"><h3 style="margin:0">Overall</h3>${hBadge(d.overall_status)}<span class="grow"></span><span class="muted sm">platform as-of ${esc(d.as_of)}</span></div></div>`+d.tables.map(t=>`<div class="card sec" style="margin-top:12px">
+   <div class="row" style="gap:10px"><b class="mono">${esc(t.table)}</b>${hBadge(t.status)}<span class="grow"></span><span class="muted sm">freshness ${esc(t.freshness)}</span><a class="btn sm" href="#/catalog/tables/${esc(t.table)}/dataops">Open in catalog</a></div>
+   ${t.jobs.length?`<div class="muted sm" style="margin-top:6px">Jobs: ${t.jobs.map(j=>`${esc(j.name)} · ${esc(j.schedule||'no schedule')} · ${esc(j.health)}`).join(' | ')}</div>`:''}
+   ${t.jobs.filter(j=>j.note).map(j=>`<div style="margin-top:8px"><b>${esc(j.name)}</b> ${hBadge(j.health)}<div>${esc(j.note)}</div></div>`).join('')}
+   ${t.note?`<div style="margin-top:8px">${esc(t.note)}</div><div class="muted sm">${t.note_at?'published '+ago(t.note_at)+(t.note_by?' by '+esc(t.note_by):''):''}</div>`:''}
+   ${t.status!=='HEALTHY'?`<div class="banner" style="margin-top:8px;font-size:13px"><b>Who to contact</b> · ${esc([(t.contact||{}).owner,(t.contact||{}).team].filter(Boolean).join(', ')||'nobody listed')}${((t.contact||{}).channels||[]).length?' · '+esc(t.contact.channels.join(', ')):''}${(t.contact||{}).instructions?`<div style="margin-top:4px">${esc(t.contact.instructions)}</div>`:''}${t.jobs.filter(j=>j.contact&&Object.keys(j.contact).length).map(j=>`<div class="muted sm" style="margin-top:4px">${esc(j.name)}: ${esc(Object.values(j.contact).flat().join(' · '))}</div>`).join('')}</div>`:''}</div>`).join('');
+}
+
+/* ── maturity picker (chat) ── */
+const lvlBtn=()=>{ const L=MAT&&MAT.levels.find(x=>x.level===ui.level); return `<button class="lvlpill ${ui.level<5?'low':''}" id="lvl-btn" data-do="lvl-open" title="Maturity level for every question you ask: ${L?esc(L.name):''}. Click to change.">M${ui.level} ▾</button>`; };
+function lvlPop(){ if(!MAT) return '';
+  return `<div class="card lvlpop" id="lvl-pop"><div class="muted sm" style="padding:6px 12px 8px">Maturity: applies to every question, follow-ups included.</div>
+   ${MAT.levels.map(l=>`<div class="lvl ${l.level===ui.level?'on':''}" data-do="lvl-pick" data-id="${l.level}" title="Tools: ${esc(l.tools.join(', '))}"><div class="lvlno">${esc(l.label)}</div><div style="flex:1;min-width:0"><b>${esc(l.name)}</b>${l.level===MAT.default?' <span class="badge acc">default</span>':''}<div class="sm muted">${esc(l.short)}</div></div></div>`).join('')}</div>`; }
+
+/* ── actions ── */
+document.addEventListener('change',e=>{ const T=e.target;
+  if(T.id==='cf-engine') cfEngine();
+  else if(T.id==='ca-conn'){ CADD.conn=T.value; CADD.sel=new Set(); catAddLoad(); }
+  else if(T.dataset.ca){ T.checked?CADD.sel.add(T.dataset.ca):CADD.sel.delete(T.dataset.ca); $('#ca-count').textContent=CADD.sel.size+' selected'; $('#ca-go').disabled=!CADD.sel.size; } });
+document.addEventListener('input',e=>{ if(e.target.id==='ca-q'){ CADD.q=e.target.value; catAddDraw(); } });
+document.addEventListener('input',e=>{ if(e.target.id==='sample-sql'){ const o=$('#sample-out'); if(o&&CS[o.dataset.t]) CS[o.dataset.t].sql=e.target.value; } });
+document.addEventListener('keydown',e=>{ if(e.target.id==='sample-sql'&&(e.metaKey||e.ctrlKey)&&e.key==='Enter'){ e.preventDefault(); const o=$('#sample-out'); if(o) sampleRun(o.dataset.t); } });
+document.addEventListener('pointerdown',e=>{ const g=e.target.closest('#side-grip'); if(!g) return; e.preventDefault(); g.classList.add('drag'); document.documentElement.classList.add('sdrag'); const sd=document.getElementById('side'), left=sd.getBoundingClientRect().left;
+  const move=ev=>{ const w=Math.max(200,Math.min(520,Math.round(ev.clientX-left))); document.documentElement.style.setProperty('--side-w',w+'px'); };
+  const up=()=>{ document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up); g.classList.remove('drag'); document.documentElement.classList.remove('sdrag'); try{ const w=parseInt(document.documentElement.style.getPropertyValue('--side-w')); if(w) localStorage.setItem('gda-side-w',String(w)); }catch(_){} };
+  document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); });
+document.addEventListener('input',e=>{ if(e.target.id==='dop-jobq') jobDrop(e.target.dataset.tid); });
+document.addEventListener('focusin',e=>{ if(e.target.id==='dop-jobq') jobDrop(e.target.dataset.tid); if(e.target.id==='pick-q'){ const a=agentById(route().id); a&&tblDrop(a); } });
+document.addEventListener('click',async e=>{
+  if(!e.target.closest('#lvl-pop,#lvl-btn')) document.getElementById('lvl-pop')?.remove();
+  if(!e.target.closest('.jobsearch')) ['dop-jobdrop','tbl-drop'].forEach(i=>{ const dd=document.getElementById(i); if(dd) dd.hidden=true; });
+  const b=e.target.closest('[data-onb],[data-do]'); if(!b) return; const a=b.dataset.onb||b.dataset.do, id=b.dataset.id;
+  try{
+  if(a==='modal-close') closeModal();
+  else if(a==='recent-toggle'){ ui.recentClosed=!ui.recentClosed; try{ localStorage.setItem('gda-recent',ui.recentClosed?'0':'1'); }catch(_){} const sd=document.getElementById('side'); if(sd) sd.classList.toggle('recent-closed',ui.recentClosed); const c=b.querySelector('.caret'); if(c) c.textContent=ui.recentClosed?'▸':'▾'; }
+  else if(a==='side-toggle'){ ui.side=!ui.side; try{ localStorage.setItem('gda-side',ui.side?'1':'0'); }catch(_){} const sd=document.getElementById('side'); if(sd){ sd.classList.toggle('collapsed',ui.side); b.textContent=ui.side?'»':'«'; } }
+  else if(a==='job-link'){ const r=dopRec(b.dataset.tid); await dopSetJobs(b.dataset.tid,[...r.v.jobs.map(j=>j.id),id],'Job added'); }
+  else if(a==='job-unlink'){ const r=dopRec(b.dataset.tid), j=((CAT.dataops||{}).jobs||[]).find(x=>x.id===id)||{name:id};
+    modal(`<h3>Remove “${esc(j.name)}” from ${esc(r.name)}?</h3><div class="muted">${esc(r.name)} will no longer count as built by this job, and its status will stop reflecting this job. The job itself is not deleted, and other tables keep it.</div><div class="acts"><button class="btn" data-do="modal-close">Cancel</button><button class="btn primary" style="background:var(--bad);border-color:var(--bad)" data-do="job-unlink-ok" data-id="${id}" data-tid="${b.dataset.tid}">Remove</button></div>`); }
+  else if(a==='job-unlink-ok'){ const r=dopRec(b.dataset.tid); closeModal(); await dopSetJobs(b.dataset.tid,r.v.jobs.map(j=>j.id).filter(x=>x!==id),'Job removed'); }
+  else if(a==='conn-new') connModal();
+  else if(a==='conn-edit') connModal(CONNS.list.find(c=>c.id===id));
+  else if(a==='conn-form-test'){ const res=$('#cf-res'); res.innerHTML='<div class="muted">Testing…</div>'; const body=cfRead(), cid=$('#modal .modal').dataset.cid; if(cid) body.id=cid; res.innerHTML=resHtml(await api('/api/connections/test',{method:'POST',body})); }
+  else if(a==='conn-save'){ const cid=b.dataset.id, body=cfRead(); try{ await api(cid?'/api/connections/'+cid:'/api/connections',{method:cid?'PUT':'POST',body}); closeModal(); toast('Connection saved'); onbConnections(); }catch(er){ $('#cf-res').innerHTML=`<div class="alert">${esc(er.message)}</div>`; } }
+  else if(a==='conn-test'){ b.disabled=true; b.textContent='Testing…'; const r=await api('/api/connections/test',{method:'POST',body:{id}}); toast(r.ok?'Connected':'Failed: '+r.message); CONNS.list=await api('/api/connections'); $('#conn-list').innerHTML=connListHtml(); }
+  else if(a==='conn-del'){ if(!confirm('Delete this connection?')) return; try{ await api('/api/connections/'+id,{method:'DELETE'}); onbConnections(); }catch(er){ toast(er.message); } }
+  else if(a==='cat-add') await catAddOpen();
+  else if(a==='cat-add-go'){ const tables=CADD.assets.filter(x=>CADD.sel.has(x.schema+'.'+x.name)).map(x=>({schema:x.schema,name:x.name})); b.disabled=true;
+    try{ const r=await api('/api/catalog/tables/add',{method:'POST',body:{connection_id:CADD.conn,tables}}); await loadCat(); closeModal(); toast(`Added ${r.added.length} table${r.added.length===1?'':'s'}${r.copied&&r.copied.joins?` and ${r.copied.joins} suggested join${r.copied.joins===1?'':'s'}`:''}`); location.hash='#/catalog/tables/'+(r.added[0]||''); render(); }
+    catch(er){ b.disabled=false; $('#ca-err').innerHTML=`<div class="alert">${esc(er.message)}</div>`; } }
+  else if(a==='cat-unreg') catUnregOpen(b.dataset.name);
+  else if(a==='cat-unreg-go'){ try{ await api(`/api/catalog/tables/${b.dataset.name}/unregister`,{method:'POST'}); await loadCat(); closeModal(); toast('Unregistered'); location.hash='#/catalog'; render(); }catch(er){ $('#un-err').innerHTML=`<div class="alert">${esc(er.message)}</div>`; } }
+  else if(a==='save-table'){ const body={...readOps('dop'),health:$('#dop-health').value,note:$('#dop-note').value,source:'catalog UI'};
+    try{ await api('/api/dataops/tables/'+id,{method:'PUT',body}); await loadCat(); render(); toast('Data Ops saved'); }catch(er){ $('#dop-msg').innerHTML=`<span style="color:var(--bad)">${esc(er.message)}</span>`; } }
+  else if(a==='copy'){ try{ await navigator.clipboard.writeText(b.dataset.text); toast('Copied'); }catch(_){ toast('Select and copy it by hand'); } }
+  else if(a==='lvl-open'){ const pop=document.getElementById('lvl-pop'); if(pop){ pop.remove(); } else document.querySelector('.composer .box').insertAdjacentHTML('beforeend',lvlPop()); }
+  else if(a==='lvl-pick'){ ui.level=+id; try{ localStorage.setItem(LEVEL_KEY,String(ui.level)); }catch(_){} document.getElementById('lvl-pop')?.remove(); const bt=document.getElementById('lvl-btn'); if(bt) bt.outerHTML=lvlBtn(); toast(`Maturity M${ui.level}: ${MAT.levels[ui.level-1].name}`); }
+  else if(a==='job-new') jobModal();
+  else if(a==='job-edit') jobModal(((CAT.dataops||{}).jobs||[]).find(j=>j.id===id));
+  else if(a==='job-save'){ const g=i=>document.getElementById('jf-'+i).value; const body={...readOps('jf'),name:g('name'),cron:g('cron'),tz:g('tz'),engine:g('engine'),health:g('health'),note:g('note'),source:'catalog UI'};
+    try{ await api(id?'/api/dataops/jobs/'+id:'/api/dataops/jobs',{method:id?'PUT':'POST',body}); await loadCat(); closeModal(); render(); toast('Job saved'); }catch(er){ $('#jf-res').innerHTML=`<div class="alert">${esc(er.message)}</div>`; } }
+  else if(a==='job-del'){ const j=((CAT.dataops||{}).jobs||[]).find(x=>x.id===id); if(!confirm(`Delete job "${j.name}"?`+(j.tables.length?`\nIt is used by ${j.tables.join(', ')}; they will be unlinked.`:''))) return;
+    try{ await api(`/api/dataops/jobs/${id}?force=true`,{method:'DELETE'}); await loadCat(); render(); toast('Job deleted'); }catch(er){ toast(er.message); } }
+  }catch(er){ toast(er.message); }
+});
+async function boot(){ $('#app').innerHTML='<div style="padding:40px" class="muted">Loading…</div>'; try{ await Promise.all([loadAgents(),loadPlat(),loadCat(),loadMat()]); }catch(e){ $('#app').innerHTML='<div style="padding:40px">Could not reach the API: '+esc(e.message)+'</div>'; return; } render(); }
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "axioms": [
+    {
+      "name": "DataFreshnessCheck",
+      "on": true,
+      "rule": "BEFORE running a metric query on Table T, verify the Job that materializes T has no OPEN incident and its last success is within the freshness SLA."
+    },
+    {
+      "name": "ImpactPropagation",
+      "on": true,
+      "rule": "IF a Metric depends on Table B and B's Job has an OPEN P1/P2 incident, THEN flag the Metric UNTRUSTED and show the incident to the user as a warning next to the figure. Answer with the data currently available unless the agent's governance mode is 'block'."
+    }
+  ],
+  "security": [
+    {
+      "code": "PII_RESTRICTED",
+      "rules": "Identifiable consumer attributes. Projections must be masked or excluded; aggregate by customer_id."
+    },
+    {
+      "code": "CONFIDENTIAL_FINANCIAL",
+      "rules": "Material non-public revenue or margin figures. Restrict to authorized internal roles."
+    },
+    {
+      "code": "INTERNAL_GENERAL",
+      "rules": "De-identified operational or dimension reference data."
+    }
+  ]
+}
