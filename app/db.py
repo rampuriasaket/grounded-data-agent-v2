@@ -1,6 +1,6 @@
 """The app database (SQLite, data/agents.db): the single home of everything the app manages.
 
-catalog (tables, columns, filters, joins, measures, glossary) · agents · ontology labels · connections ·
+catalog (tables, columns, filters, joins, measures, glossary) · agents · connections ·
 feedback corpus · Data Ops (jobs, health, notes) · chats · evals.  No JSON/YAML files are used to manage the app.
 
 Schema changes are numbered migrations (MIGRATIONS below), applied in order at startup and recorded in schema_migrations, so an
@@ -249,7 +249,15 @@ def _m6_setup_runs(con):
         id TEXT PRIMARY KEY, connection_id TEXT, title TEXT, brief TEXT, status TEXT, plan TEXT, messages TEXT, created_at REAL, updated_at REAL)""")
 
 
-MIGRATIONS = [(1, _m1_baseline), (2, _m2_data_ops), (3, _m3_context_graph), (4, _m4_ontology_in_code), (5, _m5_catalog_domains_knowledge_incidents), (6, _m6_setup_runs)]
+def _m7_drop_ontology(con):
+    """The ontology is gone: its label overrides and the per-build violation counters are no longer used."""
+    con.execute("DROP TABLE IF EXISTS ontology_labels")
+    for col in ("violations", "ontology_version"):
+        if _has_column(con, "cg_builds", col):
+            con.execute(f"ALTER TABLE cg_builds DROP COLUMN {col}")
+
+
+MIGRATIONS = [(1, _m1_baseline), (2, _m2_data_ops), (3, _m3_context_graph), (4, _m4_ontology_in_code), (5, _m5_catalog_domains_knowledge_incidents), (6, _m6_setup_runs), (7, _m7_drop_ontology)]
 
 
 def migrate() -> list[int]:

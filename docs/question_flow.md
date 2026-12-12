@@ -10,7 +10,7 @@ A step-by-step view of one chat turn, from the HTTP request to the answer on scr
 User question
    |  POST /api/agents/{id}/chat   (the chat session is the LangGraph thread, so follow-ups remember context)
    v
-0. Server: get the agent (cached; rebuilt if config, catalog, ontology or live feed changed)
+0. Server: get the agent (cached; rebuilt if config, catalog or live feed changed)
    v
 1. SUPERVISOR classifies the question (no KG tools of its own)
    |
@@ -35,7 +35,7 @@ User question
 
 ### 0. Request and agent lookup
 - The UI streams `POST /api/agents/{id}/chat`. The message is saved to the session's history (SQLite `data/agents.db`).
-- `get_agent` returns the compiled agent for this id. It is cached by `agent config | catalog | ontology | live-feed` fingerprint, so any change to one of them rebuilds the agent (and its Knowledge Graph) on the next question.
+- `get_agent` returns the compiled agent for this id. It is cached by `agent config | catalog | live-feed` fingerprint, so any change to one of them rebuilds the agent (and its Knowledge Graph) on the next question.
 - The supervisor and its three subagents run as one LangChain `deepagents` graph. Every tool call and result is streamed back to the UI as a "step".
 
 ### 1. Supervisor classifies the question
@@ -125,7 +125,7 @@ Used/looked-at is judged by code, not by a model. When it cannot tell (for examp
 | **Job** | Classify, delegate, run the SQL, check it, hand over to the formatter | Turn one business question into one validated SQLite query | Answer exploratory questions from the Knowledge Graph over several steps | Health, freshness, incidents, owners, who to contact, metric trust |
 | **Tools** | `run_database`, `evaluate_result`, `format_response` (plus delegation and `write_todos`). **No KG tools** | `get_sample_queries`, `resolve_term`, `get_table_schema`, `get_metric`, `find_join_path`, `validate_sql` | `list_tables`, `kg_search`, `kg_neighbors`, `get_table_schema`, `get_metric`, `find_join_path` | `check_table_health`, `get_table_ops`, `kg_neighbors`, `kg_search` |
 | **Used on** | every question | data questions | exploratory questions | every question that names tables, plus operational questions |
-| **Never does** | any KG lookup; write SQL or the answer text | run the query, check health, search the graph freely | write SQL, read rows, check health | explore the ontology, write SQL |
+| **Never does** | any KG lookup; write SQL or the answer text | run the query, check health, search the graph freely | write SQL, read rows, check health | write SQL |
 | **Hands back** | "Done." after `format_response` | SQL plus `TABLES:` and `METRICS:` | findings plus `TABLES:` and `METRICS:` | health report |
 
 The **evaluator** and **formatter** are single-turn Haiku calls (tools), not agents. The role-to-tool table lives in one place, `ROLE_TOOLS` in `app/agents.py`, and a test checks that the Supervisor holds no KG tools and that the SQL-writing tools stay with the Architect.

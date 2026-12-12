@@ -1,14 +1,12 @@
-"""The context graph lifecycle: build from the config tables, validate against the ontology (flag, never block), persist, keep in step, load per chat."""
-import copy
+"""The context graph lifecycle: build from the config tables, persist, keep in step, load per chat."""
 import json
 import threading
 
 import pytest
-import yaml
 from fastapi.testclient import TestClient
 
-from app import agents, catalog, cgstore, dataops, db, maturity, ontology, store
-from app.ontology import CLS, REL
+from app import catalog, cgstore, dataops, db, store
+from app.schema import C as CLS
 from app.graph import KnowledgeGraph
 from app.main import app
 
@@ -41,13 +39,6 @@ def change_dataops():
     dataops.update_table(tid, {"health": "DEGRADED-DQ", "note": "late"}, "test")
 
 
-def onto_with(mutate):
-    """A copy of the schema, changed by `mutate` (the code's own schema is never touched)."""
-    d = copy.deepcopy(ontology.load())
-    mutate(d)
-    return d
-
-
 # ───────────── build, files, pointer ─────────────
 def test_a_build_writes_the_files_and_the_pointer_and_all_three_agree():
     st = cgstore.ensure(AGENT)
@@ -57,15 +48,14 @@ def test_a_build_writes_the_files_and_the_pointer_and_all_three_agree():
     ptr = cgstore.pointer(AGENT)
     assert ptr["build"] == meta["build"] == kgf["build"] == 1
     assert meta["nodes"] == len(kgf["nodes"]) == ptr["nodes"] and meta["edges"] == len(kgf["edges"]) == ptr["edges"]
-    assert set(meta["sources"]) == {"agent", "catalog", "schema", "feedback", "format"} and meta["ontology_version"] == ontology.load()["version"]
+    assert set(meta["sources"]) == {"agent", "catalog", "feedback", "format"}
     assert not list(cgstore.graph_dir(AGENT).glob("*.tmp"))             # written atomically: no half files left behind
 
 
-def test_a_fresh_graph_is_not_rebuilt_and_each_kind_of_change_rebuilds_it_once(monkeypatch):
+def test_a_fresh_graph_is_not_rebuilt_and_each_kind_of_change_rebuilds_it_once():
     cgstore.ensure(AGENT)
     assert cgstore.ensure(AGENT)["rebuilt"] is False and cgstore.pointer(AGENT)["build"] == 1
-    for n, (change, why) in enumerate([(change_agent, "settings"), (change_catalog, "catalog"), (change_dataops, "Data Ops"),
-                                       (lambda: monkeypatch.setattr(ontology, "fingerprint", lambda: "a-new-schema"), "ontology")], start=2):
+    for n, (change, why) in enumerate([(change_agent, "settings"), (change_catalog, "catalog"), (change_dataops, "Data Ops")], start=2):
         change()
         st = cgstore.ensure(AGENT)
         assert st["rebuilt"] and st["build"] == n and why in st["reason"], (why, st)
@@ -116,59 +106,11 @@ def test_the_saved_graph_loads_back_identical_and_answers_the_same():
     fresh = KnowledgeGraph(cfg)
     loaded, build = cgstore.load(AGENT)
     assert build == 1 and canon(loaded) == canon(fresh)
-    assert loaded.violations == fresh.violations and loaded.warnings == fresh.warnings
+    assert loaded.warnings == fresh.warnings
     assert loaded.resolve_term("electronics") == fresh.resolve_term("electronics")
     assert loaded.table_schema("gold_refunds_mart") == fresh.table_schema("gold_refunds_mart")
     assert loaded.metric("gross_sales") == fresh.metric("gross_sales")
     assert loaded.join_path("gold_orders_mart", "dim_customers") == fresh.join_path("gold_orders_mart", "dim_customers")
-
-
-@pytest.mark.parametrize("data_ops", [False, True])
-@pytest.mark.parametrize("level", [1, 2, 3, 4, 5])
-def test_the_maturity_level_is_a_filter_over_the_full_graph_and_equals_building_at_that_level(level, data_ops):
-    cfg = full_cfg()
-    full, _ = cgstore.load(AGENT)
-    view = maturity.mask_graph(full, level, data_ops)
-    assert canon(view) == canon(KnowledgeGraph(maturity.apply_level(cfg, level, data_ops)))
-    assert view.cfg == maturity.apply_level(cfg, level, data_ops)
-    assert full.G.number_of_nodes() == KnowledgeGraph(cfg).G.number_of_nodes()      # the saved graph itself is untouched by filtering
-
-
-# ───────────── validation: the ontology flags, it never blocks ─────────────
-def test_new_things_in_the_ontology_do_not_touch_any_graph():                      # declared in the schema, but the builder does not create them
-    cfg = full_cfg()
-    base = KnowledgeGraph(cfg)
-
-    def add(d):
-        d["classes"].append({"id": "cls.dashboard", "name": "Dashboard", "default_name": "Dashboard", "group": "semantic", "description": "", "default_description": "", "attributes": []})
-        d["relations"].append({"id": "rel.shows", "name": "SHOWS", "default_name": "SHOWS", "description": "", "default_description": "", "symmetric": False, "attributes": [],
-                               "pairs": [{"from": "cls.dashboard", "to": CLS.METRIC, "out": "0..*", "in": "0..*"}], "domain": ["cls.dashboard"], "range": [CLS.METRIC]})
-    kg = KnowledgeGraph(cfg, onto=onto_with(add))
-    assert kg.violations == base.violations and canon(kg) == canon(base)
-
-
-def test_something_the_builder_creates_but_the_ontology_lacks_is_flagged_and_still_built():
-    cfg = full_cfg()
-    onto = onto_with(lambda d: None)
-    onto["classes"] = [c for c in onto["classes"] if c["id"] != CLS.METRIC]                         # the builder emits Metric nodes; the ontology no longer defines them
-    onto["relations"] = [r for r in onto["relations"] if r["id"] != REL.DEPENDS_ON]
-    kg = KnowledgeGraph(cfg, onto=onto)
-    assert any(f"its class {CLS.METRIC} is not in the ontology" in v for v in kg.violations)
-    assert any(f"Relationship {REL.DEPENDS_ON} is not in the ontology" in v for v in kg.violations)
-    assert any(d["cls"] == CLS.METRIC for _, d in kg.G.nodes(data=True))                             # flagged, but built all the same
-
-
-def test_an_existing_rule_changed_flags_every_graph_and_the_violations_are_recorded_with_the_build(monkeypatch):
-    cgstore.ensure(AGENT)
-    base_violations = cgstore.pointer(AGENT)["violations"]
-    narrowed = onto_with(lambda d: [r.update(pairs=[p for p in r["pairs"] if p["to"] != CLS.TABLE], range=[x for x in r["range"] if x != CLS.TABLE])
-                                    for r in d["relations"] if r["id"] == REL.DEPENDS_ON])           # a metric may no longer depend on a table
-    monkeypatch.setattr(ontology, "load", lambda: narrowed)
-    monkeypatch.setattr(ontology, "fingerprint", lambda: "narrowed")
-    st = cgstore.ensure(AGENT)
-    assert st["rebuilt"] and st["violations"] > base_violations and "ontology" in st["reason"]
-    kg, _ = cgstore.load(AGENT)
-    assert kg.violations and kg.G.number_of_nodes() > 0                                              # flagged and built
 
 
 # ───────────── each chat holds its own copy ─────────────
@@ -255,11 +197,9 @@ def test_loading_the_page_refreshes_the_graph_only_when_it_is_stale():
 
 
 # ───────────── the agent's tools read the graph, not the configuration ─────────────
-@pytest.mark.parametrize("level", [1, 2, 3, 4, 5])
-def test_the_knowledge_tools_read_only_the_graph(level):
+def test_the_knowledge_tools_read_only_the_graph():
     from app import tools
-    full, _ = cgstore.load(AGENT)
-    view = maturity.mask_graph(full, level, level >= 5)
+    view, _ = cgstore.load(AGENT)
     knowledge = ("tables", "joins", "metrics", "glossary", "samples")
     settings_only = {k: v for k, v in view.cfg.items() if k not in knowledge}      # the agent's settings (name, guard, Data Ops...), none of the knowledge
     full_t, bare_t = tools.make_tools(view.cfg, view), tools.make_tools(settings_only, view)

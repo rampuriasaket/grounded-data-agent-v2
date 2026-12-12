@@ -1,6 +1,6 @@
 # Grounded Data Agents
 
-Multiple LangChain **deep agents** that answer retail analytics questions with numbers grounded in a real SQLite database, a semantic ontology and a live-governance gate. Everything an agent knows (tables, columns, filters, joins, metrics, glossary, ops metadata, instructions) is configurable in the UI and stored as JSON.
+Multiple LangChain **deep agents** that answer retail analytics questions with numbers grounded in a real SQLite database, a semantic layer and a live-governance gate. Everything an agent knows (tables, columns, dimensions, filters, joins, metrics, glossary, Data Ops, instructions) is configurable in the UI and stored in one SQLite database.
 
 ## Run (any machine)
 
@@ -22,7 +22,7 @@ scripts/run.sh                                      # http://localhost:8787  (PO
 
 On Windows, use `.venv\Scripts\pip` and `.venv\Scripts\python -m uvicorn app.main:app --port 8787` with `PYTHONPATH=.` set.
 
-**What you get out of the box.** The repo ships the app database (`data/agents.db`) and the sample data (`data/retail.db`), so a fresh clone already has the agents, the catalog, the ontology labels, Data Ops, the saved connection ("Local SQLite" → `data/retail.db`), and the chat/eval history. Nothing needs to be seeded or configured besides the API key. If the saved SQLite path does not exist on your machine, it is re-pointed at this clone's `data/retail.db` on startup.
+**What you get out of the box.** The repo ships the app database (`data/agents.db`) and the sample data (`data/retail.db`), so a fresh clone already has the agents, the catalog, Data Ops, the saved connection ("Local SQLite" → `data/retail.db`), and the chat/eval history. Nothing needs to be seeded or configured besides the API key. If the saved SQLite path does not exist on your machine, it is re-pointed at this clone's `data/retail.db` on startup.
 
 **What is not shipped.** `.env` (your API key), `data/checkpoints.db` (LangGraph conversation state, created on first chat) and `data/platform/.secret_key` (created on first use; it encrypts connection passwords). Passwords for connections you add later are encrypted with your machine's key, so they stay on your machine. Do not commit them: if you add a Postgres connection with a password, either keep `data/agents.db` out of your commits or treat the repo as private.
 
@@ -36,11 +36,11 @@ Tests: `.venv/bin/python -m pytest tests -q` (no API key needed). CLI chat: `PYT
 |---|---|
 | `app/main.py` | FastAPI: agent CRUD, graphs, chat over SSE, live-feed controls, serves the UI |
 | `app/agents.py` | deep agent (supervisor + `sql_architect` + `kg_explorer` + `data_ops` subagents) and the streaming runner |
-| `app/tools.py` | tools: ontology/KG lookups, health checks, `validate_sql`, `run_database`, `evaluate_result` |
-| `app/ontology/` | **Ontology for Data Agent**: one file per entity in `entities/`, all relationships in `relationships.py`, permanent IDs in `ids.py` and `ids.lock.json`, label overrides in `labels.py` |
-| `app/cypher_export.py` | export of any agent graph, or the ontology, as an openCypher script |
-| `app/catalog.py` | the global catalog, `effective()` (agent selection → working config), migration |
-| `app/graph.py` | Knowledge Graph (NetworkX), compiled on demand and validated against the ontology |
+| `app/tools.py` | tools: context-graph lookups, health checks, `validate_sql`, `run_database`, `evaluate_result` |
+| `app/schema.py` | the context graph's node and edge types (fixed in code; see `CONTRIBUTING.md`) |
+| `app/cypher_export.py` | export of an agent's graph as an openCypher script |
+| `app/catalog.py` | the global catalog, `effective()` (agent selection → working config) |
+| `app/graph.py` | the context graph (NetworkX), compiled from the catalog on demand; term search and join paths |
 | `app/governance.py` | table health, metric trust, simulated-incident controls |
 | `app/sqlguard.py` | SQL enforcement: read-only, allowed tables, PII block, mandatory-filter injection, row cap |
 | `app/db.py` | the app database: connection, numbered migrations, key/value helpers |
@@ -48,11 +48,11 @@ Tests: `.venv/bin/python -m pytest tests -q` (no API key needed). CLI chat: `PYT
 | `app/importer.py`, `app/bootstrap.py` | one-time import of the old files; what runs at startup |
 | `app/evals.py` | agent-level evals: ground-truth SQL vs the live agent, confidence and drift |
 | `app/seed/` | retail data generator, semantic catalog, the four demo agents |
-| `data/agents.db` | **the app database** (SQLite): catalog, agents, ontology labels, connections, feedback corpus, live feed, chats, evals, onboarding |
+| `data/agents.db` | **the app database** (SQLite): catalog, agents, connections, feedback corpus, live feed, chats, evals, onboarding |
 | `data/retail.db` | sample raw, dim, fact and mart tables the demo agents query (a data source, not app state) |
 | `data/platform/.secret_key` | the key that encrypts saved connection passwords (kept outside the database on purpose) |
 | `data/checkpoints.db` | LangGraph conversation state |
 | `ui/index.html` | single-file UI |
 | `docs/` | planning docs and `implementation.md` |
 
-See `docs/implementation.md` for architecture, the data model and design decisions, and `docs/knowledge_graph_construction.md` for how an agent's Knowledge Graph is built from the ontology and its selected tables.
+See `docs/implementation.md` for architecture and design decisions, and `docs/context_graph.md` for how an agent's context graph is built and extended.

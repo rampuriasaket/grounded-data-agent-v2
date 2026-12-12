@@ -11,8 +11,7 @@ import re
 import sqlglot
 from sqlglot import exp
 
-from app import ontology
-from app.ontology import CLS as C
+from app.schema import C, NODES
 
 DIALECT = "sqlite"
 CLASS_ORDER = [C.TABLE, C.COLUMN, "Join", C.FILTER, C.METRIC, C.GLOSSARY_TERM, C.SAMPLE_QUERY, C.JOB, C.DATA_OPS]
@@ -216,8 +215,7 @@ class Sources:
         rows = sorted(self.rows.values(), key=rank)
         used = [r for r in rows if r["used"]]
         looked = [r for r in rows if not r["used"]]
-        names = ontology.class_names(self.kg.onto)
         out = used + looked[:MAX_LOOKED]
         for r in out:
-            r["cls_name"] = names.get(r["cls"], r["cls"])        # what people read; "cls" stays the permanent ID
+            r["cls_name"] = NODES.get(r["cls"], (r["cls"],))[0]        # what people read; "cls" stays the permanent ID
         return out

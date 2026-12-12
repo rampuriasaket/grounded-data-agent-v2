@@ -1,17 +1,17 @@
 """The context graph (CG) of each agent, persisted.
 
 One FULL graph per agent lives in data/graphs/<agent>/ (kg.json, meta.json). It is built from the agent's compiled configuration (the catalog tables it
-selected, its own additions, Data Ops) and validated against the ontology; violations are recorded, never blocking. SQLite holds a pointer to the current
+selected, its own additions, Data Ops). SQLite holds a pointer to the current
 build (table cg_builds), so the pointer, meta.json and kg.json always name the same build.
 
 Keeping it in step
-  * Trigger: any committed change to the catalog, an agent's settings, Data Ops or the ontology schedules a rebuild (debounced, in the background).
-  * Check: every use compares what the graph was built from (agent settings, catalog version, ontology fingerprint) with now, and rebuilds if they differ.
+  * Trigger: any committed change to the catalog, an agent's settings, or Data Ops schedules a rebuild (debounced, in the background).
+  * Check: every use compares what the graph was built from (agent settings, catalog version, feedback, builder format) with now, and rebuilds if they differ.
     So a missed trigger (a restore, a crash, a manual edit) cannot leave an agent answering from an old graph.
   * A build writes the files first and updates the pointer last. A failed build keeps the last good graph.
 
 Each chat holds its own copy in memory, loaded from the file. Before every question the chat compares the build it last saw with the current one and
-reloads when they differ. There is no memory shared between chats or users. The maturity level is a filter over the loaded graph (maturity.mask_graph).
+reloads when they differ. There is no memory shared between chats or users.
 """
 import fcntl
 import json
@@ -27,7 +27,7 @@ from app.config import DATA_DIR
 
 log = logging.getLogger("cgstore")
 DEBOUNCE = 1.0
-FORMAT = 4                            # bump when the builder records something new in the graph, so saved graphs are rebuilt (2: joins keep their order, filters keep their description; 3: approved feedback becomes sample queries; 4: classes and relations are stored by permanent ID, Data Ops people become nodes)
+FORMAT = 5                            # bump when the builder records something new in the graph, so saved graphs are rebuilt (2: joins keep their order, filters keep their description; 3: approved feedback becomes sample queries; 4: classes and relations are stored by permanent ID, Data Ops people become nodes)
 MAX_CHATS = 200                       # chats whose graph is held in memory (least recently used leave first)
 
 _locks: dict[str, threading.RLock] = {}
@@ -43,8 +43,8 @@ def graph_dir(agent_id: str):
 
 def sources(agent_id: str) -> dict:
     """What the graph is built from, as three short versions."""
-    from app import catalog, corpus, ontology, store
-    return {"agent": store.config_version(agent_id), "catalog": catalog.fingerprint(), "schema": ontology.fingerprint(), "feedback": corpus.fingerprint(agent_id), "format": FORMAT}
+    from app import catalog, corpus, store
+    return {"agent": store.config_version(agent_id), "catalog": catalog.fingerprint(), "feedback": corpus.fingerprint(agent_id), "format": FORMAT}
 
 
 def pointer(agent_id: str) -> dict | None:
@@ -73,8 +73,6 @@ def _reason(old: dict | None, new: dict) -> str:
         parts.append("the agent's settings changed")
     if old.get("catalog") != new["catalog"]:
         parts.append("the catalog or Data Ops changed")
-    if old.get("schema") != new["schema"]:
-        parts.append("the ontology changed")
     if old.get("feedback") != new["feedback"]:
         parts.append("approved feedback changed")
     if old.get("format") != new["format"]:
@@ -107,32 +105,32 @@ def _locked(agent_id: str):
 def _build(agent_id: str, ptr: dict | None, src: dict) -> dict:
     from app import catalog, store
     from app.graph import KnowledgeGraph
-    cfg = catalog.effective(store.get_config(agent_id))         # always the FULL configuration: the maturity level is applied later, as a filter
+    cfg = catalog.effective(store.get_config(agent_id))         # always the full configuration
     from app import corpus
     cfg["samples"] = [*cfg.get("samples", []), *corpus.approved_samples(agent_id)]   # approved feedback joins the catalog's samples
     kg = KnowledgeGraph(cfg)
     n = (ptr["build"] if ptr else 0) + 1
     now = time.time()
     reason = _reason(ptr["sources"] if ptr else None, src)
-    meta = {"build": n, "built_at": now, "sources": src, "reason": reason, "ontology_version": kg.onto.get("version"),
-            "nodes": kg.G.number_of_nodes(), "edges": kg.G.number_of_edges(), "violations": len(kg.violations), "warnings": len(kg.warnings)}
+    meta = {"build": n, "built_at": now, "sources": src, "reason": reason,
+            "nodes": kg.G.number_of_nodes(), "edges": kg.G.number_of_edges(), "warnings": len(kg.warnings)}
     d = graph_dir(agent_id)
     d.mkdir(parents=True, exist_ok=True)
     _atomic_write(d / "kg.json", db.dumps({"build": n, **kg.to_bundle()}))
     _atomic_write(d / "meta.json", db.dumps(meta))
     with db.tx() as c:                                            # the pointer moves last
-        c.execute("""INSERT INTO cg_builds(agent_id,build,built_at,sources,reason,nodes,edges,violations,ontology_version,error) VALUES(?,?,?,?,?,?,?,?,?,NULL)
+        c.execute("""INSERT INTO cg_builds(agent_id,build,built_at,sources,reason,nodes,edges,error) VALUES(?,?,?,?,?,?,?,NULL)
                      ON CONFLICT(agent_id) DO UPDATE SET build=excluded.build, built_at=excluded.built_at, sources=excluded.sources, reason=excluded.reason,
-                     nodes=excluded.nodes, edges=excluded.edges, violations=excluded.violations, ontology_version=excluded.ontology_version, error=NULL""",
-                  (agent_id, n, now, db.dumps(src), reason, meta["nodes"], meta["edges"], meta["violations"], meta["ontology_version"]))
+                     nodes=excluded.nodes, edges=excluded.edges, error=NULL""",
+                  (agent_id, n, now, db.dumps(src), reason, meta["nodes"], meta["edges"]))
     return meta
 
 
 def ensure(agent_id: str, force: bool = False) -> dict:
-    """The current build of an agent's graph: {build, built_at, reason, rebuilt, stale, error, violations, ...}. Rebuilds only when what it was built from
+    """The current build of an agent's graph: {build, built_at, reason, rebuilt, stale, error, ...}. Rebuilds only when what it was built from
     changed (or the files are missing or out of step). If a rebuild fails the last good graph is kept and the result says so (stale, error)."""
     def status(ptr, rebuilt, stale=False, error=None):
-        return {**{k: ptr[k] for k in ("build", "built_at", "reason", "nodes", "edges", "violations", "ontology_version")}, "rebuilt": rebuilt, "stale": stale, "error": error}
+        return {**{k: ptr[k] for k in ("build", "built_at", "reason", "nodes", "edges")}, "rebuilt": rebuilt, "stale": stale, "error": error}
     ptr, src = pointer(agent_id), sources(agent_id)
     if not force and ptr and ptr["sources"] == src and _meta_file_ok(agent_id, ptr["build"]):
         return status(ptr, False)

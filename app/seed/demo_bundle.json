@@ -70,7 +70,8 @@
      "synonyms": [
       "town"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "state",
@@ -79,7 +80,8 @@
      "synonyms": [
       "home state"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "signup_date",
@@ -118,7 +120,8 @@
        "base tier",
        "non-member"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "marketing_opt_in",
@@ -183,7 +186,8 @@
       "weekday",
       "day of week"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "is_weekend",
@@ -250,7 +254,8 @@
       "phase",
       "campaign period"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     }
    ],
    "filters": []
@@ -338,7 +343,8 @@
        "food",
        "gourmet"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "subcategory",
@@ -348,7 +354,8 @@
       "sub category",
       "product type"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "brand",
@@ -358,7 +365,8 @@
       "manufacturer",
       "label"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "unit_cost",
@@ -437,7 +445,8 @@
        "dollar off",
        "amount off"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "discount_value",
@@ -480,7 +489,8 @@
       "APP": [
        "app only"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "min_spend",
@@ -545,21 +555,24 @@
        "sw"
       ],
       "West": []
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "state",
      "type": "TEXT",
      "desc": "US state (2-letter)",
      "synonyms": [],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "city",
      "type": "TEXT",
      "desc": "City",
      "synonyms": [],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "store_format",
@@ -578,7 +591,8 @@
       "Strip Center": [
        "strip mall"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "opened_date",
@@ -620,7 +634,8 @@
       "date",
       "day"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "time"
     },
     {
      "name": "channel",
@@ -657,7 +672,8 @@
       "Influencer": [
        "creators"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "campaign_name",
@@ -666,7 +682,8 @@
      "synonyms": [
       "campaign"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "geo_region",
@@ -676,7 +693,8 @@
       "region",
       "geo"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "impressions",
@@ -708,7 +726,8 @@
      "valueSyn": {}
     }
    ],
-   "filters": []
+   "filters": [],
+   "default_time": "spend_date"
   },
   {
    "name": "fact_inventory_snapshot",
@@ -727,14 +746,16 @@
       "as of date",
       "inventory date"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "time"
     },
     {
      "name": "store_id",
      "type": "TEXT",
      "desc": "FK to dim_stores",
      "synonyms": [],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "product_id",
@@ -743,7 +764,8 @@
      "synonyms": [
       "sku"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "on_hand_units",
@@ -822,7 +844,8 @@
      ],
      "description": ""
     }
-   ]
+   ],
+   "default_time": "snapshot_date"
   },
   {
    "name": "gold_orders_mart",
@@ -854,7 +877,8 @@
       "sale date",
       "checkout date"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "time"
     },
     {
      "name": "order_ts",
@@ -881,7 +905,8 @@
      "synonyms": [
       "location id"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "channel_type",
@@ -909,7 +934,8 @@
        "android",
        "app"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "utm_channel",
@@ -920,7 +946,8 @@
       "traffic source",
       "marketing channel"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "promo_code",
@@ -930,7 +957,8 @@
       "coupon",
       "discount code"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "order_status",
@@ -958,7 +986,8 @@
        "not yet shipped",
        "processing"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "is_test_transaction",
@@ -1118,7 +1147,8 @@
      ],
      "description": ""
     }
-   ]
+   ],
+   "default_time": "order_date"
   },
   {
    "name": "gold_refunds_mart",
@@ -1165,7 +1195,8 @@
      "synonyms": [
       "return date"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "time"
     },
     {
      "name": "return_ts",
@@ -1211,7 +1242,8 @@
        "arrived late",
        "too slow"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "quantity_returned",
@@ -1252,7 +1284,8 @@
        "denied",
        "declined"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "return_channel",
@@ -1270,7 +1303,8 @@
        "shipped back",
        "postal"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "is_full_refund",
@@ -1325,7 +1359,8 @@
      ],
      "description": ""
     }
-   ]
+   ],
+   "default_time": "refund_date"
   },
   {
    "name": "gold_sales_mart",
@@ -1364,7 +1399,8 @@
       "purchase date",
       "sale date"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "time"
     },
     {
      "name": "order_ts",
@@ -1390,14 +1426,16 @@
       "sku",
       "item code"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "store_id",
      "type": "TEXT",
      "desc": "FK to dim_stores; NULL for digital",
      "synonyms": [],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "channel_type",
@@ -1424,7 +1462,8 @@
        "android",
        "app"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "utm_channel",
@@ -1433,7 +1472,8 @@
      "synonyms": [
       "attribution channel"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "promo_code",
@@ -1442,7 +1482,8 @@
      "synonyms": [
       "coupon"
      ],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "dimension"
     },
     {
      "name": "order_status",
@@ -1470,7 +1511,8 @@
        "not yet shipped",
        "processing"
       ]
-     }
+     },
+     "role": "dimension"
     },
     {
      "name": "is_test_transaction",
@@ -1598,7 +1640,8 @@
      ],
      "description": ""
     }
-   ]
+   ],
+   "default_time": "order_date"
   },
   {
    "name": "raw_inventory_snapshots",
@@ -1614,7 +1657,8 @@
      "type": "TEXT",
      "desc": "",
      "synonyms": [],
-     "valueSyn": {}
+     "valueSyn": {},
+     "role": "time"
     },
     {
      "name": "store_id",
@@ -1652,7 +1696,8 @@
      "valueSyn": {}
     }
    ],
-   "filters": []
+   "filters": [],
+   "default_time": "snapshot_date"
   }
  ],
  "joins": [

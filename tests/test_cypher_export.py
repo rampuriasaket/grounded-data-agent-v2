@@ -1,12 +1,11 @@
 """The export to openCypher: every node and relationship once, safe quoting, no maps as properties."""
-import json
 import re
 
 from fastapi.testclient import TestClient
 
-from app import cgstore, cypher_export as cx, ontology
+from app import cgstore, cypher_export as cx
 from app.main import app
-from app.ontology import CLS, REL
+from app.schema import R as REL
 
 client = TestClient(app)
 AGENT = "thanksgiving_sales"
@@ -33,9 +32,6 @@ def test_labels_ids_and_relationship_ids_are_in_the_file():
     out = cx.graph_to_cypher(kg)
     assert "CREATE (:Table {id: 't:gold_orders_mart', classId: 'cls.table'" in out
     assert f"relId: '{REL.HAS_COLUMN}'" in out and "-[:HAS_COLUMN {" in out and "-[:JOINS_TO {" in out
-    ontology.labels.set_override(CLS.TABLE, "Data set", None)                           # a label with a space is quoted, the permanent ID is unchanged
-    out = cx.graph_to_cypher(cgstore.load(AGENT)[0])
-    assert "CREATE (:`Data set` {id: 't:gold_orders_mart', classId: 'cls.table'" in out
 
 
 def test_strings_are_escaped_and_values_are_safe_cypher():
@@ -56,20 +52,7 @@ def test_no_property_holds_a_map():
         assert braces
 
 
-def test_the_ontology_exports_with_cardinality_and_all_ids():
-    out = cx.ontology_to_cypher()
-    st = statements(out)
-    onto = ontology.load()
-    n_attr = sum(len(c["attributes"]) for c in onto["classes"])
-    assert len([s for s in st if s.startswith("CREATE (:Entity")]) == 14 and len([s for s in st if s.startswith("CREATE (:Attribute")]) == n_attr
-    assert len([s for s in st if "-[:ALLOWS" in s]) == sum(len(r["pairs"]) for r in onto["relations"])
-    assert "relId: 'rel.has_column', name: 'HAS_COLUMN', outCard: '1..*', inCard: '1'" in out
-    assert all(i in out for i in (CLS.TABLE, CLS.INCIDENT, REL.HAS_DATAOPS, "attr.table.fqn"))
-
-
 def test_the_download_endpoints():
     r = client.get(f"/api/agents/{AGENT}/graph.cypher")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/plain") and "attachment" in r.headers["content-disposition"] and r.text.startswith("// Context graph")
-    r = client.get("/api/ontology.cypher")
-    assert r.status_code == 200 and r.text.startswith("// Ontology for Data Agent")
     assert client.get("/api/agents/nope/graph.cypher").status_code == 404

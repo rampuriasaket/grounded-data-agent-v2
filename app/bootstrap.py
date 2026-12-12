@@ -2,7 +2,7 @@
 
 1. Apply migrations (app/db.py).
 2. First start after the move to the database: import the old JSON/YAML state from data/ once, then archive the originals.
-3. Default ontology; sample retail data and the shipped sample setup (agents, catalog, Data Ops) on a brand-new install.
+3. Sample retail data and the shipped sample setup (agents, catalog, Data Ops) on a brand-new install.
 4. Give every catalog table that lives in the sample retail.db a connection (the tag shown in the Catalog list).
 """
 import sqlite3

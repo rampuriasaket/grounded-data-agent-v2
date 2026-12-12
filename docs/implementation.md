@@ -15,44 +15,40 @@ Supervisor ──► sql_architect         resolves terms and dates itself: reso
 
 The Supervisor holds **no Knowledge Graph tools**; every lookup belongs to a subagent (`ROLE_TOOLS` in `app/agents.py`). Exploratory questions (“what do we have on returns?”, “how is X connected to Y?”) go to the `kg_explorer` subagent, which searches and reads the graph over several steps with no SQL and then hands its `TABLES:`/`METRICS:` to `data_ops`; operational questions go straight to `data_ops`. The full step-by-step flow, with real traces, is in [`question_flow.md`](question_flow.md). Follow-ups work because each chat session is a LangGraph thread (SQLite checkpointer in `data/checkpoints.db`).
 
-## Layers: ontology, catalog, agents
+## Layers: catalog, agents, context graph
 
-> The step-by-step build of an agent's Knowledge Graph, its class structure and the known limitation are in [`knowledge_graph_construction.md`](knowledge_graph_construction.md).
+> How an agent's context graph is built, its node and edge types, and how to extend it are in [`context_graph.md`](context_graph.md).
 
 ```
-Ontology (global YAML, admin-edited)  ──  the kinds of things and the relations allowed between them
-        │ every graph is validated against it
-Catalog (global JSON, admin-edited)   ──  everything tied to a table, defined once
+Catalog (global, admin-edited)   ──  everything tied to a table, defined once
         │ agents select tables from it
-Agent (JSON, per agent)               ──  selected tables + instructions + guardrails + disabled items + agent-only additions
+Agent (JSON, per agent)          ──  selected tables + instructions + guardrails + disabled items + agent-only additions
         │ expanded by catalog.effective()
-Knowledge Graph (in memory, per agent)──  ontology applied to the agent's effective knowledge + the live feed
+Context graph (per agent)        ──  the agent's effective knowledge + Data Ops, compiled by app/graph.py, saved by app/cgstore.py
 ```
 
-* **Ontology:** stored as YAML text in the app database (`ontology_versions`; the newest row is current, older rows are history) (classes + relations). The Ontology page (home) shows it as a wide lane graph with an admin YAML editor: live preview, validation, an "impact on agents" check (which agents' graphs would break), Apply, and history in `data/ontology.history/`. Core classes/relations used by the graph builder cannot be removed.
 * **Catalog:** stored in the app database (`catalog_tables` with a unique id per table, `catalog_columns`, `catalog_filters`, `catalog_joins`, `catalog_measures`, `catalog_glossary`, `catalog_jobs`, `catalog_settings`; every row also has an `extra` column so nothing unknown is ever lost). A table has (description, kind, entity, classification, columns with synonyms/PII, filters, operations metadata), `joins.json`, `measures.json`, `glossary.json` (every term tied to tables), `jobs.json`, `settings.json`. Catalog page: browse and (admin) edit; "register" database tables that are not in the catalog yet.
 * **Table-level reference views:** each catalog table page also shows, read-only, the measures, glossary terms and joins tagged to it, and its job (with what else that job builds). They are stored once in the global lists; the tags (`tables` on a measure or term, `from`/`to` on a join, `ops.job` on a table) drive the views, and every item has a link that jumps to its global entry for editing. The Jobs tab lists which tables each job builds.
 * **Agent config** is now small: `tables` (names), `disabled` (ids per kind), `extras` (agent-only filters, measures, joins, glossary), plus instructions, guardrails, samples, evals, MCP servers. Rules: inherited items are read-only; an agent can **disable** one (never a mandatory filter) or **add its own**. A join appears only when both its tables are selected; a measure when all its tables are; a glossary term when any of its tables is. Disabled columns can never be queried (the SQL guard blocks them, including via `SELECT *`).
-* **`catalog.effective(agent)`** expands that into the working configuration consumed by the graph, tools, SQL guard, governance and evals, so none of those changed shape. Agents are rebuilt when the agent file, the catalog or the ontology changes.
+* **`catalog.effective(agent)`** expands that into the working configuration consumed by the graph, tools, SQL guard, governance and evals, so none of those changed shape. Graphs are rebuilt when the agent, the catalog or Data Ops changes.
 * **Instruction precedence:** platform guardrails in code (PII, read-only, mandatory filters, table access) > agent instructions > catalog definitions > defaults. The prompts state that agent instructions are the final authority in a conflict (which also means contradictory instructions override the default "answer with a warning" behaviour: keep them consistent).
-* **Admin mode:** a UI switch that sends `X-Admin: 1`; the API rejects ontology/catalog writes without it. There is no authentication yet, so roles can replace the switch later.
+* **Admin mode:** a UI switch that sends `X-Admin: 1`; the API rejects catalog writes without it. There is no authentication yet, so roles can replace the switch later.
 * **Migration:** `catalog.migrate_agents()` (run at startup) converted the former per-agent copies into references, keeping `config.pre-catalog.json` next to each agent, and turned anything not in the catalog into agent-only additions.
 
 ## Business logic, samples and evals (agent config)
 
 * **Metrics tab = 3 simple things (inherited from the catalog, plus the agent's own):** (1) Filters (semantic = words mapped to SQL, mandatory = always applied; edited as one flat list over all tables), (2) Samples (question + SQL, retrieved by similarity and handed to the SQL Architect as few-shot examples via `get_sample_queries`; also `SampleQuery` nodes in the Knowledge Graph), (3) Measures (a measure is a number plus how to measure it). Each has name, description, synonyms. New items are added at the top. *Dimensions were removed as a capability (see below): a column's own synonyms do the same job.*
-* **Evals** (`app/evals.py`, Evals tab): per-agent regression/drift monitoring, separate from the in-run `evaluate_result` gate. A case is a question plus the ground-truth SQL. Running it asks the *real agent* the question in a fresh thread and compares the **result set** of the agent's final query with the result of the ground-truth SQL (run through the same guardrails): column matching ignores names and order, tolerates percent-vs-fraction and rounding, allows extra columns. Output per question: PASS / PARTIAL / FAIL / ERROR, a 0-100 confidence (80% result match, 20% ground-truth tables used), notes, side-by-side rows and SQL, and run history (SQLite `eval_runs`/`eval_results`). **Drift attribution:** ground truth changed = the data moved; agent output changed while truth is the same = instruction / ontology / model drift. Cases run 3 in parallel. Keep eval questions different from Samples, otherwise the agent just copies the answer.
+* **Evals** (`app/evals.py`, Evals tab): per-agent regression/drift monitoring, separate from the in-run `evaluate_result` gate. A case is a question plus the ground-truth SQL. Running it asks the *real agent* the question in a fresh thread and compares the **result set** of the agent's final query with the result of the ground-truth SQL (run through the same guardrails): column matching ignores names and order, tolerates percent-vs-fraction and rounding, allows extra columns. Output per question: PASS / PARTIAL / FAIL / ERROR, a 0-100 confidence (80% result match, 20% ground-truth tables used), notes, side-by-side rows and SQL, and run history (SQLite `eval_runs`/`eval_results`). **Drift attribution:** ground truth changed = the data moved; agent output changed while truth is the same = instruction / model drift. Cases run 3 in parallel. Keep eval questions different from Samples, otherwise the agent just copies the answer.
 * **Tools & MCP tab:** lists the built-in tools and stores external MCP server definitions (`mcp_servers` in the config). They are not connected yet.
 
-## Ontology vs Knowledge Graph
+## Dimensions (a column role, 2026-12)
 
-* **Ontology** (`build_ontology`): classes (Table, Column, Filter, Metric, GlossaryTerm, SampleQuery, Job, Schedule, Incident, Ticket, Runbook, DomainOwner, PlatformTeam, NotificationChannel, SecurityClassification), and the allowed relations between them. It is a pure schema: the Ontology page shows no catalog data (no table names, entity labels or instance counts).
-* **Knowledge Graph** (`KnowledgeGraph`): instances compiled from the agent's configuration plus the live feed (both in the database) on every call, so any settings change shows up immediately. It is validated against the ontology (violations = wrong relation types; warnings = missing owner, join to a non-existent table, classification mismatch). Metadata only: rows stay in SQLite.
-* Both are NetworkX `MultiDiGraph`s held in memory; the agents never read YAML/JSON directly, only tool results.
-
-## Dimensions were removed (decision, 2026-11-05)
-
-A *dimension* (a named column to slice measures by) was removed as a capability: data, graph class, tool match kind, UI and ontology entries. Reason: for plain columns it duplicated the column's own synonyms. Of 21 dimensions, 18 added nothing beyond them, and Test123 gave identical answers (3 of 3 runs) with its dimensions disabled; "refund reason" resolved straight to `gold_refunds_mart.refund_reason_code`. Measures stay because they carry a formula. A dimension may come back later for derived slices (year from a date, month from a date) or a curated "sliceable by" list. A backup of the project before the removal is in `../grounded-data-agent-backups/`.
+An earlier version had dimensions as their own entity (2026-11-05); it was removed because, for plain columns, it only repeated the column's synonyms. They are back in a lighter form that adds what columns could not say:
+* a column's **role** (`dimension`: group or filter by; `time`: a date to measure over), stored with the column;
+* a table's **default time column** (what "last month" means);
+* a measure's optional **dimensions** and **time dimension** (empty means the dimension columns of its tables and the table's default time);
+* an agent can switch a dimension off (`disabled.dimensions`, ids `table.column`).
+No synonyms live on a dimension: they stay on the column. In the graph they are `role` on the column node and `by dimension` / `time dimension` edges from the metric.
 
 ## Deviations from the planning docs (and gap fixes)
 

@@ -1,9 +1,9 @@
 """Agent-level evals: ground-truth SQL vs. what the live agent answers.
 
 Separate from the in-run `evaluate_result` gate. Its job is to monitor drift: re-run the same questions after
-data, instruction, ontology or model changes and see which answers moved, and why:
+data, instruction or model changes and see which answers moved, and why:
   * ground truth changed  -> the data moved
-  * model output changed while truth is the same -> instructions / ontology / model drift
+  * model output changed while truth is the same -> instructions / model drift
 Comparison is on result sets (not wording), so it is deterministic and cheap.
 """
 import hashlib

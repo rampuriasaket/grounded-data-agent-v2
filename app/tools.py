@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from app import database, governance, sqlguard
 from app import dataops
 from app.graph import KnowledgeGraph, sample_queries
-from app.ontology import CLS as C
+from app.schema import C
 
 LAST_RUN: dict[str, dict] = {}   # thread_id -> last successful run_database artifact (used by the evaluator)
 
@@ -98,7 +98,7 @@ def make_tools(cfg: dict, kg: KnowledgeGraph) -> dict:
         """Show a context graph node (by label or id, e.g. 'gold_refunds_mart' or 'refund_rate') with its properties and its relations (columns, joins, jobs, data ops...). depth 1-2."""
         return _j(kg.neighbors(node, depth))
 
-    # ───────────── ladder tools (maturity levels M2 and M3; see app/maturity.py) ─────────────
+    # ───────────── lookup tools ─────────────
     def _node_hits(query: str, cls: str, limit: int = 8):
         hits = kg.search(query, limit=80)
         return [h for h in hits if kg.G.nodes[h["id"]]["cls"] == cls][:limit]

@@ -1,6 +1,6 @@
-"""FastAPI app: ontology, catalog, Data Ops, agents, graphs, chat (SSE), evals, connections, and the static UI.
+"""FastAPI app: catalog, Data Ops, agents, graphs, chat (SSE), evals, connections, and the static UI.
 
-Writes to the ontology and the catalog need the admin header (X-Admin: 1). There is no auth yet: the UI's "Admin mode" switch
+Writes to the catalog need the admin header (X-Admin: 1). There is no auth yet: the UI's "Admin mode" switch
 sets it, so real roles can replace the switch later without touching the screens.
 """
 import copy
@@ -13,18 +13,17 @@ from fastapi import Body, Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel
 
-from app import agents, bootstrap, catalog, cgstore, cypher_export, sample, connections, corpus, dataops, maturity, database, evals, governance, ontology, sqlguard, store
+from app import agents, bootstrap, catalog, cgstore, cypher_export, sample, connections, corpus, dataops, database, evals, governance, sqlguard, store
 from app.config import RETAIL_DB, UI_DIR
-from app.graph import KnowledgeGraph, build_ontology
 from app.setup_agent import plan as setup_plan, runner as setup_runner, store as setup_store, tools as setup_tools
-from app.ontology import CLS as C
+from app.schema import C
 
 app = FastAPI(title="Grounded Data Agents")
 
 
 def require_admin(x_admin: str | None = Header(default=None)):
     if x_admin != "1":
-        raise HTTPException(403, "Admin mode is required to change the ontology or the catalog.")
+        raise HTTPException(403, "Admin mode is required to change the catalog.")
 
 
 @app.on_event("startup")
@@ -44,54 +43,6 @@ def _cfg(agent_id: str) -> dict:
 
 def _eff(agent_id: str) -> dict:
     return catalog.effective(_cfg(agent_id))
-
-
-# ───────────── ontology (defined in code; an admin can change labels and descriptions) ─────────────
-@app.get("/api/ontology")
-def get_ontology():
-    onto = ontology.load()
-    return {"schema": onto, "graph": build_ontology(onto), "fingerprint": ontology.fingerprint()}
-
-
-def _label_rows() -> list[dict]:
-    onto = ontology.load()
-    rows = []
-    for c in onto["classes"]:
-        rows.append({"id": c["id"], "kind": "entity", "owner": "", "default_label": c["default_name"], "label": c["name"], "default_description": c["default_description"], "description": c["description"]})
-        rows += [{"id": a["id"], "kind": "attribute", "owner": c["name"], "default_label": a["default_name"], "label": a["name"], "default_description": a["default_description"], "description": a["description"]} for a in c["attributes"]]
-    for r in onto["relations"]:
-        rows.append({"id": r["id"], "kind": "relationship", "owner": "", "default_label": r["default_name"], "label": r["name"], "default_description": r["default_description"], "description": r["description"]})
-        rows += [{"id": a["id"], "kind": "relationship attribute", "owner": r["name"], "default_label": a["default_name"], "label": a["name"], "default_description": a["default_description"], "description": a["description"]} for a in r["attributes"]]
-    return rows
-
-
-class LabelIn(BaseModel):
-    label: str = ""
-    description: str = ""
-
-
-@app.get("/api/admin/labels", dependencies=[Depends(require_admin)])
-def admin_labels():
-    from app.ontology import lock
-    return {"items": _label_rows(), "lock_problems": lock.problems()}
-
-
-@app.put("/api/admin/labels/{item_id}", dependencies=[Depends(require_admin)])
-def admin_set_label(item_id: str, body: LabelIn):
-    if item_id not in ontology.known_label_ids():
-        raise HTTPException(404, "Unknown ontology id")
-    if len(body.label) > 80 or len(body.description) > 600:
-        raise HTTPException(422, "Label up to 80 characters, description up to 600.")
-    ontology.labels.set_override(item_id, body.label, body.description)
-    return {"ok": True}
-
-
-@app.delete("/api/admin/labels/{item_id}", dependencies=[Depends(require_admin)])
-def admin_reset_label(item_id: str):
-    if item_id not in ontology.known_label_ids():
-        raise HTTPException(404, "Unknown ontology id")
-    ontology.labels.reset(item_id)
-    return {"ok": True}
 
 
 # ───────────── catalog (global; admin edits) ─────────────
@@ -179,7 +130,7 @@ def create_agent(body: NewAgent):
         cfg = copy.deepcopy(_cfg(body.template))
     else:
         cfg = {"model": "claude-sonnet-5-5", "source": "SQLite · retail.db",
-               "instructions": "You are a grounded data analyst. Answer only from governed tables in the ontology, resolve business terms first, and never project PII.",
+               "instructions": "You are a grounded data analyst. Answer only from governed tables in the catalog, resolve business terms first, and never project PII.",
                "guard": {"injectFilters": True, "maxRows": 500}, "suggestions": [], "tables": []}
     cfg.update(name=body.name, desc=body.desc, color=color)
     cfg.pop("id", None)
@@ -221,7 +172,7 @@ def graph(agent_id: str, cols: bool = False, filters: bool = True, sem: bool = T
     show = ({C.TABLE} | ({C.COLUMN} if cols else set()) | ({C.FILTER} if filters else set()) | ({C.METRIC, C.SAMPLE_QUERY, C.GLOSSARY_TERM, C.DOMAIN} if sem else set())
             | ({C.DATA_OPS, C.JOB, C.ORG_UNIT, C.PERSON, C.COMMUNICATION, C.INCIDENT, C.KNOWLEDGE_ITEM} if ops else set()))
     kg.G.remove_nodes_from([n for n, d in kg.G.nodes(data=True) if d["cls"] not in show])
-    return {**kg.to_json(), "build": {k: st[k] for k in ("build", "built_at", "reason", "ontology_version", "rebuilt", "stale", "error")}}
+    return {**kg.to_json(), "build": {k: st[k] for k in ("build", "built_at", "reason", "rebuilt", "stale", "error")}}
 
 
 @app.get("/api/agents/{agent_id}/graph.cypher")
@@ -231,12 +182,6 @@ def graph_cypher(agent_id: str):
     kg, _ = cgstore.load(agent_id)
     return Response(cypher_export.graph_to_cypher(kg, cfg.get("name", agent_id)), media_type="text/plain; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{agent_id}-context-graph.cypher"'})
-
-
-@app.get("/api/ontology.cypher")
-def ontology_cypher():
-    return Response(cypher_export.ontology_to_cypher(), media_type="text/plain; charset=utf-8",
-                    headers={"Content-Disposition": 'attachment; filename="ontology-for-data-agent.cypher"'})
 
 
 @app.get("/api/agents/{agent_id}/health")
@@ -275,7 +220,6 @@ def del_session(session_id: str):
 class ChatIn(BaseModel):
     session_id: str
     message: str
-    level: int = maturity.DEFAULT_LEVEL      # maturity level 1 to 5 (5 = the full agent)
 
 
 @app.post("/api/agents/{agent_id}/chat")
@@ -289,7 +233,7 @@ def chat(agent_id: str, body: ChatIn):
         store.set_session_title(body.session_id, body.message)
 
     def gen():
-        for ev in agents.run(agent_id, body.session_id, body.message, level=body.level):
+        for ev in agents.run(agent_id, body.session_id, body.message):
             yield f"data: {json.dumps(ev, default=str)}\n\n"
         yield "data: {\"type\": \"done\"}\n\n"
 
@@ -579,10 +523,6 @@ def evals_run(agent_id: str, body: EvalRunIn):
 
 
 # ───────────── platform + Data Ops ─────────────
-@app.get("/api/maturity")
-def maturity_levels():
-    """The levels the chat can run at, with what each one adds (for the picker)."""
-    return maturity.describe()
 
 
 @app.get("/api/platform")

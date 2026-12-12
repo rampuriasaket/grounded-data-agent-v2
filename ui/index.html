@@ -106,13 +106,7 @@ details.think[open] summary:before{transform:rotate(90deg)}
 .tx.report,.tx.think{white-space:pre-wrap} .step code{display:block;margin-top:3px;color:var(--muted);word-break:break-word}
 .gshell{display:flex;flex-direction:column;height:100%}
 .gshell>.shell{flex:1;min-height:0;height:auto}
-.lvlpill{flex:none;align-self:flex-end;height:38px;display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--panel2);border-radius:99px;padding:0 14px;font-size:13px;font-weight:600;color:var(--muted)}.lvlpill:hover{border-color:var(--accent)}.lvlpill.low{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .composer .box{position:relative}
-.lvlpop{position:absolute;left:0;bottom:calc(100% + 10px);width:380px;max-height:calc(100vh - 250px);overflow:auto;z-index:40;padding:8px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
-.lvlhead{padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}.lvlhead .sm{margin-top:3px}
-.lvl{display:flex;gap:12px;padding:7px 12px;border-radius:10px;cursor:pointer;align-items:flex-start}.lvl:hover{background:var(--panel2)}.lvl.on{background:var(--accent-soft)}
-.lvlno{flex:none;width:38px;height:30px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-weight:700;color:var(--accent)}.lvl.on .lvlno{background:var(--accent);color:#fff}
-.lvl .sm{font-size:13px;margin-top:2px}.lvltools{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .gnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:56px;padding:0 22px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
 .gnav .logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:15.5px;color:var(--text);text-decoration:none;justify-self:start}
 .gnav .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#8b85ff,#5b54e8);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
@@ -314,11 +308,9 @@ svg.graph text{font-family:inherit;fill:var(--text)}
 <script src="/ui/setup.js"></script>
 <script>
 /* ───────────────────────── state ───────────────────────── */
-let S={agents:[]}, PLAT=null, CAT=null, ONTO=null, MAT=null; const saved={}, savedCat={};
-const LEVEL_KEY='gda-level';
+let S={agents:[]}, PLAT=null, CAT=null; const saved={}, savedCat={};
 const MODELS=['claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5','claude-fable-5-1'];
-const ui={recentClosed:(()=>{try{return localStorage.getItem('gda-recent')==='0';}catch(e){return false;}})(),side:(()=>{try{return localStorage.getItem('gda-side')==='1';}catch(e){return false;}})(),kgFull:{},kgSel:{},kgQ:{},admin:(()=>{try{return localStorage.getItem('gda-admin')==='1';}catch(e){return false;}})(),catQ:'',pickQ:'',unreg:[],tbl:{},opsTbl:{},chat:{},sessions:{},busy:false,open:new Set(),evalRes:{},evRunning:new Set(),saveBuf:{},evStart:{},evTimer:null,graph:{cols:false,filters:true,sem:true,ops:true,live:true,labelsO:false,labelsK:false},pos:{},view:{},cur:null,sel:null};
-ui.level=(()=>{ try{ const v=+localStorage.getItem(LEVEL_KEY); return v>=1&&v<=5?v:5; }catch(e){ return 5; } })();
+const ui={recentClosed:(()=>{try{return localStorage.getItem('gda-recent')==='0';}catch(e){return false;}})(),side:(()=>{try{return localStorage.getItem('gda-side')==='1';}catch(e){return false;}})(),kgFull:{},kgSel:{},kgQ:{},admin:(()=>{try{return localStorage.getItem('gda-admin')==='1';}catch(e){return false;}})(),catQ:'',pickQ:'',unreg:[],tbl:{},opsTbl:{},chat:{},sessions:{},busy:false,open:new Set(),evalRes:{},evRunning:new Set(),saveBuf:{},evStart:{},evTimer:null,graph:{cols:false,filters:true,sem:true,ops:true,live:true,labels:false},pos:{},view:{},cur:null,sel:null};
 try{ const sw=+localStorage.getItem('gda-side-w'); if(sw>=200&&sw<=520) document.documentElement.style.setProperty('--side-w',sw+'px'); }catch(_){}
 const agentById=id=>S.agents.find(a=>a.id===id);
 const idx=id=>S.agents.findIndex(a=>a.id===id);
@@ -343,7 +335,6 @@ async function loadCat(){ CAT=await api('/api/catalog');
   ['domains','knowledge','incidents'].forEach(p=>{ CAT[p]=CAT[p]||[]; });
   Object.entries(CAT.tables).forEach(([n,t])=>savedCat['t:'+n]=JSON.stringify(t)); ['joins','measures','glossary','domains','knowledge','incidents'].forEach(p=>savedCat['p:'+p]=JSON.stringify(CAT[p])); }
 async function loadAgents(){ S.agents=await api('/api/agents'); S.agents.forEach(a=>saved[a.id]=JSON.stringify(a)); }
-async function loadMat(){ try{ MAT=await api('/api/maturity'); }catch(e){ MAT=null; } }
 async function loadPlat(){ try{ PLAT=await api('/api/platform'); }catch(e){ PLAT=null; } }
 
 /* ───────────────────────── helpers ───────────────────────── */
@@ -369,11 +360,14 @@ const CRO=()=>ui.admin?'':' disabled';
 const cinput=(p,v,x='')=>input(p,v,x+CRO());
 const carea=(p,v,r=3,x='')=>area(p,v,r,x+CRO());
 const csel=(p,v,o)=>sel(p,v,o).replace('<select ','<select'+CRO()+' ');
+const cselKV=(p,v,o)=>selKV(p,v,o).replace('<select ','<select'+CRO()+' ');
+const ROLES=[['','Plain column'],['dimension','Dimension (group or filter by)'],['time','Time (a date to measure over)']];
 const ctog=(p,v,l)=>toggle(p,v,l).replace('<input type="checkbox"','<input type="checkbox"'+CRO());
 const cchips=(p,a,ph)=>chips(p,a,ph,!ui.admin);
 const TAGOPTS={};
 const tagpick=(path,selected,options,ph)=>{ TAGOPTS[path]=options; const lab=Object.fromEntries(options.map(o=>[o[0],o[1]])), ed=!(String(path).startsWith('cat.')&&!ui.admin);
   return `<div class="tagp" data-tagp="${esc(path)}">${selected.map((v,i)=>`<span class="chip">${esc(lab[v]||v)}${ed?`<button class="tagp-x" data-path="${esc(path)}" data-i="${i}" title="remove">×</button>`:''}</span>`).join('')}${ed?`<input class="tagp-in" placeholder="${esc(ph||'search…')}" autocomplete="off"><div class="tagp-list" hidden></div>`:''}</div>`; };
+const dimOpts=(m,role)=>(m.tables||[]).filter(n=>CAT.tables[n]).flatMap(n=>CAT.tables[n].columns.filter(c=>c.role===role).map(c=>[`${n}.${c.name}`,`${n}.${c.name}`]));
 const tableOpts=(except)=>Object.keys(CAT.tables).filter(n=>n!==except).map(n=>[n,n]);
 function tagList(T){ const box=T.closest('.tagp'), path=box.dataset.tagp, sel=getP(root(),path)||[], q=T.value.toLowerCase();
   const m=(TAGOPTS[path]||[]).filter(o=>!sel.includes(o[0])&&(!q||String(o[1]).toLowerCase().includes(q))).slice(0,10), l=box.querySelector('.tagp-list');
@@ -381,7 +375,7 @@ function tagList(T){ const box=T.closest('.tagp'), path=box.dataset.tagp, sel=ge
 function tagAdd(path,val){ if(needAdmin(path)) return; let arr=getP(root(),path); if(!Array.isArray(arr)){ setP(root(),path,[]); arr=getP(root(),path); }
   if(!arr.includes(val)) arr.push(val); persist(); render(); setTimeout(()=>{ const i=document.querySelector(`.tagp[data-tagp="${CSS.escape(path)}"] .tagp-in`); if(i) i.focus(); },0); }
 document.addEventListener('input',e=>{ const T=e.target; if(T.classList&&T.classList.contains('tagp-in')) tagList(T);
-  if(T.id==='kg-q'){ const rr=route(), ga=rr.page==='home'?{id:'__onto'}:agentById(rr.id); if(ga){ ui.kgQ[ga.id]=T.value; clearTimeout(ui.kgT); ui.kgT=setTimeout(()=>drawKg(ga),180); } } });
+  if(T.id==='kg-q'){ const rr=route(), ga=agentById(rr.id); if(ga){ ui.kgQ[ga.id]=T.value; clearTimeout(ui.kgT); ui.kgT=setTimeout(()=>drawKg(ga),180); } } });
 document.addEventListener('focusin',e=>{ const T=e.target; if(T.classList&&T.classList.contains('tagp-in')) tagList(T); });
 document.addEventListener('focusout',e=>{ const T=e.target; if(T.classList&&T.classList.contains('tagp-in')) setTimeout(()=>{ const l=T.parentElement&&T.parentElement.querySelector('.tagp-list'); if(l) l.hidden=true; },180); });
 document.addEventListener('keydown',e=>{ const T=e.target; if(T.classList&&T.classList.contains('tagp-in')&&e.key==='Enter'){ e.preventDefault(); const f=T.parentElement.querySelector('.tagp-opt'); if(f) tagAdd(T.parentElement.dataset.tagp,f.dataset.val); } });
@@ -394,7 +388,6 @@ function route(){ const h=location.hash.replace(/^#\/?/,'').split('/');
   if(h[0]==='a'&&agentById(h[1])) return {page:h[2]||'chat',id:h[1],tab:h[3]};
   if(h[0]==='agents') return {page:'agents'};
   if(h[0]==='connections') return {page:'connections'};
-  if(h[0]==='admin') return {page:'admin'};
   if(h[0]==='setup') return {page:'setup',run:h[1]||null};
   if(h[0]==='catalog') return {page:'catalog',sec:h[1]||'tables',table:h[2]||null,sub:h[3]||'overview'};
   return {page:'home'}; }
@@ -405,16 +398,15 @@ const TABS=[['general','General','⚙'],['tables','Tables','▦'],['joins','Join
 function topnav(active){
   const a=(k,h,t)=>`<a href="${h}" class="${active===k?'on':''}">${t}</a>`;
   return `<header class="gnav"><a class="logo" href="#/"><span class="mark">G</span><span class="t">Grounded Data Agent</span></a>
-   <nav>${a('home','#/','Ontology')}${a('conn','#/connections','Connections')}${a('catalog','#/catalog','Catalog')}${a('agents','#/agents','Agents')}${a('setup','#/setup','Setup using AI Agent')}</nav>
-   <div class="gnav-r"><a class="alink ${active==='admin'?'on':''}" href="#/admin">Admin</a><label class="adm ${ui.admin?'on':''}" title="Admins can change labels, edit the catalog and save connections"><input type="checkbox" id="adm" ${ui.admin?'checked':''}> <span>Admin mode</span></label></div></header>`;
+   <nav>${a('conn','#/connections','Connections')}${a('catalog','#/catalog','Catalog')}${a('agents','#/agents','Agents')}${a('setup','#/setup','Setup using AI Agent')}</nav>
+   <div class="gnav-r"><label class="adm ${ui.admin?'on':''}" title="Admins can edit the catalog and save connections"><input type="checkbox" id="adm" ${ui.admin?'checked':''}> <span>Admin mode</span></label></div></header>`;
 }
 
 function render(){
   const r=route(); const app=$('#app');
   if(!CAT){ app.innerHTML='<div style="padding:40px" class="muted">Loading…</div>'; return; }
-  if(r.page==='home'){ app.innerHTML=`<div class="gshell">${ontologyView()}</div>`; initOntologyPage(); return; }
+  if(r.page==='home'){ location.replace('#/agents'); return; }
   if(r.page==='agents'){ app.innerHTML=`<div class="gshell">${agentsView()}</div>`; return; }
-  if(r.page==='admin'){ app.innerHTML=`<div class="gshell">${adminView()}</div>`; initAdminPage(); return; }
   if(r.page==='setup'){ app.innerHTML=`<div class="gshell">${topnav('setup')}<div id="su-root"></div></div>`; if(window.SETUP) SETUP.mount(r.run); else $('#su-root').innerHTML='<div class="alert" style="margin:24px"><b>The server is running older code.</b> Restart it (Ctrl+C, then scripts/run.sh) so it serves the Setup page, then reload.</div>'; return; }
   if(r.page==='connections'){ onbConnections(); return; }
   if(r.page==='catalog'){ app.innerHTML=`<div class="gshell">${catalogView(r)}</div>`; initCatalogPage(r); return; }
@@ -441,6 +433,7 @@ function inheritedOf(a){
   const sel=a.tables.filter(n=>CAT.tables[n]), S_=new Set(sel);
   return {tables:sel.map(n=>CAT.tables[n]),
     filters:sel.flatMap(n=>CAT.tables[n].filters.map(f=>({t:n,f}))),
+    dimensions:sel.flatMap(n=>CAT.tables[n].columns.filter(c=>c.role).map(c=>({t:n,c}))),
     measures:CAT.measures.filter(m=>(m.tables||[]).every(t=>S_.has(t))), joins:CAT.joins.filter(j=>S_.has(j.from)&&S_.has(j.to)),
     glossary:CAT.glossary.filter(g=>(g.tables||[]).some(t=>S_.has(t)))};
 }
@@ -462,29 +455,9 @@ function agentsView(){
 function modal(html){ const d=document.createElement('div'); d.className='scrim'; d.id='modal'; d.innerHTML=`<div class="card modal">${html}</div>`; d.addEventListener('click',e=>{if(e.target===d)d.remove();}); document.body.appendChild(d); const f=$('input',d); f&&f.focus(); }
 const closeModal=()=>$('#modal')?.remove();
 
-/* ───────────────────────── ontology page (home): read-only, same view as the context graph ───────────────────────── */
-function ontologyView(){
-  return `${topnav('home')}<div class="gbody onto"><div class="onto-head"><div><h2>Ontology for Data Agent</h2></div>
-   ${kgSearch({id:'__onto'})}<div class="row wrap-r" style="justify-self:end"><a class="btn" href="/api/ontology.cypher" download>Download openCypher</a></div></div>
-   <div class="onto-body">${graphTab({id:'__onto'},'ontology')}</div></div>`;
-}
-async function initOntologyPage(){
-  const a={id:'__onto'};
-  try{ ONTO=await api('/api/ontology'); }catch(e){ const b=$('#gbanner'); b&&(b.innerHTML=`<div class="banner">Could not load the ontology: ${esc(e.message)}</div>`); return; }
-  const m=JSON.parse(JSON.stringify(ONTO.graph)); decorate(m.nodes); const ix=Object.fromEntries(m.nodes.map(n=>[n.id,n])); m.edges=m.edges.map(e=>({...e,f:ix[e.f],t:ix[e.t]})).filter(e=>e.f&&e.t);
-  ui.kgFull.__onto={m,classes:ONTO.schema.classes.map(c=>({id:c.id,name:c.name,group:c.group}))};
-  if(!ui.kgSel.__onto) ui.kgSel.__onto=new Set(ONTO.schema.classes.map(c=>c.id));
-  const b=$('#gfoot'); if(b) b.innerHTML=`<div class="banner" style="margin-top:10px">${ONTO.schema.classes.length} entities · ${ONTO.schema.relations.length} relationship types · schema version ${ONTO.schema.version}</div>`;
-  renderKgClasses(a); drawKg(a);
-}
-
 /* ───────────────────────── readable details for any node or edge (no JSON) ───────────────────────── */
 const CID={TABLE:'cls.table',COLUMN:'cls.column',FILTER:'cls.filter',METRIC:'cls.metric',GLOSSARY_TERM:'cls.glossary_term',SAMPLE_QUERY:'cls.sample_query',JOB:'cls.job',DATA_OPS:'cls.data_ops'};
-const CARDW={'1':'exactly one','0..1':'at most one','1..*':'one or more','0..*':'any number of'};
-const schemaCls=id=>ONTO&&ONTO.schema.classes.find(c=>c.id===id);
-const schemaRel=id=>ONTO&&ONTO.schema.relations.find(r=>r.id===id);
 const humanize=k=>String(k).replace(/([A-Z])/g,' $1').replace(/[_-]/g,' ').replace(/^./,c=>c.toUpperCase());
-const typeWords=a=>({string:'text',text:'long text',int:'whole number',bool:'yes or no',datetime:'date and time','list<string>':'list of text',json:'structured text'}[a.type]||(a.type==='enum'?'one of: '+a.values.join(', '):a.type));
 function valHtml(a,v){
   if(v===null||v===undefined||v===''||(Array.isArray(v)&&!v.length)) return '';
   if(typeof v==='boolean') return v?'Yes':'No';
@@ -498,11 +471,6 @@ function rowsHtml(attrs,props){
   const rows=attrs.filter(a=>a.key in props).map(a=>[a.name,valHtml(a,props[a.key])]).concat(Object.keys(props).filter(k=>!known.has(k)).map(k=>[humanize(k),valHtml(null,props[k])])).filter(r=>r[1]!=='');
   return rows.length?`<dl class="hd-rows">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>`:'';
 }
-const cardLine=(f,t,o,i)=>f===t?`A <b>${esc(f)}</b> can be linked to ${CARDW[o]} other <b>${esc(t)}</b>, and from ${CARDW[i]} other <b>${esc(f)}</b>.`:`Each <b>${esc(f)}</b> has ${CARDW[o]} <b>${esc(t)}</b>. Each <b>${esc(t)}</b> has ${CARDW[i]} <b>${esc(f)}</b>.`;
-function attrTable(attrs){
-  if(!attrs||!attrs.length) return '<div class="muted sm">No attributes.</div>';
-  return `<table class="hd-table"><tr><th>Attribute</th><th>Kind of value</th><th></th></tr>${attrs.map(a=>`<tr><td><b>${esc(a.name)}</b>${a.description?`<div class="muted sm">${esc(a.description)}</div>`:''}</td><td>${esc(typeWords(a))}</td><td>${a.card[0]==='1'?'<span class="badge">required</span>':''}${a.card.endsWith('*')&&a.type!=='list<string>'?'<span class="badge">many</span>':''}</td></tr>`).join('')}</table>`;
-}
 function groupedRels(edges,self,dir,kind){
   const g={};
   edges.forEach(e=>{ const o=dir==='out'?e.t:e.f; const k=e.rel_name+'|'+o.class_name; (g[k]=g[k]||{rel:e.rel_name,cls:o.class_name,names:[],e:[]}); g[k].names.push(o.label+(kind==='kg'&&e.label?` (${e.label})`:'')); g[k].e.push(e); });
@@ -510,61 +478,13 @@ function groupedRels(edges,self,dir,kind){
     const shown=x.names.slice(0,6).map(esc).join(', ')+(x.names.length>6?` and ${x.names.length-6} more`:'');
     return dir==='out'?`<div class="hd-rel"><span class="hd-rn">${esc(x.rel)}</span> → ${esc(x.cls)}${x.names.length>1?` ×${x.names.length}`:''}: ${shown}</div>`:`<div class="hd-rel">${esc(x.cls)}${x.names.length>1?` ×${x.names.length}`:''}: ${shown} → <span class="hd-rn">${esc(x.rel)}</span> → this</div>`; }).join('');
 }
-function nodeHtml(n,m,kind){
-  const c=schemaCls(n.cls), out=m.edges.filter(e=>e.f===n), inn=m.edges.filter(e=>e.t===n);
-  const head=`<div class="row" style="justify-content:space-between"><div><h3>${esc(n.label)}</h3><div class="sub" style="margin:0"><span class="badge" style="background:${n.color}22;color:${n.color}">${esc(n.class_name||n.cls)}</span> ${kind==='kg'?esc(n.sub):''}</div></div></div>`;
-  if(kind==='ontology'){
-    const attrs=(n.props.attributes||[]);
-    const rel=(e,dir)=>{ const o=dir==='out'?e.t:e.f; return `<div class="hd-rel">${dir==='out'?`<span class="hd-rn">${esc(e.rel_name)}</span> → <b>${esc(o.label)}</b>`:`<b>${esc(o.label)}</b> → <span class="hd-rn">${esc(e.rel_name)}</span> → this`}<div class="muted sm">${dir==='out'?cardLine(n.label,o.label,e.props.out,e.props.in):cardLine(o.label,n.label,e.props.out,e.props.in)}</div></div>`; };
-    return `${head}<div style="margin:8px 0">${esc(n.props.description||'')}</div>${n.props.standard?`<div class="muted sm" style="margin-bottom:8px">Follows: ${esc(n.props.standard)}</div>`:''}<h4 class="hd-h">Attributes</h4>${attrTable(attrs)}
-      <h4 class="hd-h">Outgoing relationships</h4>${out.length?out.map(e=>rel(e,'out')).join(''):'<div class="muted sm">None.</div>'}<h4 class="hd-h">Incoming relationships</h4>${inn.length?inn.map(e=>rel(e,'in')).join(''):'<div class="muted sm">None.</div>'}`;
-  }
-  const rows=rowsHtml(c?c.attributes:[],n.props||{});
-  const about=c?`<details class="hd-about"><summary>About this kind of thing: ${esc(c.name)}</summary><div style="margin:6px 0">${esc(c.description||'')}</div>${c.standard?`<div class="muted sm" style="margin-bottom:8px">Follows: ${esc(c.standard)}</div>`:''}${attrTable(c.attributes)}</details>`:'';
-  return `${head}${rows||''}${about}<h4 class="hd-h">Outgoing</h4>${out.length?groupedRels(out,n,'out',kind):'<div class="muted sm">None.</div>'}<h4 class="hd-h">Incoming</h4>${inn.length?groupedRels(inn,n,'in',kind):'<div class="muted sm">None.</div>'}`;
+function nodeHtml(n,m){
+  const out=m.edges.filter(e=>e.f===n), inn=m.edges.filter(e=>e.t===n);
+  const head=`<div class="row" style="justify-content:space-between"><div><h3>${esc(n.label)}</h3><div class="sub" style="margin:0"><span class="badge" style="background:${n.color}22;color:${n.color}">${esc(n.class_name||n.cls)}</span> ${esc(n.sub)}</div></div></div>`;
+  return `${head}${rowsHtml([],n.props||{})}<h4 class="hd-h">Outgoing</h4>${out.length?groupedRels(out,n,'out','kg'):'<div class="muted sm">None.</div>'}<h4 class="hd-h">Incoming</h4>${inn.length?groupedRels(inn,n,'in','kg'):'<div class="muted sm">None.</div>'}`;
 }
-function edgeHtml(e,m,kind){
-  const r=schemaRel(e.rel), pair=r&&r.pairs.find(p=>p.from===e.f.cls&&p.to===e.t.cls), fname=e.f.class_name||e.f.cls, tname=e.t.class_name||e.t.cls;
-  const head=`<h3>${esc(e.rel_name)}</h3><div class="sub" style="margin:0">${esc(e.f.label)} → ${esc(e.t.label)}</div>`;
-  const desc=r&&r.description?`<div style="margin:8px 0">${esc(r.description)}</div>`:'';
-  if(kind==='ontology'){
-    const attrs=(e.props.attributes||[]);
-    return `${head}${desc}<div class="muted sm" style="margin-bottom:8px">${cardLine(e.f.label,e.t.label,e.props.out,e.props.in)}${e.props.symmetric?' It works the same in both directions.':''}</div><h4 class="hd-h">Attributes of the relationship</h4>${attrTable(attrs)}`;
-  }
-  return `${head}${desc}${pair?`<div class="muted sm" style="margin-bottom:8px">${cardLine(fname,tname,pair.out,pair.in)}</div>`:''}${e.label?`<dl class="hd-rows"><dt>Label</dt><dd>${esc(e.label)}</dd></dl>`:''}${rowsHtml(r?r.attributes:[],e.props||{})}`;
-}
-
-/* ───────────────────────── admin page: labels and descriptions (structure changes by pull request) ───────────────────────── */
-function adminView(){
-  return `${topnav('admin')}<div class="gbody"><div class="gpage"><h2>Admin</h2>
-   <div class="muted" style="margin-bottom:14px">Change what people read: the label and the description of every entity, attribute and relationship. Each one has a permanent ID, so renaming never changes a graph and nothing is rebuilt. Adding or removing an entity, attribute or relationship is a code change made by pull request.</div>
-   ${ui.admin?'<div id="adm-root"><div class="muted">Loading…</div></div>':'<div class="banner">Turn on <b>Admin mode</b> (top right) to change labels.</div>'}</div></div>`;
-}
-async function initAdminPage(){
-  const root=$('#adm-root'); if(!root) return;
-  let d; try{ d=await api('/api/admin/labels'); }catch(e){ root.innerHTML=`<div class="alert">${esc(e.message)}</div>`; return; }
-  ui.adm={items:d.items,problems:d.lock_problems,q:(ui.adm&&ui.adm.q)||''}; drawAdmin();
-}
-function drawAdmin(){
-  const root=$('#adm-root'); if(!root||!ui.adm) return;
-  const q=ui.adm.q.toLowerCase(), all=ui.adm.items, kinds=[['entity','Entities'],['attribute','Attributes'],['relationship','Relationships'],['relationship attribute','Relationship attributes']];
-  const hit=i=>!q||[i.id,i.label,i.default_label,i.owner].some(x=>String(x||'').toLowerCase().includes(q));
-  const row=i=>`<div class="adm-row" data-id="${esc(i.id)}"><div class="adm-id mono">${esc(i.id)}${i.owner?`<div class="muted sm">${esc(i.owner)}</div>`:''}</div>
-     <input class="adm-l" placeholder="${esc(i.default_label)}" value="${esc(i.label===i.default_label?'':i.label)}" maxlength="80" title="Label (empty means the default: ${esc(i.default_label)})">
-     <input class="adm-d" placeholder="${esc(i.default_description||'Description')}" value="${esc(i.description===i.default_description?'':i.description)}" maxlength="600" title="Description (empty means the default)">
-     <span class="row" style="gap:6px"><button class="btn sm primary" data-act="adm-save" data-id="${esc(i.id)}">Save</button><button class="btn sm" data-act="adm-reset" data-id="${esc(i.id)}" ${(i.label!==i.default_label||i.description!==i.default_description)?'':'disabled'}>Reset</button></span></div>`;
-  root.innerHTML=`${ui.adm.problems.length?`<div class="alert" style="margin-bottom:12px"><b>The ID lock needs attention:</b> ${ui.adm.problems.map(esc).join(' · ')}</div>`:`<div class="banner" style="margin-bottom:12px;background:var(--ok-soft);color:var(--ok)">✓ Every ID is accounted for in the lock. No ID has been removed or changed.</div>`}
-   <input id="adm-q" placeholder="Filter by ID or label" value="${esc(ui.adm.q)}" style="max-width:340px;margin-bottom:12px">
-   ${kinds.map(k=>{ const rs=all.filter(i=>i.kind===k[0]&&hit(i)); return rs.length?`<h3 style="margin:18px 0 6px">${k[1]} <span class="muted sm">${rs.length}</span></h3>${rs.map(row).join('')}`:''; }).join('')||'<div class="muted">Nothing matches.</div>'}`;
-  const f=$('#adm-q'); if(f){ f.oninput=()=>{ const p=f.selectionStart; ui.adm.q=f.value; drawAdmin(); const g=$('#adm-q'); g.focus(); g.setSelectionRange(p,p); }; }
-}
-async function admSave(id,reset){
-  const row=document.querySelector(`.adm-row[data-id="${CSS.escape(id)}"]`); if(!row) return;
-  try{
-    if(reset) await api('/api/admin/labels/'+id,{method:'DELETE'});
-    else await api('/api/admin/labels/'+id,{method:'PUT',body:{label:row.querySelector('.adm-l').value,description:row.querySelector('.adm-d').value}});
-    toast(reset?'Back to the default':'Saved'); await initAdminPage();
-  }catch(e){ toast(e.message); }
+function edgeHtml(e){
+  return `<h3>${esc(e.rel_name)}</h3><div class="sub" style="margin:0">${esc(e.f.label)} → ${esc(e.t.label)}</div>${e.label?`<dl class="hd-rows"><dt>Label</dt><dd>${esc(e.label)}</dd></dl>`:''}${rowsHtml([],e.props||{})}`;
 }
 
 /* ───────────────────────── catalog page ───────────────────────── */
@@ -645,8 +565,11 @@ function tableDetail(name,sub){
     <div class="field"><label class="f">Domains</label>${tagpick(P('domains'),t.domains||[],(CAT.domains||[]).map(d=>[d.id,d.name]),CAT.domains.length?'search domains':'add domains in the Domains section')}</div></div>
     ${(/view/i.test(t.kind||'')||t.defining_sql)?`<div class="field"><label class="f">Defining SQL <span class="muted sm">(the query behind a view)</span></label>${carea(P('defining_sql'),t.defining_sql||'',4)}</div>`:''}</div>`;
   if(sub==='overview') body+=`<div class="card sec"><h3>Used by</h3><div class="sub">The agents that select this table.</div><div class="usedby">${users.length?users.map(a=>`<a class="chip" href="#/a/${esc(a.id)}/settings/tables">${esc(a.name)}</a>`).join(''):'<span class="muted sm">No agents use this table yet.</span>'}</div></div>`;
-  if(sub==='columns') body=`<div class="card sec" style="padding:8px 12px"><table class="t"><thead><tr><th>Column</th><th>Description</th><th>Synonyms</th></tr></thead><tbody>${t.columns.map((c,i)=>{ const vs=Object.keys(c.valueSyn||{});
+  const timeCols=t.columns.filter(c=>c.role==='time').map(c=>[c.name,c.name]);
+  if(sub==='columns') body=`<div class="card sec" style="padding:8px 12px 0"><div class="row" style="gap:10px;margin-bottom:8px"><label class="f" style="margin:0">Default time column</label>${cselKV(P('default_time'),t.default_time||'',[['','None'],...timeCols])}<span class="muted sm">${timeCols.length?'The date a measure uses when it does not name one.':'Mark a column as Time first.'}</span></div></div>
+   <div class="card sec" style="padding:8px 12px"><table class="t"><thead><tr><th>Column</th><th>Used as</th><th>Description</th><th>Synonyms</th></tr></thead><tbody>${t.columns.map((c,i)=>{ const vs=Object.keys(c.valueSyn||{});
     return `<tr><td style="width:190px"><div class="mono"><b>${esc(c.name)}</b></div><div class="muted mono" style="font-size:11px">${esc(c.type)}</div></td>
+     <td style="width:150px">${cselKV(P(`columns.${i}.role`),c.role||'',ROLES)}</td>
      <td>${cinput(P(`columns.${i}.desc`),c.desc||'','placeholder="Describe this column"')}${vs.length?`<details style="margin-top:6px"><summary class="muted" style="cursor:pointer;font-size:12px">Value synonyms (${vs.length})</summary>${vs.map(v=>`<div class="valsyn"><span class="mono">${esc(v)}</span>${cchips(P(`columns.${i}.valueSyn.${v}`),c.valueSyn[v])}</div>`).join('')}</details>`:''}</td>
      <td style="width:280px">${cchips(P(`columns.${i}.synonyms`),c.synonyms||[],'add synonym')}</td></tr>`; }).join('')}</tbody></table></div>`;
   if(sub==='filters') body=`<div class="card sec"><div class="row" style="justify-content:space-between"><div><h3>Filters</h3><div class="sub">Business conditions agents can use. “Always applied” filters are enforced on every query and agents cannot turn them off.</div></div>${addBtn(P('filters'),'cfilter')}</div>
@@ -675,6 +598,8 @@ function catMeasures(){
    ${CAT.measures.map((m,n)=>{ const p=k=>`cat.measures.${n}.${k}`; return `<details class="itm" id="cm-${esc(m.id)}" data-okey="cm:${n}" ${isOpen('cm:'+n)}><summary><span class="badge ok">measure</span><b>${esc(m.name)}</b><span class="muted mono grow">${esc(shortTxt(m.formula))}</span>${delBtn('cat.measures',n)}</summary>
     <div class="itm-body"><div class="field"><label class="f">Name</label>${cinput(p('name'),m.name)}</div><div class="field"><label class="f">Description</label>${cinput(p('desc'),m.desc||'')}</div><div class="field"><label class="f">Synonyms</label>${cchips(p('synonyms'),m.synonyms||[],'add synonym')}</div>
     <div class="field"><label class="f">How to measure it</label>${carea(p('formula'),m.formula||'',2,'class="mono"')}</div><div class="field"><label class="f">Tables it needs</label>${tagpick(p('tables'),m.tables||[],tableOpts(),'search tables')}</div>
+    <div class="field"><label class="f">Dimensions <span class="muted sm">(what it can be sliced by; empty means all dimension columns of its tables)</span></label>${tagpick(p('dimensions'),m.dimensions||[],dimOpts(m,'dimension'),'search dimensions')}</div>
+    <div class="field"><label class="f">Time column <span class="muted sm">(empty means the table's default)</span></label>${cselKV(p('time_dimension'),m.time_dimension||'',[['','Table default'],...dimOpts(m,'time')])}</div>
     <details><summary class="muted" style="cursor:pointer;font-size:12.5px">Canonical SQL example (optional)</summary><div style="margin-top:6px">${carea(p('sql'),m.sql||'',4,'class="mono"')}</div></details></div></details>`; }).join('')||'<div class="muted">No measures yet.</div>'}</div>`;
 }
 function catGlossary(){
@@ -720,7 +645,7 @@ function chatView(a){
   return `<div class="topbar"><div><h3>${esc(a.name)}</h3><div class="muted" style="font-size:12px">${a.tables.length} governed tables · ${esc(a.model)}${PLAT?` · platform as-of ${esc(PLAT.as_of)}`:''}</div></div>
    <button class="btn" data-act="new-chat">＋ New chat</button></div>
    <div class="chat"><div class="msgs" id="msgs"><div class="in" id="msgs-in"></div></div>
-   <div class="composer"><div class="box">${lvlBtn()}<textarea id="q" rows="1" placeholder="Ask a question about ${esc(a.name)}…"></textarea><button class="btn primary" id="send" data-act="send">Send ↑</button></div></div></div>`;
+   <div class="composer"><div class="box"><textarea id="q" rows="1" placeholder="Ask a question about ${esc(a.name)}…"></textarea><button class="btn primary" id="send" data-act="send">Send ↑</button></div></div></div>`;
 }
 function emptyChat(a){ return `<div class="empty"><div class="avatar" style="margin:0 auto;width:48px;height:48px;font-size:18px;background:${a.color}">${esc(initials(a.name))}</div><h2>${esc(a.name)}</h2><div class="muted">Ask anything. I'll show my reasoning as I work.</div>
   <div class="sugg">${(a.suggestions||[]).map(s=>`<button data-act="ask" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`; }
@@ -785,7 +710,7 @@ async function send(aid,text){
   const timer=setInterval(()=>{ const c=$('#lc'); if(c) c.textContent=` · ${steps.length} step${steps.length===1?'':'s'} · ${Math.round((Date.now()-t0)/1000)}s`; },500);
   try{
     await flushAll();
-    const resp=await fetch(`/api/agents/${aid}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:st.sid,message:text,level:ui.level})});
+    const resp=await fetch(`/api/agents/${aid}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:st.sid,message:text})});
     if(!resp.ok) throw new Error('HTTP '+resp.status);
     loadSessions(aid);
     const reader=resp.body.getReader(), dec=new TextDecoder(); let buf='';
@@ -841,7 +766,7 @@ function fbRead(){ return {question:$('#fb-q').value.trim(),context_summary:$('#
 /* ───────────────────────── agent setup ───────────────────────── */
 function settingsView(a,tab){
   const info=TABS.find(t=>t[0]===tab)||TABS[0];
-  const heads={dataops:'What this agent would warn about, per table it uses. Health is declared by the people who run the data (Catalog, Data Ops). Read-only here.',feedbacks:'Answers users marked helpful. Approve the good ones so they become hints for this agent; reject or remove the rest.',general:'Name, model, instructions and guardrails. Agent instructions are the final authority if they conflict with catalog definitions.',tables:'Pick tables from the catalog. Everything tied to them comes along.',joins:'Joins between your selected tables, inherited from the catalog.',glossary:'Business terms for your selected tables, inherited from the catalog.',metrics:'Filters, sample questions and the measures for your tables.',tools:'Built-in tools and external MCP servers this agent can use.',evals:'Ground-truth questions run against the live agent, to catch drift from data, instruction or model changes.',kg:'The Context Graph this agent sees: the ontology applied to the tables you selected.'};
+  const heads={dataops:'What this agent would warn about, per table it uses. Health is declared by the people who run the data (Catalog, Data Ops). Read-only here.',feedbacks:'Answers users marked helpful. Approve the good ones so they become hints for this agent; reject or remove the rest.',general:'Name, model, instructions and guardrails. Agent instructions are the final authority if they conflict with catalog definitions.',tables:'Pick tables from the catalog. Everything tied to them comes along.',joins:'Joins between your selected tables, inherited from the catalog.',glossary:'Business terms for your selected tables, inherited from the catalog.',metrics:'Filters, sample questions and the measures for your tables.',tools:'Built-in tools and external MCP servers this agent can use.',evals:'Ground-truth questions run against the live agent, to catch drift from data, instruction or model changes.',kg:'The Context Graph this agent sees: built from the tables you selected.'};
   const fn={general:tabGeneral,tables:tabTables,joins:tabJoins,glossary:tabGlossary,metrics:tabMetrics,dataops:tabDataOps,tools:tabTools,evals:tabEvals,kg:tabKG,feedbacks:tabFeedbacks}[tab]||tabGeneral;
   return `<div class="topbar"><div class="row">${avatar(a)}<div><h3>${esc(a.name)}</h3><div class="muted" style="font-size:12px">Agent setup</div></div></div><a class="btn" href="#/a/${a.id}/chat">💬 Open chat</a></div>
   <div class="page"><div class="wrap"><div class="pagehead ${tab==='kg'?'kgh':''}"><div><h2>${info[1]}</h2><p>${heads[tab]}</p></div>${tab==='kg'?kgSearch(a):''}${tab==='kg'?'<div></div>':''}</div>${fn(a)}</div></div>`;
@@ -919,7 +844,7 @@ function tabMetrics(a){
     <div class="field"><label class="f">How to measure it</label>${area(p('formula'),m.formula||'',2,'class="mono"')}</div><div class="field"><label class="f">Tables it needs</label>${tagpick(p('tables'),m.tables||[],tableOpts(),'search tables')}</div></div></details>`; };
   const own=(ex.measures||[]).map((x,n)=>({k:'m',n,x})).sort((p,q)=>(q.x._ts||0)-(p.x._ts||0));
   const inhD=I.measures.map(m=>inhRow(a,'measures',m.id,{badge:'measure',cls:'ok',title:esc(m.name),sub:`<span class="mono">${esc(shortTxt(m.formula,90))}</span>`})).join('');
-  const nav=[['sec-filters','Filters',I.filters.length+(ex.filters||[]).length],['sec-samples','Samples',(a.samples||[]).length],['sec-dims','Measures',I.measures.length+own.length]];
+  const nav=[['sec-filters','Filters',I.filters.length+(ex.filters||[]).length],['sec-samples','Samples',(a.samples||[]).length],['sec-dims','Measures',I.measures.length+own.length],['sec-dimcols','Dimensions',I.dimensions.length]];
   return `
   <div class="mlayout"><nav class="subnav" id="subnav">${nav.map((s,k)=>`<a href="javascript:void(0)" data-act="jump" data-to="${s[0]}" class="${k===0?'on':''}"><span class="num sm">${k+1}</span><span class="grow">${esc(s[1])}</span><span class="muted cnt">${s[2]}</span></a>`).join('')}</nav>
   <div class="mcontent">
@@ -928,10 +853,12 @@ function tabMetrics(a){
   ${sect('sec-samples',2,'Samples','Example questions with the SQL that answers them. The SQL Architect sees the closest ones as examples. Keep them different from your Eval questions.',`<button class="btn primary sm" data-act="add" data-path="agents.${i}.samples" data-tpl="sample">Add</button>`,sRows||'<div class="muted">No samples yet.</div>')}
   ${sect('sec-dims',3,'Measures','A <b>measure</b> is a number and how to measure it. Catalog measures come with your tables; add your own below.',`<button class="btn primary sm" data-act="add" data-path="agents.${i}.extras.measures" data-tpl="xmeasure">Add</button>`,
     `${own.length?`<div class="lbl">Added for this agent</div>${own.map(it=>mItem(it.x,it.n)).join('')}`:''}${inhD?`<div class="lbl">From the catalog</div>${inhD}`:''}${!own.length&&!inhD?'<div class="muted">Select tables to see their measures.</div>':''}`)}
+  ${sect('sec-dimcols',4,'Dimensions','The columns this agent can slice by, and the dates it measures over. They come from your tables (Catalog, table, Columns); switch off any this agent should not use.','',
+    I.dimensions.map(({t,c})=>inhRow(a,'dimensions',t+'.'+c.name,{badge:c.role==='time'?'time':'dimension',title:esc(t+'.'+c.name),sub:esc(c.type||'')})).join('')||'<div class="muted">Mark columns as Dimension or Time in the Catalog (table, Columns) to see them here.</div>')}
   </div></div>`;
 }
 function initSubnav(){
-  const pg=$('.page'); if(!pg||!$('#subnav')) return; const ids=['sec-filters','sec-samples','sec-dims'];
+  const pg=$('.page'); if(!pg||!$('#subnav')) return; const ids=['sec-filters','sec-samples','sec-dims','sec-dimcols'];
   const upd=()=>{ const top=pg.getBoundingClientRect().top; let cur=ids[0];
     ids.forEach(id=>{ const el=$('#'+id); if(el&&el.getBoundingClientRect().top-top<=70) cur=id; });
     if(pg.scrollTop+pg.clientHeight>=pg.scrollHeight-4) cur=ids[ids.length-1];
@@ -950,7 +877,7 @@ const histDots=h=>(h||[]).slice().reverse().map(x=>`<span class="dot ${VCLS[x.ve
 function evalReport(r,hist){
   if(!r) return '';
   const d=r.drift, tt=r.truth||{}, mm=r.model||{};
-  const driftTxt=d?`<div class="drift">Since the previous run: ground truth <b>${d.truth_changed?'changed':'same'}</b> · agent output <b>${d.model_changed?'changed':'same'}</b> · verdict ${esc(d.prev_verdict)} → <b>${esc(r.verdict)}</b>${d.truth_changed?' · <span style="color:var(--warn)">the data moved</span>':d.model_changed?' · <span style="color:var(--warn)">agent behaviour drifted (instructions, ontology or model)</span>':''}</div>`:'<div class="muted" style="font-size:12px">First run: no earlier result to compare with.</div>';
+  const driftTxt=d?`<div class="drift">Since the previous run: ground truth <b>${d.truth_changed?'changed':'same'}</b> · agent output <b>${d.model_changed?'changed':'same'}</b> · verdict ${esc(d.prev_verdict)} → <b>${esc(r.verdict)}</b>${d.truth_changed?' · <span style="color:var(--warn)">the data moved</span>':d.model_changed?' · <span style="color:var(--warn)">agent behaviour drifted (instructions or model)</span>':''}</div>`:'<div class="muted" style="font-size:12px">First run: no earlier result to compare with.</div>';
   return `<div class="rep"><div class="row wrap-r"><span class="badge ${VCLS[r.verdict]||''}" style="font-size:12.5px">${esc(r.verdict)}</span><div class="bar" style="flex:1;min-width:120px"><i style="width:${r.confidence}%;background:var(--${VCLS[r.verdict]||'accent'})"></i></div><b>${r.confidence}% confidence</b><span class="muted">${histDots(hist)}</span></div>
    ${r.verdict==='ERROR'?'':`<div class="row wrap-r" style="margin:8px 0"><span class="badge">result match ${Math.round((r.result_score||0)*100)}%</span><span class="badge">columns ${r.columns_matched}/${r.columns_expected}</span><span class="badge">tables match ${Math.round((r.tables_score||0)*100)}%</span><span class="badge">rows: truth ${tt.row_count} · agent ${mm.row_count}</span>${r.sql_identical?'<span class="badge ok">same SQL</span>':''}<span class="badge">${r.duration_s}s</span></div>`}
    ${driftTxt}${(r.notes||[]).length?`<ul style="margin:6px 0">${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
@@ -977,7 +904,7 @@ function evalSummary(a){
 }
 function tabEvals(a){
   const i=idx(a.id);
-  return `<div class="banner">Each question is answered by the <b>real agent</b>; its result is compared with the result of your SQL (the numbers, not the wording). Re-run after changing data, instructions, ontology or model to see what drifted. This is separate from the quality check the agent runs on its own answers.</div>
+  return `<div class="banner">Each question is answered by the <b>real agent</b>; its result is compared with the result of your SQL (the numbers, not the wording). Re-run after changing data, instructions or model to see what drifted. This is separate from the quality check the agent runs on its own answers.</div>
   <div id="ev-sum">${evalSummary(a)}</div>
   <div class="row" style="justify-content:flex-end;margin:12px 0"><button class="btn" data-act="ev-run-all">▶ Run all</button><button class="btn primary" data-act="add" data-path="agents.${i}.evals" data-tpl="evalcase">Add</button></div>
   <div id="ev-list">${(a.evals||[]).map((c,n)=>evalCard(a,c,n)).join('')||'<div class="card sec muted">No eval questions yet. Add a question with its ground-truth SQL.</div>'}</div>`;
@@ -1010,7 +937,7 @@ async function sqlPreview(aid,sqlpath,pvid){
   }catch(e){ el.innerHTML=`<div class="alert">${esc(e.message)}</div>`; }
 }
 
-/* ───────────────────────── ontology (schema) + knowledge graph (instances): built by the backend ───────────────────────── */
+/* ───────────────────────── the agent's context graph: built by the backend ───────────────────────── */
 const GCOL={data:'#6366f1',semantic:'#16a34a',ops:'#d97706',org:'#0ea5e9',entity:'#9333ea'}, HCOL={'HEALTHY':'#16a34a','DEGRADED-DQ':'#d97706','CRITICAL-INC':'#dc2626'};
 function decorate(nodes){ nodes.forEach(n=>{ n.props=n.props||{}; n.color=n.cls===CID.DATA_OPS?(HCOL[n.props.health]||GCOL.ops):(GCOL[n.group]||GCOL.entity); n.dashed=n.dashed||(n.cls===CID.DATA_OPS&&!!n.props.health&&n.props.health!=='HEALTHY'); n.w=n.cls===CID.COLUMN?126:160; n.h=n.cls===CID.COLUMN?30:44; }); }
 
@@ -1033,31 +960,24 @@ function layout(m,W,H,P){
 }
 
 const EDIT_TAB={[CID.TABLE]:'tables',[CID.COLUMN]:'tables',[CID.FILTER]:'metrics',['cls.sample_query']:'metrics',[CID.METRIC]:'metrics',[CID.GLOSSARY_TERM]:'glossary'};
-function laneLayout(m,W,H,P){
-  const X={data:.1,semantic:.37,ops:.64,org:.9}, deg={}; m.edges.forEach(e=>{ deg[e.f.id]=(deg[e.f.id]||0)+1; deg[e.t.id]=(deg[e.t.id]||0)+1; });
-  m.nodes.forEach(n=>{ const p=P[n.id]; if(p){ n.x=p.x; n.y=p.y; n.pinned=true; } });
-  Object.keys(X).forEach(g=>{ const ns=m.nodes.filter(n=>!n.pinned&&((n.group in X)?n.group:'data')===g).sort((a,b)=>(deg[b.id]||0)-(deg[a.id]||0)); const k=ns.length; if(!k) return;
-    const slots=[...Array(k).keys()].sort((a,b)=>Math.abs(a-(k-1)/2)-Math.abs(b-(k-1)/2)); ns.forEach((n,r)=>{ n.x=X[g]*W; n.y=H*(.1+.8*(k===1?.5:slots[r]/(k-1))); P[n.id]={x:n.x,y:n.y}; }); });
-}
 const kgSearch=a=>`<div class="kgsearch"><input id="kg-q" type="search" placeholder="Search the graph" value="${esc((ui.kgQ&&ui.kgQ[a.id])||'')}"></div>`;
-function graphTab(a,kind){   // the agent's Context Graph: pick exactly which ontology classes to see
-  return `<div id="gbanner"></div><div class="kgwrap"><aside class="kgside card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Ontology classes</b><span class="muted sm" id="kg-count"></span></div>
+function graphTab(a,kind){   // the agent's Context Graph: pick exactly which node types to see
+  return `<div id="gbanner"></div><div class="kgwrap"><aside class="kgside card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Node types</b><span class="muted sm" id="kg-count"></span></div>
    <div class="row" style="gap:6px;margin-bottom:8px"><button class="btn sm" data-act="kg-all">Select all</button><button class="btn sm" data-act="kg-none">Clear all</button></div>
-   <div id="kg-classes"><div class="muted sm">Loading…</div></div><div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">${toggle(kind==='ontology'?'ui.graph.labelsO':'ui.graph.labelsK',kind==='ontology'?ui.graph.labelsO:ui.graph.labelsK,'Edge labels')}</div></aside>
+   <div id="kg-classes"><div class="muted sm">Loading…</div></div><div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">${toggle('ui.graph.labels',ui.graph.labels,'Edge labels')}</div></aside>
    <div class="kgmain"><div class="row wrap-r" style="margin-bottom:6px"><span class="muted sm">drag nodes · scroll to zoom · drag background to pan · click a node for details</span><span style="flex:1"></span><button class="btn sm" data-act="gfit">Fit to screen</button><button class="btn sm" data-act="grelayout">Re-layout</button>${kind==='kg'?`<a class="btn sm" href="/api/agents/${a.id}/graph.cypher" download>Download openCypher</a>`:''}</div>
    <div class="kgstage"><svg class="graph" id="gsvg"><g id="vp"></g></svg><div class="card sec kgpop" id="gdetail" style="display:none"></div></div><div id="gfoot"></div></div></div>`;
 }
-const tabOntology=a=>graphTab(a,'ontology');
 const tabKG=a=>graphTab(a,'kg');
 function renderKgClasses(a){
   const F=ui.kgFull[a.id], sel=ui.kgSel[a.id], el=$('#kg-classes'); if(!F||!el) return;
-  const cnt={}, onto=a.id==='__onto'; F.m.nodes.forEach(n=>{ cnt[n.cls]=(cnt[n.cls]||0)+1; });
-  const num=c=>onto?((schemaCls(c.id)||{attributes:[]}).attributes.length):(cnt[c.id]||0);
-  el.innerHTML=F.classes.map(c=>`<label class="kgc ${num(c)||onto?'':'zero'}" ${onto?'title="Number of attributes"':''}><input type="checkbox" data-kgclass="${esc(c.id)}" ${sel.has(c.id)?'checked':''}><i style="background:${GCOL[c.group]||GCOL.entity}"></i><span class="grow">${esc(c.name)}</span><span class="muted sm">${num(c)}</span></label>`).join('');
+  const cnt={}; F.m.nodes.forEach(n=>{ cnt[n.cls]=(cnt[n.cls]||0)+1; });
+  const num=c=>cnt[c.id]||0;
+  el.innerHTML=F.classes.map(c=>`<label class="kgc ${num(c)?'':'zero'}"><input type="checkbox" data-kgclass="${esc(c.id)}" ${sel.has(c.id)?'checked':''}><i style="background:${GCOL[c.group]||GCOL.entity}"></i><span class="grow">${esc(c.name)}</span><span class="muted sm">${num(c)}</span></label>`).join('');
 }
 function drawKg(a){
   const F=ui.kgFull[a.id], sel=ui.kgSel[a.id], old=$('#gsvg'); if(!F||!old) return;
-  const kind=a.id==='__onto'?'ontology':'kg'; ui.selEdge=null;
+  const kind='kg'; ui.selEdge=null;
   F.m.nodes.forEach(n=>{ n.pinned=false; n.hit=false; });
   const q=((ui.kgQ&&ui.kgQ[a.id])||'').trim().toLowerCase();
   let nodes, note;
@@ -1073,37 +993,37 @@ function drawKg(a){
   const n2=old.cloneNode(false); n2.innerHTML='<g id="vp"></g>'; old.replaceWith(n2);
   if(ui.sel&&!ids.has(ui.sel)) ui.sel=null;
   const d=$('#gdetail'); if(d){ d.style.display='none'; d.innerHTML=''; }
-  if(!nodes.length){ n2.innerHTML=`<text x="50%" y="50%" text-anchor="middle" style="fill:var(--muted)">${q?'Nothing in the graph matches “'+esc(q)+'”.':'Select an ontology class on the left to see its nodes.'}</text>`; return; }
+  if(!nodes.length){ n2.innerHTML=`<text x="50%" y="50%" text-anchor="middle" style="fill:var(--muted)">${q?'Nothing in the graph matches “'+esc(q)+'”.':'Select a node type on the left to see its nodes.'}</text>`; return; }
   delete ui.view[a.id+':'+kind];   // re-fit when the selection changes
-  initGraphModel(a,kind,{nodes,edges},kind==='ontology'?{lanes:true}:undefined);
+  initGraphModel(a,kind,{nodes,edges});
 }
 async function initGraph(a,kind){
   const svg=$('#gsvg'); if(!svg) return;
   await flushAll();   // the backend compiles the graph from the saved config
-  let m,onto; try{ [m,onto]=await Promise.all([api(`/api/agents/${a.id}/graph?cols=true&filters=true&sem=true&ops=true`),api('/api/ontology')]); }
+  let m; try{ m=await api(`/api/agents/${a.id}/graph?cols=true&filters=true&sem=true&ops=true`); }
   catch(e){ const b=$('#gbanner'); b&&(b.innerHTML=`<div class="banner">Could not load the graph: ${esc(e.message)}</div>`); return; }
   if($('#gsvg')!==svg) return;   // navigated away meanwhile
   decorate(m.nodes); const ix=Object.fromEntries(m.nodes.map(n=>[n.id,n])); m.edges=m.edges.map(e=>({...e,f:ix[e.f],t:ix[e.t]})).filter(e=>e.f&&e.t);
-  ONTO=onto; const classes=onto.schema.classes.map(c=>({id:c.id,name:c.name,group:c.group}));
+  const classes=m.classes;
   ui.kgFull[a.id]={m,classes};
   if(!ui.kgSel[a.id]) ui.kgSel[a.id]=new Set(classes.filter(c=>c.id!==CID.COLUMN).map(c=>c.id));   // columns are many: off until you ask for them
-  const bad=m.violations.length>0, notes=m.violations.concat(m.warnings.map(w=>'⚠ '+w));
-  $('#gfoot').innerHTML=`<div class="banner" style="margin-top:10px;background:${bad?'var(--bad-soft)':'var(--ok-soft)'};color:${bad?'var(--bad)':'var(--ok)'}">${bad?'✕':'✓'} ${bad?`${m.violations.length} ontology violation(s)`:'Conforms to the ontology'} · ${m.nodes.length} nodes · ${m.edges.length} edges${m.warnings.length?` · ${m.warnings.length} warning(s)`:''}${notes.map(v=>`<div style="font-size:12.5px">${esc(v)}</div>`).join('')}</div>`;
+  const notes=m.warnings.map(w=>'⚠ '+w);
+  $('#gfoot').innerHTML=`<div class="banner" style="margin-top:10px">${m.nodes.length} nodes · ${m.edges.length} edges${m.warnings.length?` · ${m.warnings.length} warning(s)`:''}${notes.map(v=>`<div style="font-size:12.5px">${esc(v)}</div>`).join('')}</div>`;
   renderKgClasses(a); drawKg(a);
 }
-function initGraphModel(a,kind,m,opts){
+function initGraphModel(a,kind,m){
   const svg=$('#gsvg'); if(!svg) return;
   const key=a.id+':'+kind, P=ui.pos[key]||(ui.pos[key]={});
   const rect=()=>svg.getBoundingClientRect(); const W=rect().width,H=rect().height;
   const LW=Math.max(W,1500),LH=Math.max(H,1000);
-  (opts&&opts.lanes?laneLayout:layout)(m,LW,LH,P);
+  layout(m,LW,LH,P);
   const fit=()=>{ const xs=m.nodes.map(n=>n.x),ys=m.nodes.map(n=>n.y); const x0=Math.min(...xs)-110,x1=Math.max(...xs)+110,y0=Math.min(...ys)-50,y1=Math.max(...ys)+50;
     const k=Math.max(.25,Math.min(1.1,W/(x1-x0),H/(y1-y0))); return {k,x:W/2-k*(x0+x1)/2,y:H/2-k*(y0+y1)/2}; };
   const V=ui.view[key]||(ui.view[key]=fit());
   /* parallel edges get a perpendicular offset */
   const seen={}; m.edges.forEach(e=>{ const k=[e.f.id,e.t.id].sort().join('|'); (seen[k]=seen[k]||[]).push(e); });
   Object.values(seen).forEach(arr=>arr.forEach((e,i)=>{ e.off=(i-(arr.length-1)/2)*34; }));
-  const colors=[...new Set(m.nodes.map(n=>n.color))]; const lab=kind==='kg'?ui.graph.labelsK:ui.graph.labelsO;
+  const colors=[...new Set(m.nodes.map(n=>n.color))]; const lab=ui.graph.labels;
   const clip=(n,dx,dy)=>{ const t=Math.min((n.w/2+3)/Math.abs(dx||1e-9),(n.h/2+3)/Math.abs(dy||1e-9)); return [n.x+dx*t,n.y+dy*t]; };
   const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
   const eText=e=>e.label?`${e.rel_name}: ${e.label}`:e.rel_name;   // e.g. JOINS_TO: soldAt (the relationship's current label, then the join's own name)
@@ -1128,7 +1048,7 @@ function initGraphModel(a,kind,m,opts){
     if(!n&&!e){ box.innerHTML=''; box.style.display='none'; return; }
     box.style.display='';
     const tab=n&&kind==='kg'?(EDIT_TAB[n.cls]||null):null;
-    box.innerHTML=(n?nodeHtml(n,m,kind):edgeHtml(e,m,kind))+(tab?`<div style="margin-top:10px"><button class="btn sm" data-act="edit-node" data-tab="${tab}">Edit in the ${tab} tab</button></div>`:'');
+    box.innerHTML=(n?nodeHtml(n,m):edgeHtml(e))+(tab?`<div style="margin-top:10px"><button class="btn sm" data-act="edit-node" data-tab="${tab}">Edit in the ${tab} tab</button></div>`:'');
     box.insertAdjacentHTML('afterbegin','<button class="btn sm x" title="Close">✕</button>'); box.querySelector('.x').onclick=()=>{ ui.sel=null; ui.selEdge=null; draw(); details(); };
     const sw=svg.clientWidth,sh=svg.clientHeight,pw=Math.min(400,sw-16), ax=n?n.x:(e.mid?e.mid[0]:0), ay=n?n.y:(e.mid?e.mid[1]:0), nx=ax*V.k+V.x, ny=ay*V.k+V.y, hw=(n?n.w/2:6)*V.k; box.style.width=pw+'px';
     let left=nx+hw+14; if(left+pw>sw-8) left=nx-hw-14-pw; left=Math.max(8,Math.min(left,sw-pw-8));
@@ -1212,8 +1132,8 @@ document.addEventListener('click',e=>{
   else if(act==='add'){ if(needAdmin(b.dataset.path)) return; const arr=getP(root(),b.dataset.path); const it=TPL[b.dataset.tpl]();
     if(b.dataset.tpl==='xfilter'){ it.table=agentById(r.id).tables[0]||''; } if(b.dataset.tpl==='xterm'){ it.tables=agentById(r.id).tables.slice(0,1); } ui.open.clear(); arr.unshift(it);
     const ok={xmeasure:'m:0',xdim:'d:0',cmeasure:'cm:0'}[b.dataset.tpl]; if(ok) ui.open.add(ok); persist(); render(); }
-  else if(act==='kg-all'){ const ga=r.page==='home'?{id:'__onto'}:agentById(r.id), F=ui.kgFull[ga.id]; if(F){ ui.kgSel[ga.id]=new Set(F.classes.map(c=>c.id)); renderKgClasses(ga); drawKg(ga); } }
-  else if(act==='kg-none'){ const ga=r.page==='home'?{id:'__onto'}:agentById(r.id); if(ui.kgFull[ga.id]){ ui.kgSel[ga.id]=new Set(); renderKgClasses(ga); drawKg(ga); } }
+  else if(act==='kg-all'){ const ga=agentById(r.id), F=ui.kgFull[ga.id]; if(F){ ui.kgSel[ga.id]=new Set(F.classes.map(c=>c.id)); renderKgClasses(ga); drawKg(ga); } }
+  else if(act==='kg-none'){ const ga=agentById(r.id); if(ui.kgFull[ga.id]){ ui.kgSel[ga.id]=new Set(); renderKgClasses(ga); drawKg(ga); } }
   else if(act==='cat-goto'){ const sec=b.dataset.sec, id=b.dataset.id; ui.open.clear();
     if(sec==='measures'){ const k=CAT.measures.findIndex(m=>m.id===id); if(k>=0) ui.open.add('cm:'+k); ui.focusId='cm-'+id; } else if(sec==='glossary') ui.focusId='cg-'+id; else if(sec==='joins') ui.focusId='cj-'+id; else if(sec==='jobs') ui.focusId='cjob-'+id;
     location.hash='#/catalog/'+sec; }
@@ -1230,10 +1150,8 @@ document.addEventListener('click',e=>{
   else if(act==='save-eval'){ const x=ui.saveBuf[b.dataset.uid]; if(x){ agentById(r.id).evals.unshift({id:'ev_'+Math.random().toString(36).slice(2,8),question:x.q,sql:x.sql,notes:''}); persist(); toast('Saved under Evals: check the SQL really is the correct answer'); } }
   else if(act==='del'){ if(needAdmin(b.dataset.path)) return; getP(root(),b.dataset.path).splice(+b.dataset.i,1); persist(); render(); }
   else if(act==='chip-del'){ const c=b.closest('[data-chips]'); if(needAdmin(c.dataset.chips)) return; getP(root(),c.dataset.chips).splice(+b.dataset.i,1); persist(); c.outerHTML=chips(c.dataset.chips,getP(root(),c.dataset.chips)); }
-  else if(act==='gfit'){ delete ui.view[(r.page==='home'?'__onto:ontology':r.id+':'+r.tab)]; render(); }
-  else if(act==='grelayout'){ const gk=r.page==='home'?'__onto:ontology':r.id+':'+r.tab; delete ui.pos[gk]; delete ui.view[gk]; render(); }
-  else if(act==='adm-save'){ admSave(b.dataset.id,false); }
-  else if(act==='adm-reset'){ admSave(b.dataset.id,true); }
+  else if(act==='gfit'){ delete ui.view[r.id+':'+r.tab]; render(); }
+  else if(act==='grelayout'){ const gk=r.id+':'+r.tab; delete ui.pos[gk]; delete ui.view[gk]; render(); }
   else if(act==='edit-node'){ location.hash=`#/a/${r.id}/settings/${b.dataset.tab}`; }
 });
 document.addEventListener('keydown',e=>{
@@ -1254,7 +1172,7 @@ document.addEventListener('change',e=>{
   if(T.dataset.colpick&&ag){ const d=ag.disabled.columns, k=d.indexOf(T.dataset.colpick); if(T.checked&&k>=0) d.splice(k,1); if(!T.checked&&k<0) d.push(T.dataset.colpick); persist(); render(); return; }
   if(T.dataset.dis&&ag){ const d=ag.disabled[T.dataset.dis], id=T.dataset.id, k=d.indexOf(id); if(T.checked&&k>=0) d.splice(k,1); if(!T.checked&&k<0) d.push(id); persist(); render(); return; }
   if(T.dataset.mand){ if(needAdmin(T.dataset.mand)){ render(); return; } setP(root(),T.dataset.mand,T.checked?'mandatory':'semantic'); persist(); return; }
-  if(T.dataset.kgclass){ const rr=route(), ga=rr.page==='home'?{id:'__onto'}:ag; if(ga){ const set=ui.kgSel[ga.id]; T.checked?set.add(T.dataset.kgclass):set.delete(T.dataset.kgclass); drawKg(ga); } return; }
+  if(T.dataset.kgclass){ const rr=route(), ga=ag; if(ga){ const set=ui.kgSel[ga.id]; T.checked?set.add(T.dataset.kgclass):set.delete(T.dataset.kgclass); drawKg(ga); } return; }
   if(T.dataset.b&&needAdmin(T.dataset.b)){ render(); return; }
   const el=e.target.closest('[data-b]'); if(!el) return; const path=el.dataset.b; let v;
   if(el.type==='checkbox') v=el.checked; else if(el.type==='number') v=Number(el.value); else if(el.dataset.lines) v=el.value.split('\n').map(s=>s.trim()).filter(Boolean); else v=el.value;
@@ -1393,12 +1311,6 @@ async function loadAgentDataOps(aid){
    ${t.status!=='HEALTHY'?`<div class="banner" style="margin-top:8px;font-size:13px"><b>Who to contact</b> · ${esc([(t.contact||{}).owner,(t.contact||{}).team].filter(Boolean).join(', ')||'nobody listed')}${((t.contact||{}).channels||[]).length?' · '+esc(t.contact.channels.join(', ')):''}${(t.contact||{}).instructions?`<div style="margin-top:4px">${esc(t.contact.instructions)}</div>`:''}${t.jobs.filter(j=>j.contact&&Object.keys(j.contact).length).map(j=>`<div class="muted sm" style="margin-top:4px">${esc(j.name)}: ${esc(Object.values(j.contact).flat().join(' · '))}</div>`).join('')}</div>`:''}</div>`).join('');
 }
 
-/* ── maturity picker (chat) ── */
-const lvlBtn=()=>{ const L=MAT&&MAT.levels.find(x=>x.level===ui.level); return `<button class="lvlpill ${ui.level<5?'low':''}" id="lvl-btn" data-do="lvl-open" title="Maturity level for every question you ask: ${L?esc(L.name):''}. Click to change.">M${ui.level} ▾</button>`; };
-function lvlPop(){ if(!MAT) return '';
-  return `<div class="card lvlpop" id="lvl-pop"><div class="muted sm" style="padding:6px 12px 8px">Maturity: applies to every question, follow-ups included.</div>
-   ${MAT.levels.map(l=>`<div class="lvl ${l.level===ui.level?'on':''}" data-do="lvl-pick" data-id="${l.level}" title="Tools: ${esc(l.tools.join(', '))}"><div class="lvlno">${esc(l.label)}</div><div style="flex:1;min-width:0"><b>${esc(l.name)}</b>${l.level===MAT.default?' <span class="badge acc">default</span>':''}<div class="sm muted">${esc(l.short)}</div></div></div>`).join('')}</div>`; }
-
 /* ── actions ── */
 document.addEventListener('change',e=>{ const T=e.target;
   if(T.id==='cf-engine') cfEngine();
@@ -1414,7 +1326,6 @@ document.addEventListener('pointerdown',e=>{ const g=e.target.closest('#side-gri
 document.addEventListener('input',e=>{ if(e.target.id==='dop-jobq') jobDrop(e.target.dataset.tid); });
 document.addEventListener('focusin',e=>{ if(e.target.id==='dop-jobq') jobDrop(e.target.dataset.tid); if(e.target.id==='pick-q'){ const a=agentById(route().id); a&&tblDrop(a); } });
 document.addEventListener('click',async e=>{
-  if(!e.target.closest('#lvl-pop,#lvl-btn')) document.getElementById('lvl-pop')?.remove();
   if(!e.target.closest('.jobsearch')) ['dop-jobdrop','tbl-drop'].forEach(i=>{ const dd=document.getElementById(i); if(dd) dd.hidden=true; });
   const b=e.target.closest('[data-onb],[data-do]'); if(!b) return; const a=b.dataset.onb||b.dataset.do, id=b.dataset.id;
   try{
@@ -1440,8 +1351,6 @@ document.addEventListener('click',async e=>{
   else if(a==='save-table'){ const body={...readOps('dop'),health:$('#dop-health').value,note:$('#dop-note').value,source:'catalog UI'};
     try{ await api('/api/dataops/tables/'+id,{method:'PUT',body}); await loadCat(); render(); toast('Data Ops saved'); }catch(er){ $('#dop-msg').innerHTML=`<span style="color:var(--bad)">${esc(er.message)}</span>`; } }
   else if(a==='copy'){ try{ await navigator.clipboard.writeText(b.dataset.text); toast('Copied'); }catch(_){ toast('Select and copy it by hand'); } }
-  else if(a==='lvl-open'){ const pop=document.getElementById('lvl-pop'); if(pop){ pop.remove(); } else document.querySelector('.composer .box').insertAdjacentHTML('beforeend',lvlPop()); }
-  else if(a==='lvl-pick'){ ui.level=+id; try{ localStorage.setItem(LEVEL_KEY,String(ui.level)); }catch(_){} document.getElementById('lvl-pop')?.remove(); const bt=document.getElementById('lvl-btn'); if(bt) bt.outerHTML=lvlBtn(); toast(`Maturity M${ui.level}: ${MAT.levels[ui.level-1].name}`); }
   else if(a==='job-new') jobModal();
   else if(a==='job-edit') jobModal(((CAT.dataops||{}).jobs||[]).find(j=>j.id===id));
   else if(a==='job-save'){ const g=i=>document.getElementById('jf-'+i).value; const body={...readOps('jf'),name:g('name'),cron:g('cron'),tz:g('tz'),engine:g('engine'),health:g('health'),note:g('note'),source:'catalog UI'};
@@ -1450,7 +1359,7 @@ document.addEventListener('click',async e=>{
     try{ await api(`/api/dataops/jobs/${id}?force=true`,{method:'DELETE'}); await loadCat(); render(); toast('Job deleted'); }catch(er){ toast(er.message); } }
   }catch(er){ toast(er.message); }
 });
-async function boot(){ $('#app').innerHTML='<div style="padding:40px" class="muted">Loading…</div>'; try{ await Promise.all([loadAgents(),loadPlat(),loadCat(),loadMat()]); }catch(e){ $('#app').innerHTML='<div style="padding:40px">Could not reach the API: '+esc(e.message)+'</div>'; return; } render(); }
+async function boot(){ $('#app').innerHTML='<div style="padding:40px" class="muted">Loading…</div>'; try{ await Promise.all([loadAgents(),loadPlat(),loadCat()]); }catch(e){ $('#app').innerHTML='<div style="padding:40px">Could not reach the API: '+esc(e.message)+'</div>'; return; } render(); }
 boot();
 </script>
 </body>

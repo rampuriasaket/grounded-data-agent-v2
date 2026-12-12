@@ -33,12 +33,6 @@ instead of the global catalog version. If an agent's fingerprint is unchanged, s
 **Cost of leaving it:** extra rebuilds (milliseconds each at current size) and occasional needless reload notices. No wrong answers.
 
 
-## Resolved: the ontology and the graph builder shared relation names by convention
-The builder, tools, maturity filter and UI used class and relation names as literal strings, so a core relation could not be renamed or removed.
-Now the ontology is defined in code (`app/ontology/`) with permanent IDs for every entity, attribute and relationship; graphs store IDs; labels are data
-that an admin can change on the Admin page without a rebuild. `ids.lock.json` plus `tests/test_ontology_schema.py` fail a change that removes, changes or
-reuses an ID.
-
 ## Open: derived Data Ops nodes
 Teams, people and channels are derived from the free-text `owner`, `team` and `channels` fields of the Data Ops record ("Name (Title)" is split by a pattern).
 Incident, KnowledgeItem, Domain, grain and table lineage now come from the catalog. Column lineage and metric views have no catalog source yet.

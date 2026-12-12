@@ -13,7 +13,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 
 from app import cgstore, governance, provenance, store
 from app.config import CHECKPOINT_DB
-from app import dataops, maturity
+from app import dataops
 from app.graph import KnowledgeGraph
 from app.tools import LAST_RUN, make_tools
 
@@ -32,7 +32,7 @@ TOOL_WHO = {  # which actor a tool call is attributed to when it can't be inferr
 
 _checkpointer = None
 _cp_lock = threading.Lock()
-_chats: "OrderedDict[tuple, dict]" = OrderedDict()    # (chat, agent, level, mode) -> the compiled agent with THIS chat's own copy of the context graph
+_chats: "OrderedDict[tuple, dict]" = OrderedDict()    # (chat, agent) -> the compiled agent with THIS chat's own copy of the context graph
 _MAX_CHATS = 200
 _build_lock = threading.Lock()
 
@@ -126,83 +126,14 @@ TABLES: <comma-separated table names used>
 METRICS: <comma-separated governed metric names used, or none>"""
 
 
-def _cut(text: str, old: str, new: str = "") -> str:
-    assert old in text, "supervisor prompt changed: " + old[:60]   # fail loudly if the full prompt is edited without updating the variant derived from it
-    return text.replace(old, new, 1)
-
-
-# The full agent's supervisor prompt without its Data Ops steps (used by nothing today except experiments that keep the full agent but switch Data Ops off).
-SUPERVISOR_NO_OPS = SUPERVISOR_PROMPT
-for _o, _n in [(" Then delegate to `data_ops` with exactly those names BEFORE format_response, and put its status (and any incident) in the notes: users must always be told the health of the data an answer is about.", ""),
-               ("C. OPERATIONAL question (data health, what is wrong, who to contact) -> delegate to the `data_ops` subagent and answer. No SQL.\n", ""),
-               ("3. Delegate to `data_ops` with just the table names and metric names the architect reported. It checks the declared data health and who to contact for exactly those tables.\n{gov_step}\n", ""),
-               ("4. Call run_database", "3. Call run_database"), ("5. Call evaluate_result", "4. Call evaluate_result"), ("6. Write the final answer.", "5. Write the final answer."),
-               ("(from `kg_explorer` and `data_ops`)", "(from `kg_explorer`)"), ('kind="explore" or "ops", notes=<the COMPLETE findings, including the health status>', 'kind="explore", notes=<the COMPLETE findings>')]:
-    SUPERVISOR_NO_OPS = _cut(SUPERVISOR_NO_OPS, _o, _n)
-
-SUPERVISOR_LITE = """You are the Supervisor of a data agent called "{name}". {desc}
-Platform as-of time (treat it as "now" and "today"): {as_of}.
-
-## How to answer
-- DATA question (it needs numbers from tables):
-  1. Delegate to `sql_architect` FIRST and immediately, with the exact question, the as-of time and any prior-turn context it needs. It looks up what it needs with its own tools, drafts and validates ONE SQLite query, and reports the TABLES it used.
-  2. Call run_database with that SQL. On an error, send the error back to `sql_architect` to fix (max 3 rounds).
-  3. Call evaluate_result(question, claim). If it returns FAIL, fix with `sql_architect` and re-run (max 2 rounds).
-  4. Call format_response(question, kind="data", notes=...) once. In notes put the period, population, metric definition and key assumptions, taken from the architect's report.
-- QUESTION ABOUT THE DATA ITSELF (what tables or columns exist): delegate to `sql_architect` to look it up with its tools, then call format_response(question, kind="explore", notes=<the findings>) once.
-You have no lookup tools yourself: every lookup belongs to `sql_architect`. For follow-ups use the conversation so far and carry filters, time ranges and metrics over unless the user changes them.
-When format_response returns, reply with exactly: Done. Never paste SQL or write the answer yourself.
-"""
-
-TOOL_LINES = {
-    "list_tables": "list_tables(): the tables you may use.",
-    "get_table_schema": "get_table_schema(table): a table's columns and types.",
-    "find_tables": "find_tables(query): search tables by their descriptions.",
-    "search_columns": "search_columns(query): search columns by name and description.",
-    "get_joins": "get_joins(table): the approved joins; use ONLY these to join tables.",
-    "get_filters": "get_filters(table): the business filters defined for a table (mandatory ones are added to your SQL by the platform).",
-    "get_sample_queries": "get_sample_queries(question): the data owner's saved example questions with reference SQL; reuse their conventions when they fit.",
-    "resolve_term": "resolve_term(term): maps a business word (a metric, category, holiday or date phrase, a synonym) to columns, values, filters or glossary definitions; use what it returns verbatim.",
-    "kg_search": "kg_search(query): search the whole context graph (tables, columns, filters, metrics, glossary terms).",
-    "kg_neighbors": "kg_neighbors(node, depth): what a node is connected to.",
-    "find_join_path": "find_join_path(from_table, to_table): the join path between two tables, with fan-out warnings.",
-    "get_metric": "get_metric(name): a governed metric's formula, the tables it needs and a canonical SQL example; follow it.",
-    "validate_sql": "validate_sql(sql): a dry run of your query; returns the final SQL or the exact error.",
-}
-
-ARCHITECT_LITE = """You are the SQL Architect for a data agent. Write ONE correct SQLite query for the task you are given.
-
-You may use ONLY these tools:
-{tool_lines}
-
-Look up what you need with them; never guess a table, column, join or definition you have not seen. Draft the query, then call validate_sql (fix and re-validate, max 3 tries).
-
-Rules:
-- SQLite dialect: date(), strftime(), no ILIKE, booleans are 1/0, multiply by 1.0 for decimal division, no schema prefixes.
-- Use explicit YYYY-MM-DD dates; never CURRENT_DATE.
-- Grain discipline: do not SUM amounts of a coarser grain after joining to a finer-grained table; aggregate the many side first. Count entities with COUNT(DISTINCT id).
-- Rate metrics: compute numerator and denominator over the SAME population.
-- Select only what is needed, alias columns clearly, ORDER BY for rankings, LIMIT for top-N.
-Return: the final validated SQL in one ```sql block, then 2-4 short bullets (what you looked up, joins used, assumptions such as the date range), then exactly these two lines:
-TABLES: <comma-separated table names used>
-METRICS: <comma-separated governed metric names used, or none>"""
-
-
-def build_agent(cfg: dict, level: int = maturity.DEFAULT_LEVEL, experiment: bool = False, key: str | None = None, kg: KnowledgeGraph | None = None):
-    """The deep agent at a maturity level. `cfg` is the already level-applied configuration (see maturity.apply_level). The full agent (chat M5) has the supervisor,
-    SQL architect, KG explorer and Data Ops; every other case is the plain ladder: supervisor + SQL architect with exactly the tools of that level."""
-    prof = maturity.profile(level, experiment)
+def build_agent(cfg: dict, kg: KnowledgeGraph | None = None):
+    """The deep agent: a supervisor with the SQL architect, KG explorer and Data Ops subagents. `cfg` is the agent's compiled configuration."""
     kg = kg or KnowledgeGraph(cfg)
     T = make_tools(cfg, kg)
     ctx = dict(name=cfg["name"], desc=cfg.get("desc", ""), as_of=dataops.as_of(), instructions=cfg.get("instructions", ""),
                gov_step=GOV_WARN_STEP, gov_rec="Never recommend refusing to answer; list what is affected so the warning can be precise.")
     main_model = _model(cfg.get("model", "claude-sonnet-5-5"))
     sup_tools = [T[n] for n in ROLE_TOOLS["supervisor"]]
-    if not prof["full"]:
-        names = [n for n in maturity.architect_tools(prof["level"]) if n in T]
-        architect = {"name": "sql_architect", "description": "Looks up what it needs with its tools, then writes and validates ONE SQLite query. Call it FIRST and immediately for data questions, with the exact question, the as-of time and any context. Returns validated SQL plus the TABLES it used.",
-                     "system_prompt": ARCHITECT_LITE.format(tool_lines="\n".join("- " + TOOL_LINES[n] for n in names)), "tools": [T[n] for n in names], "model": main_model}
-        return create_deep_agent(model=main_model, tools=sup_tools, system_prompt=SUPERVISOR_LITE.format(**ctx), subagents=[architect], checkpointer=checkpointer(), name=f"supervisor_{cfg['id']}_m{prof['level']}")
     pick = lambda role: [T[n] for n in ROLE_TOOLS[role]]
     instr = f"\nAgent instructions (final authority: if they conflict with catalog definitions or sample queries, follow them; platform guardrails still apply):\n{ctx['instructions']}\n"
     subagents = [
@@ -216,39 +147,23 @@ def build_agent(cfg: dict, level: int = maturity.DEFAULT_LEVEL, experiment: bool
     return create_deep_agent(model=main_model, tools=sup_tools, system_prompt=SUPERVISOR_PROMPT.format(**ctx), subagents=subagents, checkpointer=checkpointer(), name=f"supervisor_{cfg['id']}")
 
 
-def _key(agent_id: str, level: int, experiment: bool) -> str:
-    return agent_id if (level >= 5 and not experiment) else f"{agent_id}@m{level}{'x' if experiment else ''}"
-
-
-def thread_id(session_id: str, level: int, experiment: bool = False) -> str:
-    """The conversation memory a question runs against. The full agent (chat M5) keeps the chat's own memory, as always. Every lower level has its own memory
-    inside the chat, so a follow-up stays at its level and nothing a higher level learned can leak into a lower one."""
-    return session_id if (level >= 5 and not experiment) else f"{session_id}:m{level}{'x' if experiment else ''}"
-
-
-def chat_agent(agent_id: str, session_id: str, level: int = maturity.DEFAULT_LEVEL, experiment: bool = False):
-    """(compiled agent, level-applied config, this chat's graph view, build number, notice) for one chat at a maturity level.
-    The full context graph is loaded from its saved file into THIS chat's memory (nothing is shared between chats). Before each question the build this chat
+def chat_agent(agent_id: str, session_id: str):
+    """(compiled agent, config, this chat's graph, build number, notice) for one chat.
+    The context graph is loaded from its saved file into THIS chat's memory (nothing is shared between chats). Before each question the build this chat
     holds is compared with the agent's current one: the same build changes nothing, a different one reloads the graph (and the agent) and returns a notice."""
-    level = maturity.clamp(level)
-    prof = maturity.profile(level, experiment)
-    full, build, notice = cgstore.chat_graph(session_id, agent_id)
-    key = (session_id, agent_id, level, bool(experiment))
+    kg, build, notice = cgstore.chat_graph(session_id, agent_id)
+    key = (session_id, agent_id)
     with _build_lock:
         e = _chats.get(key)
         if e and e["build"] == build:
             _chats.move_to_end(key)
             return e["agent"], e["cfg"], e["kg"], build, notice
-        view = maturity.mask_graph(full, level, prof["data_ops"])
-        cfg = view.cfg
-        if not prof["instructions"]:
-            cfg["instructions"] = ""
-        agent = build_agent(cfg, level, experiment, _key(agent_id, level, experiment), view)
-        _chats[key] = {"build": build, "agent": agent, "cfg": cfg, "kg": view}
+        agent = build_agent(kg.cfg, kg)
+        _chats[key] = {"build": build, "agent": agent, "cfg": kg.cfg, "kg": kg}
         _chats.move_to_end(key)
         while len(_chats) > _MAX_CHATS:
             _chats.popitem(last=False)
-        return agent, cfg, view, build, notice
+        return agent, kg.cfg, kg, build, notice
 
 
 def invalidate(agent_id: str):
@@ -348,12 +263,11 @@ def _result_step(who, name, content: str):
     return {"who": who, "kind": "result", "text": _short(content, 220)}
 
 
-def run(agent_id: str, session_id: str, user_text: str, record: bool = True, level: int = maturity.DEFAULT_LEVEL, experiment: bool = False) -> Iterator[dict]:
-    """Yield UI events: step* then final (or error). `level` is the maturity level (1 to 5; the chat's default is 5, the full agent)."""
+def run(agent_id: str, session_id: str, user_text: str, record: bool = True) -> Iterator[dict]:
+    """Yield UI events: step* then final (or error)."""
     t0 = time.time()
     try:
-        level = maturity.clamp(level)
-        agent, cfg, kg, build, notice = chat_agent(agent_id, session_id, level, experiment)
+        agent, cfg, kg, build, notice = chat_agent(agent_id, session_id)
     except Exception as e:  # noqa: BLE001
         yield {"type": "error", "message": f"Could not build agent: {e}"}
         return
@@ -369,7 +283,7 @@ def run(agent_id: str, session_id: str, user_text: str, record: bool = True, lev
     covered: set[str] = set()      # tables a health check already covered
     formatted_text = ""
     final_text = ""
-    tid = thread_id(session_id, level, experiment)
+    tid = session_id                  # the chat's own conversation memory
     LAST_RUN.pop(tid, None)
     pending_calls: dict[str, str] = {}
 
@@ -431,7 +345,7 @@ def run(agent_id: str, session_id: str, user_text: str, record: bool = True, lev
         yield {"type": "error", "message": f"{type(e).__name__}: {str(e)[:400]}", "steps": steps}
         return
 
-    gap = governance.uncovered_check(cfg, touched, covered) if maturity.profile(level, experiment)["data_ops"] else None   # safety net (full agent only): tables used in the answer that nobody health-checked
+    gap = governance.uncovered_check(cfg, touched, covered)   # safety net: tables used in the answer that nobody health-checked
     if gap:
         yield emit({"who": "Data Ops", "kind": "result", "text": f"Platform health check on tables the answer used: {', '.join(gap['tables'])} → {gap['overall_status']}"})
         src and src.feed("check_table_health", {}, "", gap)
@@ -456,7 +370,7 @@ def run(agent_id: str, session_id: str, user_text: str, record: bool = True, lev
             if h["status"] != "HEALTHY":
                 final_text += _warn_line(t, h["status"], h.get("note", ""), h.get("contact", {}), h.get("reasons", []))
                 break
-    final = {"type": "final", "level": level, "cg_build": build, "notice": notice, "question": user_text, "text": final_text or "(no answer produced)", "badge": badge, "secs": round(time.time() - t0, 1), "sources": (src.finish(last_query, touched) if src else []), "sqls": all_sqls,
+    final = {"type": "final", "cg_build": build, "notice": notice, "question": user_text, "text": final_text or "(no answer produced)", "badge": badge, "secs": round(time.time() - t0, 1), "sources": (src.finish(last_query, touched) if src else []), "sqls": all_sqls,
              "query": ({k: last_query[k] for k in ("final_sql", "columns", "rows", "row_count", "exec_ms", "injected", "as_of", "warnings", "tables")} if last_query else None)}
     if record:
         store.add_message(session_id, "assistant", {"steps": steps, "answer": final, "cg_build": build})

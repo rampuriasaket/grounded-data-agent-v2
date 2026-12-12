@@ -20,7 +20,7 @@ from app import dataops, db
 
 LIST_PARTS = ("joins", "measures", "glossary", "domains", "knowledge", "incidents")
 AGENT_LISTS = ("filters", "measures", "glossary", "joins")
-DISABLE_KINDS = ("columns", "filters", "measures", "joins", "glossary")
+DISABLE_KINDS = ("columns", "filters", "measures", "joins", "glossary", "dimensions")     # "dimensions": "table.column" ids switched off for one agent
 
 # (key in the dict the app uses, database column, type)  t=text  b=bool  j=json list/dict  n=number.
 # A value that does not fit its type, or a key not listed here, goes to the row's `extra` column: nothing is ever dropped.
@@ -29,6 +29,7 @@ COLUMN_SPEC = [("type", "type", "t"), ("desc", "description", "t"), ("synonyms",
 # retired attributes: dropped on save so an old payload (or an old UI tab) cannot bring them back
 RETIRED_TABLE_KEYS = ("classification", "ops", "dimensions")
 RETIRED_COLUMN_KEYS = ("pii",)
+ROLES = ("dimension", "time")        # what a column is for: a dimension to group or filter by, or the date column to measure over. Anything else is a plain column.
 FILTER_SPEC = [("id", "id", "t"), ("name", "name", "t"), ("type", "type", "t"), ("sql", "sql", "t"), ("aliases", "aliases", "j"), ("description", "description", "t")]
 PART_SPEC = {
     "joins": ("catalog_joins", [("id", "id", "t"), ("name", "name", "t"), ("predicate", "predicate", "t"), ("from", "from_table", "t"), ("to", "to_table", "t"),
@@ -122,6 +123,9 @@ def save_table(t: dict):
     """Create or replace one table by name (its id is kept). Columns and filters are replaced as given."""
     t = {k: v for k, v in t.items() if k not in RETIRED_TABLE_KEYS}
     name = t["name"]
+    t["columns"] = [{k: v for k, v in c.items() if k != "role" or v in ROLES} for c in t.get("columns") or []]      # an unknown role is dropped
+    if t.get("default_time") not in {c["name"] for c in t["columns"] if c.get("role") == "time"}:
+        t.pop("default_time", None)                                                                             # the default date column must be a column marked "time"
     vals, extra = _pack({k: v for k, v in t.items() if k not in ("name", "id", "connection", "columns", "filters")}, TABLE_SPEC)
     with db.tx() as c:
         conn_id = t.get("connection")
@@ -186,7 +190,6 @@ def normalize_agent(cfg: dict) -> dict:
     d = cfg.setdefault("disabled", {})
     for k in DISABLE_KINDS:
         d.setdefault(k, [])
-    d.pop("dimensions", None)          # dimensions were removed as a capability: drop leftovers from older configs
     e = cfg.setdefault("extras", {})
     for k in AGENT_LISTS:
         e.setdefault(k, [])
@@ -204,13 +207,14 @@ def effective(agent: dict, cat: dict | None = None) -> dict:
     S = set(sel)
     dis = {k: set(v) for k, v in agent["disabled"].items()}
     ex = agent["extras"]
+    off = set(dis["dimensions"])
     tables, ops_tables, hidden = [], {}, []
     dops = cat.get("dataops") or {"tables": {}, "jobs": []}
     for n in sel:
         t = cat["tables"][n]
         cols, hid = [], []
         for c in t["columns"]:
-            (hid if f"{n}.{c['name']}" in dis["columns"] else cols).append(c)
+            (hid if f"{n}.{c['name']}" in dis["columns"] else cols).append({**c, "role": ""} if f"{n}.{c['name']}" in off else c)
         hidden += [f"{n}.{c['name']}".lower() for c in hid]
         filters = [dict(f) for f in t["filters"] if not (f["id"] in dis["filters"] and f.get("type") != "mandatory")]   # a mandatory filter can never be disabled
         filters += [{"id": f.get("id", ""), "name": f["name"], "type": f.get("type", "semantic"), "sql": f["sql"], "aliases": f.get("aliases", []), "description": f.get("description", "")}
@@ -219,10 +223,17 @@ def effective(agent: dict, cat: dict | None = None) -> dict:
         tables.append({"name": n, "fqn": t.get("fqn", n), "kind": t["kind"], "entity": t.get("entity", ""), "enabled": True, "pk": t.get("pk", ""),
                        "rows": t.get("rows", ""), "desc": t.get("desc", ""), "columns": cols, "filters": filters,
                        "grain": [g for g in t.get("grain") or [] if g in colnames], "built_from": [u for u in t.get("built_from") or [] if u in S and u != n],
-                       "domains": list(t.get("domains") or []), "defining_sql": t.get("defining_sql", "")})
+                       "domains": list(t.get("domains") or []), "defining_sql": t.get("defining_sql", ""),
+                       "default_time": t["default_time"] if t.get("default_time") in colnames and f"{n}.{t['default_time']}" not in off else ""})
         ops_tables[n] = dops["tables"].get(n) or dataops.empty_view(n)
     measures = [dict(m) for m in cat["measures"] if m["id"] not in dis["measures"] and set(m.get("tables", [])) <= S]
-    measures += [{"name": m["name"], "synonyms": m.get("synonyms", []), "formula": m.get("formula", ""), "tables": m.get("tables", []), "desc": m.get("desc", ""), "sql": m.get("sql", "")} for m in ex["measures"]]
+    for m in measures:
+        if m.get("dimensions"):
+            m["dimensions"] = [d for d in m["dimensions"] if d not in off]
+        if m.get("time_dimension") in off:
+            m["time_dimension"] = ""
+    measures += [{"name": m["name"], "synonyms": m.get("synonyms", []), "formula": m.get("formula", ""), "tables": m.get("tables", []), "desc": m.get("desc", ""), "sql": m.get("sql", ""),
+                 "dimensions": m.get("dimensions", []), "time_dimension": m.get("time_dimension", "")} for m in ex["measures"]]
     joins = [dict(j) for j in cat["joins"] if j["id"] not in dis["joins"] and j["from"] in S and j["to"] in S]
     joins += [{**j, "name": j.get("name") or f"{j['from']} → {j['to']}", "conf": 1.0} for j in ex["joins"] if j.get("from") in S and j.get("to") in S]
     glossary = [dict(g) for g in cat["glossary"] if g["id"] not in dis["glossary"] and S & set(g.get("tables", []))]
@@ -247,7 +258,7 @@ def effective_for(agent_id: str) -> dict:
 
 
 def catalog_config(cat: dict | None = None) -> dict:
-    """A virtual agent that selects every catalog table (used for the global ontology instance counts and graph)."""
+    """A virtual agent that selects every catalog table (used for the global graph and counts)."""
     cat = cat or load()
     return effective({"id": "__catalog__", "name": "Catalog", "tables": list(cat["tables"]), "guard": {"injectFilters": True}}, cat)
 

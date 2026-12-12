@@ -61,7 +61,7 @@ Five fresh runs of the same question, after the change:
 - **Inconsistency came from business language, not SQL generation.** The model wrote valid SQL every time. What it could not do was guess which of two reasonable meanings the business intended.
 - **The fix belongs in governed knowledge, not in the prompt.** A definition in the catalog applies to every agent that selects those tables and is visible, editable and testable.
 - **It was found because the system leaves evidence:** chat history, the Sources panel and per-answer SQL made the drift traceable to its cause within minutes.
-- **It maps to the maturity model:** this is the M4 gap (glossary and definitions the model cannot infer), caught and closed.
+- **It is a glossary gap:** a definition the model cannot infer from the schema, caught and closed.
 
 ## Caveats
 - Five runs show consistency, not a guarantee.

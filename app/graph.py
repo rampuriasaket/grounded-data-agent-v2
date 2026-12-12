@@ -1,19 +1,14 @@
-"""Ontology (schema) + Knowledge Graph (instances), held in memory as NetworkX MultiDiGraphs.
+"""The context graph, held in memory as a NetworkX MultiDiGraph (node and edge types: app/schema.py).
 
 The Knowledge Graph is *compiled from the agent's stored configuration every time it is needed* (plus the Data Ops
 platform feed), so settings changes are reflected immediately. It holds metadata only: table rows stay
 in SQLite and are fetched with SQL.
 """
-import hashlib
-import json
 import re
 
 import networkx as nx
 
-from app import ontology as onto_mod
-from app.ontology import CLS as C, REL as R
-
-ALL_LAYERS = {"cols": True, "filters": True, "sem": True, "ops": True}
+from app.schema import C, EDGES, NODES, R
 
 
 def _norm(s) -> str:
@@ -25,16 +20,12 @@ def _singular(w: str) -> str:
 
 
 class KnowledgeGraph:
-    def __init__(self, cfg: dict, layers: dict | None = None, onto: dict | None = None):
+    def __init__(self, cfg: dict):
         self.cfg = cfg
-        self.onto = onto or onto_mod.load()
-        self.layers = {**ALL_LAYERS, **(layers or {})}
         self.G = nx.MultiDiGraph()
         self.warnings: list[str] = []
-        self.violations: list[str] = []
         self._ct = {t["name"]: t for t in cfg["tables"] if t.get("enabled")}      # the builder's input; after the build, everything is read from the graph
         self._build()
-        self._validate()
 
     # ───────── build ─────────
     def _n(self, node_id, cls, label, sub="", /, **props):
@@ -50,89 +41,106 @@ class KnowledgeGraph:
         id = f"c:{t['name']}.{c['name']}"
         if id not in self.G:
             self._n(id, C.COLUMN, c["name"], f"{t['name']} · {c['type']}", table=t["name"], type=c["type"], description=c.get("desc", ""),
-                    synonyms=c.get("synonyms", []), valueSynonyms=c.get("valueSyn", {}))
+                    synonyms=c.get("synonyms", []), valueSynonyms=c.get("valueSyn", {}), role=c.get("role", ""))
             self._e(f"t:{t['name']}", id, R.HAS_COLUMN)
         return id
 
+    def _column_ref(self, ref: str):
+        """The column node for a 'table.column' reference, or None when that table is not part of this agent or has no such column."""
+        t, _, c = str(ref).partition(".")
+        id = f"c:{t}.{c}"
+        return id if id in self.G else None
+
     def _build(self):
-        a, L = self.cfg, self.layers
+        a = self.cfg
         for t in self._ct.values():
             self._n(f"t:{t['name']}", C.TABLE, t["name"], (t["entity"] + " · " if t.get("entity") else "") + t["kind"], fqn=t["fqn"], kind=t["kind"], entity=t.get("entity", ""),
-                    rows=t.get("rows", ""), primaryKey=t.get("pk", ""), description=t.get("desc", ""), definingSql=t.get("defining_sql", ""))
+                    rows=t.get("rows", ""), primaryKey=t.get("pk", ""), description=t.get("desc", ""), definingSql=t.get("defining_sql", ""), defaultTime=t.get("default_time", ""))
         for pos, j in enumerate(a["joins"]):
             if f"t:{j['from']}" in self.G and f"t:{j['to']}" in self.G:
                 self._e(f"t:{j['from']}", f"t:{j['to']}", R.JOINS_TO, j["predicate"], clause=j["clause"], type=j["type"], card=j["card"], notes=j.get("notes", ""), name=j["name"], pos=pos)
             elif any(n not in {t["name"] for t in a["tables"]} for n in (j["from"], j["to"])):
                 self.warnings.append(f"Join “{j['name']}” references a table that does not exist for this agent.")
-        if L["cols"]:
+        for t in self._ct.values():
+            for c in t["columns"]:
+                self._col(t, c)
+            for pos, cn in enumerate(t.get("grain") or []):                  # the columns that make a row unique, in order
+                col = next((c for c in t["columns"] if c["name"] == cn), None)
+                if col:
+                    self._e(f"t:{t['name']}", self._col(t, col), R.GRAIN_COLUMN, position=pos)
+            for up in t.get("built_from") or []:                             # table lineage: this table is made from those tables
+                self._e(f"t:{t['name']}", f"t:{up}", R.BUILT_FROM)
+            for f in t["filters"]:
+                id = self._n(f"f:{t['name']}.{f['name']}", C.FILTER, f["name"], f["type"], table=t["name"], type=f["type"], sql=f["sql"], aliases=f.get("aliases", []), whenToApply=f.get("description", ""))
+                self._e(f"t:{t['name']}", id, R.HAS_FILTER, f["type"])
+        for m in a["metrics"]["measures"]:
+            dims, tdim = self._dimensions_of(m)
+            self._n(f"m:{m['name']}", C.METRIC, m["name"], "measure", formula=m["formula"], synonyms=m.get("synonyms", []), description=m.get("desc", ""), requiredTables=m.get("tables", []),
+                    sql=m.get("sql", ""), dimensions=dims, timeDimension=tdim)
+            for tn in m.get("tables", []):
+                self._e(f"m:{m['name']}", f"t:{tn}", R.DEPENDS_ON)
+            for ref in dims:
+                self._e(f"m:{m['name']}", self._column_ref(ref), R.BY_DIMENSION)
+            if tdim:
+                self._e(f"m:{m['name']}", self._column_ref(tdim), R.TIME_DIMENSION)
+        for k, sm in enumerate(a.get("samples", [])):
+            if not sm.get("question"):
+                continue
+            sid = self._n(f"sq:{k}", C.SAMPLE_QUERY, sm["question"][:42], "sample query", question=sm["question"], sql=sm.get("sql", ""),
+                          source=sm.get("source", "catalog"), purpose=sm.get("purpose", ""), **({"entry": sm["entry"]} if sm.get("entry") else {}))
+            for tn in self._ct:
+                if re.search(rf"\b{re.escape(tn)}\b", sm.get("sql", "")):
+                    self._e(sid, f"t:{tn}", R.USES_TABLE)
+        for dm in a.get("domains", []):
+            self._n(f"dom:{dm['id']}", C.DOMAIN, dm["name"], "domain", description=dm.get("description", ""))
+        for t in self._ct.values():
+            for did in t.get("domains") or []:
+                self._e(f"t:{t['name']}", f"dom:{did}", R.IN_DOMAIN)
+        for g in a["glossary"]:
+            self._n(f"g:{g['term']}", C.GLOSSARY_TERM, g["term"], "glossary", definition=g["def"], synonyms=g.get("synonyms", []))
+            tied = [tn for tn in g.get("tables", []) if tn in self._ct]
+            for tn in tied:
+                self._e(f"g:{g['term']}", f"t:{tn}", R.RELATES_TO_TABLE)
+            if not tied:
+                self.warnings.append(f"Glossary term “{g['term']}” is not tied to any selected table.")
             for t in self._ct.values():
                 for c in t["columns"]:
-                    self._col(t, c)
-        if L["cols"]:
-            for t in self._ct.values():                                  # the columns that make a row unique, in order
-                for pos, cn in enumerate(t.get("grain") or []):
-                    col = next((c for c in t["columns"] if c["name"] == cn), None)
-                    if col:
-                        self._e(f"t:{t['name']}", self._col(t, col), R.GRAIN_COLUMN, position=pos)
-        for t in self._ct.values():                                      # table lineage: this table is made from those tables
-            for up in t.get("built_from") or []:
-                self._e(f"t:{t['name']}", f"t:{up}", R.BUILT_FROM)
-        if L["filters"]:
-            for t in self._ct.values():
-                for f in t["filters"]:
-                    id = self._n(f"f:{t['name']}.{f['name']}", C.FILTER, f["name"], f["type"], table=t["name"], type=f["type"], sql=f["sql"], aliases=f.get("aliases", []), whenToApply=f.get("description", ""))
-                    self._e(f"t:{t['name']}", id, R.HAS_FILTER, f["type"])
-        if L["sem"]:
-            for m in a["metrics"]["measures"]:
-                self._n(f"m:{m['name']}", C.METRIC, m["name"], "measure", formula=m["formula"], synonyms=m.get("synonyms", []), description=m.get("desc", ""), requiredTables=m.get("tables", []), sql=m.get("sql", ""))
-                for tn in m.get("tables", []):
-                    self._e(f"m:{m['name']}", f"t:{tn}", R.DEPENDS_ON)
-            for k, sm in enumerate(a.get("samples", [])):
-                if not sm.get("question"):
-                    continue
-                sid = self._n(f"sq:{k}", C.SAMPLE_QUERY, sm["question"][:42], "sample query", question=sm["question"], sql=sm.get("sql", ""),
-                            source=sm.get("source", "catalog"), purpose=sm.get("purpose", ""), **({"entry": sm["entry"]} if sm.get("entry") else {}))
-                for tn in self._ct:
-                    if re.search(rf"\b{re.escape(tn)}\b", sm.get("sql", "")):
-                        self._e(sid, f"t:{tn}", R.USES_TABLE)
-            for dm in a.get("domains", []):
-                self._n(f"dom:{dm['id']}", C.DOMAIN, dm["name"], "domain", description=dm.get("description", ""))
-            for t in self._ct.values():
-                for did in t.get("domains") or []:
-                    self._e(f"t:{t['name']}", f"dom:{did}", R.IN_DOMAIN)
-            for g in a["glossary"]:
-                self._n(f"g:{g['term']}", C.GLOSSARY_TERM, g["term"], "glossary", definition=g["def"], synonyms=g.get("synonyms", []))
-                tied = [tn for tn in g.get("tables", []) if tn in self._ct]
-                for tn in tied:
-                    self._e(f"g:{g['term']}", f"t:{tn}", R.RELATES_TO_TABLE)
-                if not tied:
-                    self.warnings.append(f"Glossary term “{g['term']}” is not tied to any selected table.")
-                for t in self._ct.values():
-                    for c in t["columns"]:
-                        if re.search(rf"\b{re.escape(c['name'])}\b", g["def"]):
-                            self._e(f"g:{g['term']}", self._col(t, c), R.REFERS_TO)
-        if L["ops"]:
-            def dops(key, label, d):
-                return self._n(key, C.DATA_OPS, label, d["health"], health=d["health"], healthNote=d.get("note", ""), opsInstructions=d.get("instructions", ""))
-            seen_jobs = set()
-            for t in self._ct.values():
-                o = a["ops"]["tables"].get(t["name"])
-                if not o:
-                    continue
-                d = dops(f"d:{t['name']}", f"Data Ops · {t['name']}", {**o, "health": o.get("own_health", o["health"])})
-                self._e(f"t:{t['name']}", d, R.HAS_DATAOPS)
-                self._people(d, o)
-                for j in o.get("jobs", []):
-                    jid = f"j:{j['id']}"
-                    if jid not in seen_jobs:
-                        seen_jobs.add(jid)
-                        self._n(jid, C.JOB, j["name"], j.get("engine") or "Job", schedule=j.get("cron", ""), timezone=j.get("tz", ""), engine=j.get("engine", ""))
-                        jd = dops(f"dj:{j['id']}", f"Data Ops · {j['name']}", j)
-                        self._e(jid, jd, R.HAS_DATAOPS)
-                        self._people(jd, j)
-                    self._e(jid, f"t:{t['name']}", R.WRITES)
-                    self._e(d, jid, R.HAS_JOB)
-            self._extras_of_ops()
+                    if re.search(rf"\b{re.escape(c['name'])}\b", g["def"]):
+                        self._e(f"g:{g['term']}", self._col(t, c), R.REFERS_TO)
+        self._build_ops()
+
+    def _dimensions_of(self, m) -> tuple[list[str], str]:
+        """The 'table.column' dimensions a metric can be sliced by, and the date column it is measured over. A metric that names none uses the dimension columns of
+        the tables it needs, and the default time column of the first of them that has one."""
+        tabs = [self._ct[t] for t in m.get("tables", []) if t in self._ct]
+        dims = list(m.get("dimensions") or [f"{t['name']}.{c['name']}" for t in tabs for c in t["columns"] if c.get("role") == "dimension"])
+        tdim = m.get("time_dimension") or next((f"{t['name']}.{t['default_time']}" for t in tabs if t.get("default_time")), "")
+        return [d for d in dims if self._column_ref(d)], (tdim if self._column_ref(tdim) else "")
+
+    def _build_ops(self):
+        a = self.cfg
+        seen_jobs = set()
+
+        def dops(key, label, d):
+            return self._n(key, C.DATA_OPS, label, d["health"], health=d["health"], healthNote=d.get("note", ""), opsInstructions=d.get("instructions", ""))
+        for t in self._ct.values():
+            o = a["ops"]["tables"].get(t["name"])
+            if not o:
+                continue
+            d = dops(f"d:{t['name']}", f"Data Ops · {t['name']}", {**o, "health": o.get("own_health", o["health"])})
+            self._e(f"t:{t['name']}", d, R.HAS_DATAOPS)
+            self._people(d, o)
+            for j in o.get("jobs", []):
+                jid = f"j:{j['id']}"
+                if jid not in seen_jobs:
+                    seen_jobs.add(jid)
+                    self._n(jid, C.JOB, j["name"], j.get("engine") or "Job", schedule=j.get("cron", ""), timezone=j.get("tz", ""), engine=j.get("engine", ""))
+                    jd = dops(f"dj:{j['id']}", f"Data Ops · {j['name']}", j)
+                    self._e(jid, jd, R.HAS_DATAOPS)
+                    self._people(jd, j)
+                self._e(jid, f"t:{t['name']}", R.WRITES)
+                self._e(d, jid, R.HAS_JOB)
+        self._extras_of_ops()
 
     def _extras_of_ops(self):
         """Knowledge items and incidents from the catalog, hung on the DataOps node of each table or job they are about."""
@@ -172,60 +180,6 @@ class KnowledgeGraph:
             cid = self._n("m:" + ch, C.COMMUNICATION, ch, kind, kind=kind, address=ch, purpose="support")
             self._e(dnode, cid, R.CONTACT_VIA)
 
-    def _validate(self):
-        """Check the built graph against the ontology. Everything found is recorded and nothing is ever blocked."""
-        onto = self.onto
-        rules, groups, cn, rn = onto_mod.rules(onto), onto_mod.group_of(onto), onto_mod.class_names(onto), onto_mod.relation_names(onto)
-        attrs = {c["id"]: c["attributes"] for c in onto["classes"]}
-        found = []
-        G = self.G
-        for nid, d in G.nodes(data=True):
-            if d["cls"] not in groups:
-                found.append(f"{nid}: its class {d['cls']} is not in the ontology.")
-                continue
-            for a in attrs[d["cls"]]:
-                if a["card"] in ("1", "1..*") and d["props"].get(a["key"]) in (None, "", []):
-                    found.append(f"{cn[d['cls']]} {d['label']}: the required attribute {a['name']} is empty.")
-        for f, t, d in G.edges(data=True):
-            r = rules.get(d["rel"])
-            fc, tc = G.nodes[f]["cls"], G.nodes[t]["cls"]
-            if not r:
-                found.append(f"Relationship {d['rel']} is not in the ontology.")
-            elif not any(p["from"] == fc and p["to"] == tc for p in r["pairs"]):
-                found.append(f"{G.nodes[f]['label']} —{r['name']}→ {G.nodes[t]['label']}: the ontology does not allow {cn.get(fc, fc)} to {cn.get(tc, tc)} here.")
-        def bounds(card):
-            return (1 if card[0] == "1" else 0), (1 if card in ("1", "0..1") else None)
-
-        def check(r, cls_id, counts, card, others, direction):
-            lo, hi = bounds(card)
-            for nid, d in G.nodes(data=True):
-                if d["cls"] == cls_id:
-                    n = counts.get(nid, 0)
-                    if n < lo or (hi is not None and n > hi):
-                        what = " or ".join(cn[o] for o in others)
-                        found.append(f"{cn[cls_id]} {d['label']} has {n} {r['name']} {what} {'going out' if direction == 'out' else 'coming in'}; the ontology expects {card}.")
-
-        for r in onto["relations"]:
-            edges = [(f, t) for f, t, d in G.edges(data=True) if d["rel"] == r["id"]]
-            for p in r["pairs"]:                                   # how many of each target a source has: one check per pair
-                out = {}
-                for f, t in edges:
-                    if G.nodes[f]["cls"] == p["from"] and G.nodes[t]["cls"] == p["to"]:
-                        out[f] = out.get(f, 0) + 1
-                check(r, p["from"], out, p["out"], [p["to"]], "out")
-            for dst in dict.fromkeys(p["to"] for p in r["pairs"]):  # how many sources a target has: counted over every source class the relationship allows
-                pairs = [p for p in r["pairs"] if p["to"] == dst]
-                srcs = {p["from"] for p in pairs}
-                inn = {}
-                for f, t in edges:
-                    if G.nodes[t]["cls"] == dst and G.nodes[f]["cls"] in srcs:
-                        inn[t] = inn.get(t, 0) + 1
-                los, his = zip(*(bounds(p["in"]) for p in pairs))
-                card = "1" if (min(los), max(his, key=lambda h: 99 if h is None else h)) == (1, 1) else ("0..1" if (min(los), max(his, key=lambda h: 99 if h is None else h)) == (0, 1) else
-                        ("1..*" if min(los) == 1 else "0..*"))
-                check(r, dst, inn, card, sorted(srcs), "in")
-        self.violations.extend(found[:200] + ([f"… and {len(found) - 200} more."] if len(found) > 200 else []))
-
     # ───────── what the agent reads: derived from the graph, never from the configuration ─────────
     @property
     def tables(self) -> dict:
@@ -246,26 +200,26 @@ class KnowledgeGraph:
     # ───────── persistence (the saved context graph is the full graph plus the compiled configuration its query methods read) ─────────
     def to_bundle(self) -> dict:
         return {"nodes": [[n, d] for n, d in self.G.nodes(data=True)], "edges": [[f, t, d] for f, t, d in self.G.edges(data=True)],
-                "cfg": self.cfg, "warnings": self.warnings, "violations": self.violations}
+                "cfg": self.cfg, "warnings": self.warnings}
 
     @classmethod
-    def from_bundle(cls, b: dict, onto: dict | None = None) -> "KnowledgeGraph":
-        """A graph loaded from its saved form, with no rebuild. Nothing is validated again here: the violations are the ones found when it was built."""
+    def from_bundle(cls, b: dict) -> "KnowledgeGraph":
+        """A graph loaded from its saved form, with no rebuild."""
         kg = cls.__new__(cls)
-        kg.cfg, kg.onto, kg.layers = b["cfg"], onto or onto_mod.load(), dict(ALL_LAYERS)
+        kg.cfg = b["cfg"]
         kg.G = nx.MultiDiGraph()
         kg.G.add_nodes_from((n, d) for n, d in b["nodes"])
         kg.G.add_edges_from((f, t, d) for f, t, d in b["edges"])
-        kg.warnings, kg.violations = list(b.get("warnings", [])), list(b.get("violations", []))
+        kg.warnings = list(b.get("warnings", []))
         return kg
 
     # ───────── export for the UI ─────────
     def to_json(self) -> dict:
-        groups, cn, rn = onto_mod.group_of(self.onto), onto_mod.class_names(self.onto), onto_mod.relation_names(self.onto)
-        nodes = [{"id": n, **{k: v for k, v in d.items()}, "group": groups.get(d["cls"], "data"), "class_name": cn.get(d["cls"], d["cls"])} for n, d in self.G.nodes(data=True)]
-        edges = [{"f": f, "t": t, "rel": d["rel"], "rel_name": rn.get(d["rel"], d["rel"]), "label": d["label"],
+        nodes = [{"id": n, **d, "group": NODES.get(d["cls"], ("", "data"))[1], "class_name": NODES.get(d["cls"], (d["cls"],))[0]} for n, d in self.G.nodes(data=True)]
+        edges = [{"f": f, "t": t, "rel": d["rel"], "rel_name": EDGES.get(d["rel"], d["rel"]), "label": d["label"],
                   "props": {k: v for k, v in d.items() if k not in ("rel", "label")}} for f, t, d in self.G.edges(data=True)]
-        return {"nodes": nodes, "edges": edges, "warnings": self.warnings, "violations": self.violations}
+        classes = [{"id": k, "name": n, "group": g} for k, (n, g) in NODES.items()]
+        return {"nodes": nodes, "edges": edges, "classes": classes, "warnings": self.warnings}
 
     # ───────── queries used by agent tools ─────────
     def _terms(self, d: dict) -> list[tuple[str, str]]:
@@ -357,10 +311,10 @@ class KnowledgeGraph:
             return None
         return {
             "table": t["name"], "kind": t["kind"], "entity": t.get("entity", ""), "primary_key": t.get("pk", ""), "description": t.get("desc", ""),
-            **({"grain": t["grain"]} if t.get("grain") else {}), **({"built_from": t["built_from"]} if t.get("built_from") else {}),
+            **({"default_time_column": t["default_time"]} if t.get("default_time") else {}), **({"grain": t["grain"]} if t.get("grain") else {}), **({"built_from": t["built_from"]} if t.get("built_from") else {}),
             **({"domains": t["domains"]} if t.get("domains") else {}), **({"defining_sql": t["defining_sql"]} if t.get("defining_sql") else {}),
             "columns": [{"name": c["name"], "type": c["type"], "description": c.get("desc", ""),
-                         **({"synonyms": c["synonyms"]} if c.get("synonyms") else {}), **({"values": {k: v for k, v in c["valueSyn"].items()}} if c.get("valueSyn") else {})} for c in t["columns"]],
+                         **({"role": c["role"]} if c.get("role") else {}), **({"synonyms": c["synonyms"]} if c.get("synonyms") else {}), **({"values": {k: v for k, v in c["valueSyn"].items()}} if c.get("valueSyn") else {})} for c in t["columns"]],
             "mandatory_filters_auto_injected": [{"name": f["name"], "sql": f["sql"]} for f in t["filters"] if f["type"] == "mandatory"],
             "semantic_predicates": [{"name": f["name"], "sql": f["sql"], "aliases": f.get("aliases", [])} for f in t["filters"] if f["type"] == "semantic"],
             "joins": [{"to": j["to"] if j["from"] == name else j["from"], "predicate": j["predicate"], "clause": j["clause"], "type": j["type"], "cardinality": j["card"]} for j in self.joins if name in (j["from"], j["to"])],
@@ -375,7 +329,8 @@ class KnowledgeGraph:
                 for i in range(len(tabs)):
                     for k in range(i + 1, len(tabs)):
                         paths.append(self.join_path(tabs[i], tabs[k]))
-                return {"metric": m["name"], "formula": m["formula"], "description": m.get("desc", ""), "required_tables": m.get("tables", []), "canonical_sql_example": m.get("sql", ""), "join_paths": paths,
+                return {"metric": m["name"], "formula": m["formula"], "description": m.get("desc", ""), "required_tables": m.get("tables", []), "canonical_sql_example": m.get("sql", ""),
+                        **({"dimensions": m["dimensions"]} if m.get("dimensions") else {}), **({"time_dimension": m["time_dimension"]} if m.get("time_dimension") else {}), "join_paths": paths,
                         "note": "Mandatory filters are injected automatically by the platform. Respect the grain of each table."}
         return None
 
@@ -453,7 +408,7 @@ def derive_tables(G) -> dict:
         if d["cls"] == C.TABLE:
             p = d["props"]
             tables[d["label"]] = {"name": d["label"], "enabled": True, "fqn": p.get("fqn", ""), "kind": p.get("kind", ""), "entity": p.get("entity", ""), "pk": p.get("primaryKey", ""),
-                                  "rows": p.get("rows", ""), "desc": p.get("description", ""), "columns": [], "filters": [],
+                                  "rows": p.get("rows", ""), "desc": p.get("description", ""), "default_time": p.get("defaultTime", ""), "columns": [], "filters": [],
                                   "grain": [], "built_from": [], "domains": [], "defining_sql": p.get("definingSql", "")}
     grain = {}
     for f, t, d in G.edges(data=True):
@@ -472,7 +427,8 @@ def derive_tables(G) -> dict:
         if t is None:
             continue
         if d["cls"] == C.COLUMN:
-            t["columns"].append({"name": d["label"], "type": p.get("type", ""), "desc": p.get("description", ""), "synonyms": p.get("synonyms", []), "valueSyn": p.get("valueSynonyms", {})})
+            t["columns"].append({"name": d["label"], "type": p.get("type", ""), "desc": p.get("description", ""), "synonyms": p.get("synonyms", []), "valueSyn": p.get("valueSynonyms", {}),
+                                  "role": p.get("role", "")})
         elif d["cls"] == C.FILTER:
             t["filters"].append({"name": d["label"], "type": p.get("type", ""), "sql": p.get("sql", ""), "aliases": p.get("aliases", []), "description": p.get("whenToApply", "")})
     return tables
@@ -488,22 +444,12 @@ def derive_joins(G) -> list:
 
 def derive_metrics(G) -> list:
     return [{"name": d["label"], "formula": d["props"].get("formula", ""), "synonyms": d["props"].get("synonyms", []), "desc": d["props"].get("description", ""),
-             "tables": d["props"].get("requiredTables", []), "sql": d["props"].get("sql", "")} for _, d in G.nodes(data=True) if d["cls"] == C.METRIC]
+             "tables": d["props"].get("requiredTables", []), "sql": d["props"].get("sql", ""), "dimensions": d["props"].get("dimensions", []),
+             "time_dimension": d["props"].get("timeDimension", "")} for _, d in G.nodes(data=True) if d["cls"] == C.METRIC]
 
 
 def derive_samples(G) -> list:
     return [{"question": d["props"].get("question", ""), "sql": d["props"].get("sql", "")} for _, d in G.nodes(data=True) if d["cls"] == C.SAMPLE_QUERY]
-
-
-def build_ontology(onto: dict) -> dict:
-    """The schema as a graph for the Ontology page: one node per entity, one edge per relationship pair. No instances, no catalog data."""
-    nodes = [{"id": f"C:{c['id']}", "cls": c["id"], "label": c["name"], "sub": onto["groups"].get(c["group"], c["group"]), "group": c["group"],
-              "class_name": c["name"], "props": {"kind": "entity", "id": c["id"], "description": c["description"], "standard": c.get("standard", ""), "attributes": c["attributes"]}}
-             for c in onto["classes"]]
-    edges = [{"f": f"C:{p['from']}", "t": f"C:{p['to']}", "rel": r["id"], "rel_name": r["name"], "label": "",
-              "props": {"kind": "relationship", "id": r["id"], "description": r["description"], "out": p["out"], "in": p["in"], "symmetric": r["symmetric"], "attributes": r["attributes"]}}
-             for r in onto["relations"] for p in r["pairs"]]
-    return {"nodes": nodes, "edges": edges, "warnings": [], "violations": []}
 
 
 def sample_queries(src, question: str, k: int = 3) -> list[dict]:

@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from app import bootstrap, catalog, connections, corpus, dataops, db, importer, ontology, store
+from app import bootstrap, catalog, connections, corpus, dataops, db, importer, store
 
 FIXTURE = Path(__file__).parent / "fixtures" / "legacy"
 ROOT = Path(__file__).resolve().parent.parent
@@ -126,7 +126,7 @@ def test_an_old_database_is_upgraded_in_place(tmp_path, monkeypatch):
     con.commit()
     con.close()
     monkeypatch.setattr(db, "META_DB", old)
-    assert db.migrate() == [1, 2, 3, 4, 5, 6] and db.migrate() == []            # applied once (Data Ops, the context graph pointer and the ontology labels, domains, knowledge, incidents and setup drafts included), then nothing to do
+    assert db.migrate() == [1, 2, 3, 4, 5, 6, 7] and db.migrate() == []            # applied once (Data Ops, the context graph pointer, domains, knowledge, incidents and setup drafts included), then nothing to do
     c = sqlite3.connect(old)
     assert c.execute("SELECT name FROM agents").fetchone()[0] == "Old agent" and c.execute("SELECT title FROM chat_sessions").fetchone()[0] == "hello"
     assert "config" in {r[1] for r in c.execute("PRAGMA table_info(agents)")} and c.execute("SELECT COUNT(*) FROM catalog_tables").fetchone()[0] == 0
@@ -136,20 +136,20 @@ def test_an_old_database_is_upgraded_in_place(tmp_path, monkeypatch):
 
 
 def test_a_brand_new_install_starts_with_the_sample_agents(tmp_path):
-    """Run the real startup in a clean data folder: sample data, the shipped sample agents, catalog and Data Ops, an ontology, and every table tagged with a connection."""
+    """Run the real startup in a clean data folder: sample data, the shipped sample agents, catalog and Data Ops, and every table tagged with a connection."""
     env = {**os.environ, "GDA_DATA_DIR": str(tmp_path), "PYTHONPATH": str(ROOT)}
-    code = ("import json; from app import bootstrap, store, catalog, ontology, connections, dataops, governance; r = bootstrap.run(); cat = catalog.load();"
+    code = ("import json; from app import bootstrap, store, catalog, connections, dataops, governance; r = bootstrap.run(); cat = catalog.load();"
             "cfg = catalog.effective_for('thanksgiving_sales'); from app.graph import KnowledgeGraph; kg = KnowledgeGraph(cfg);"
             "print(json.dumps({'agents': store.list_agent_ids(), 'tables': len(cat['tables']), 'tagged': sum(1 for t in cat['tables'].values() if t.get('connection')),"
-            "'conns': [c['name'] for c in connections.list_connections()], 'onto': len(ontology.load()['classes']), 'report': r, 'as_of': dataops.as_of(),"
+            "'conns': [c['name'] for c in connections.list_connections()], 'report': r, 'as_of': dataops.as_of(),"
             "'refunds': governance.table_health(cfg, 'gold_refunds_mart')['status'], 'orders': governance.table_health(cfg, 'gold_orders_mart')['status'],"
-            "'violations': kg.violations, 'guards': [sorted((store.get_config(a).get('guard') or {})) for a in store.list_agent_ids()][:1]}))")
+            "'nodes': kg.G.number_of_nodes(), 'guards': [sorted((store.get_config(a).get('guard') or {})) for a in store.list_agent_ids()][:1]}))")
     out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, cwd=ROOT, timeout=120)
     assert out.returncode == 0, out.stderr[-800:]
     res = json.loads(out.stdout.strip().splitlines()[-1])
     assert res["agents"] == ["thanksgiving_sales", "store_ops", "customer_loyalty", "marketing_promotions", "test123"]       # the existing agents, as the sample setup
-    assert res["tables"] == 11 and res["tagged"] == res["tables"] and res["onto"] == 14 and res["conns"] == ["Demo retail (SQLite)"]
-    assert res["refunds"] == "CRITICAL-INC" and res["orders"] == "HEALTHY" and res["as_of"].startswith("2026-12-14") and res["violations"] == []   # the sample incident is part of the demo
+    assert res["tables"] == 11 and res["tagged"] == res["tables"] and res["conns"] == ["Demo retail (SQLite)"]
+    assert res["refunds"] == "CRITICAL-INC" and res["orders"] == "HEALTHY" and res["as_of"].startswith("2026-12-14") and res["nodes"] > 60   # the sample incident is part of the demo
     assert "imported" not in res["report"] and res["report"]["sample_setup"]["agents"] == 5                                    # nothing to import; the bundle loaded
     assert not {"blockPii", "governanceMode", "requireGovernance"} & set(res["guards"][0])
     again = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, cwd=ROOT, timeout=120)

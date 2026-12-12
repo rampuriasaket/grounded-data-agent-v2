@@ -1,4 +1,4 @@
-"""The sample setup that ships with the app: a catalog, Data Ops, an ontology and agents, loaded on a brand-new install.
+"""The sample setup that ships with the app: a catalog, Data Ops and agents, loaded on a brand-new install.
 
 The bundle (app/seed/demo_bundle.json) is a snapshot of a working setup. Re-create it from any running instance with:
     GDA_DATA_DIR=<its data folder> python -m app.demo_bundle export [out.json]

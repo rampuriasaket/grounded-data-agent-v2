@@ -1,23 +1,15 @@
-"""Domains, knowledge items, incidents, grain and table lineage: from the catalog into the context graph, at every maturity level, and through the API."""
+"""Domains, knowledge items, incidents, grain and table lineage: from the catalog into the context graph, and through the API."""
 import json
 
-import pytest
 from fastapi.testclient import TestClient
 
-from app import catalog, cgstore, db, maturity, store
-from app.graph import KnowledgeGraph
+from app import catalog, cgstore, store
 from app.main import app
-from app.ontology import CLS, REL
+from app.schema import C as CLS, R as REL
 
 client = TestClient(app)
 ADMIN = {"X-Admin": "1"}
 AGENT = "thanksgiving_sales"
-
-
-def canon(kg):
-    nodes = {n: (d["cls"], d["label"], d["sub"], json.dumps(d["props"], sort_keys=True, default=str)) for n, d in kg.G.nodes(data=True)}
-    edges = sorted((f, t, d["rel"], d["label"], json.dumps({k: v for k, v in d.items() if k not in ("rel", "label")}, sort_keys=True, default=str)) for f, t, d in kg.G.edges(data=True))
-    return nodes, edges
 
 
 def other_table():
@@ -60,20 +52,9 @@ def test_the_graph_gets_grain_lineage_domains_knowledge_and_incidents():
     assert not any(d["cls"] == CLS.KNOWLEDGE_ITEM and d["label"] == "Elsewhere" for _, d in G.nodes(data=True))                  # about a table this agent does not use
     assert ("Data Ops · gold_orders_mart", REL.HAS_INCIDENT, "Late load") in edges and ("Late load", REL.OWNED_BY, "Data Platform") in edges
     assert ("Sales", "x", "x") not in edges and any(r == REL.DOCUMENTED_BY for _, r, _ in edges)
-    assert kg.violations == [], kg.violations
     ts = kg.tables["gold_orders_mart"]
     assert ts["grain"] == ["order_id"] and ts["built_from"] == ["gold_refunds_mart"] and ts["domains"] == ["Sales"] and ts["defining_sql"]
     assert kg.table_schema("gold_orders_mart")["grain"] == ["order_id"]
-
-
-@pytest.mark.parametrize("level", [1, 2, 3, 4, 5])
-@pytest.mark.parametrize("data_ops", [False, True])
-def test_the_maturity_level_still_equals_building_at_that_level(level, data_ops):
-    seed()
-    cgstore.ensure(AGENT)
-    kg, _ = cgstore.load(AGENT)
-    cfg = catalog.effective(store.get_config(AGENT))
-    assert canon(maturity.mask_graph(kg, level, data_ops)) == canon(KnowledgeGraph(maturity.apply_level(cfg, level, data_ops)))
 
 
 def test_removing_a_table_from_the_catalog_cleans_what_pointed_at_it():

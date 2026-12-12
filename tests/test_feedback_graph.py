@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from app import cgstore, corpus, store
 from app.graph import sample_queries
-from app.ontology import CLS
+from app.schema import C as CLS
 from app.main import app
 
 AGENT = "thanksgiving_sales"
