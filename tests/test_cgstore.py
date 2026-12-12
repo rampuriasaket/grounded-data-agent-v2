@@ -39,17 +39,19 @@ def change_dataops():
     dataops.update_table(tid, {"health": "DEGRADED-DQ", "note": "late"}, "test")
 
 
-# ───────────── build, files, pointer ─────────────
-def test_a_build_writes_the_files_and_the_pointer_and_all_three_agree():
+# ───────────── build and saved row ─────────────
+def saved_graph(agent=AGENT):
+    with db.tx() as c:
+        return json.loads(c.execute("SELECT graph FROM cg_builds WHERE agent_id=?", (agent,)).fetchone()["graph"])
+
+
+def test_a_build_is_one_row_holding_the_pointer_and_the_graph():
     st = cgstore.ensure(AGENT)
     assert st["rebuilt"] and st["build"] == 1 and st["reason"] == "first build"
-    meta = json.loads((cgstore.graph_dir(AGENT) / "meta.json").read_text())
-    kgf = json.loads((cgstore.graph_dir(AGENT) / "kg.json").read_text())
-    ptr = cgstore.pointer(AGENT)
-    assert ptr["build"] == meta["build"] == kgf["build"] == 1
-    assert meta["nodes"] == len(kgf["nodes"]) == ptr["nodes"] and meta["edges"] == len(kgf["edges"]) == ptr["edges"]
-    assert set(meta["sources"]) == {"agent", "catalog", "feedback", "format"}
-    assert not list(cgstore.graph_dir(AGENT).glob("*.tmp"))             # written atomically: no half files left behind
+    g, ptr = saved_graph(), cgstore.pointer(AGENT)
+    assert ptr["build"] == g["build"] == 1 and ptr["has_graph"]
+    assert len(g["nodes"]) == ptr["nodes"] and len(g["edges"]) == ptr["edges"]
+    assert set(ptr["sources"]) == {"agent", "catalog", "feedback", "format"}
 
 
 def test_a_fresh_graph_is_not_rebuilt_and_each_kind_of_change_rebuilds_it_once():
@@ -62,13 +64,12 @@ def test_a_fresh_graph_is_not_rebuilt_and_each_kind_of_change_rebuilds_it_once()
         assert cgstore.ensure(AGENT)["rebuilt"] is False and cgstore.pointer(AGENT)["build"] == n
 
 
-def test_missing_or_out_of_step_files_are_rebuilt():
+def test_a_missing_graph_is_rebuilt():
     cgstore.ensure(AGENT)
-    (cgstore.graph_dir(AGENT) / "kg.json").unlink()
+    with db.tx() as c:
+        c.execute("UPDATE cg_builds SET graph=NULL WHERE agent_id=?", (AGENT,))
     st = cgstore.ensure(AGENT)
-    assert st["rebuilt"] and "out of step" in st["reason"]
-    (cgstore.graph_dir(AGENT) / "meta.json").write_text(json.dumps({"build": 99}))      # the file says another build than the database pointer
-    assert cgstore.ensure(AGENT)["rebuilt"]
+    assert st["rebuilt"] and "missing" in st["reason"] and saved_graph()["build"] == 2
 
 
 def test_a_failed_rebuild_keeps_the_last_good_graph(monkeypatch):
@@ -176,9 +177,9 @@ def test_startup_verifies_every_agent():
 
 def test_deleting_an_agent_removes_its_graph():
     cgstore.ensure(AGENT)
-    assert cgstore.graph_dir(AGENT).exists()
+    assert cgstore.pointer(AGENT)
     store.delete_agent(AGENT)
-    assert not cgstore.graph_dir(AGENT).exists() and cgstore.pointer(AGENT) is None
+    assert cgstore.pointer(AGENT) is None
 
 
 # ───────────── the Context graph page ─────────────

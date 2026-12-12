@@ -195,8 +195,6 @@ def _m2_data_ops(con):
         note TEXT, note_by TEXT, note_at REAL, owner TEXT, team TEXT, channels TEXT, instructions TEXT, updated_at REAL, updated_by TEXT,
         PRIMARY KEY(entity_type, entity_id));
     """)
-    from app import legacy
-    legacy.migrate_db(con)
     for t in ("catalog_jobs", "catalog_settings", "platform_state", "onb_sessions", "onb_messages", "onb_staged"):
         con.execute(f"DROP TABLE IF EXISTS {t}")
     for table, col in (("catalog_tables", "ops"), ("catalog_tables", "classification"), ("catalog_columns", "pii")):
@@ -213,8 +211,8 @@ def _m2_data_ops(con):
 
 
 def _m3_context_graph(con):
-    """Each agent has one persisted context graph (a file under data/graphs/<agent>/). This row is the pointer to its current build and records
-    what it was built from, so a chat can tell whether the graph it holds is still the latest."""
+    """Each agent has one persisted context graph. This row records its current build and what it was built from, so a chat can tell whether the graph it
+    holds is still the latest (the graph itself is stored in this row from migration 8 on)."""
     con.execute("""CREATE TABLE IF NOT EXISTS cg_builds(
         agent_id TEXT PRIMARY KEY, build INTEGER NOT NULL, built_at REAL, sources TEXT, reason TEXT,
         nodes INTEGER, edges INTEGER, violations INTEGER, ontology_version INTEGER, error TEXT)""")
@@ -257,7 +255,14 @@ def _m7_drop_ontology(con):
             con.execute(f"ALTER TABLE cg_builds DROP COLUMN {col}")
 
 
-MIGRATIONS = [(1, _m1_baseline), (2, _m2_data_ops), (3, _m3_context_graph), (4, _m4_ontology_in_code), (5, _m5_catalog_domains_knowledge_incidents), (6, _m6_setup_runs), (7, _m7_drop_ontology)]
+def _m8_graph_in_database(con):
+    """Each agent's saved context graph moves from data/graphs/<agent>/kg.json into the cg_builds row. Old graphs are simply rebuilt on first use."""
+    if not _has_column(con, "cg_builds", "graph"):
+        con.execute("ALTER TABLE cg_builds ADD COLUMN graph TEXT")
+    con.execute("UPDATE cg_builds SET sources=NULL")
+
+
+MIGRATIONS = [(1, _m1_baseline), (2, _m2_data_ops), (3, _m3_context_graph), (4, _m4_ontology_in_code), (5, _m5_catalog_domains_knowledge_incidents), (6, _m6_setup_runs), (7, _m7_drop_ontology), (8, _m8_graph_in_database)]
 
 
 def migrate() -> list[int]:

@@ -69,7 +69,12 @@ def test_the_catalog_api_round_trips_the_new_fields():
 
 
 def test_a_graph_built_without_any_roles_still_works():
-    kg = KnowledgeGraph(catalog.effective(store.get_config(AGENT)))
+    cfg = catalog.effective(store.get_config(AGENT))
+    for t in cfg["tables"]:
+        t["default_time"] = ""
+        for c in t["columns"]:
+            c["role"] = ""
+    kg = KnowledgeGraph(cfg)
     assert "dimensions" not in kg.metric("gross_sales") and "time_dimension" not in kg.metric("gross_sales")
     assert not any(d["rel"] in (R.BY_DIMENSION, R.TIME_DIMENSION) for _, _, d in kg.G.edges(data=True))
 

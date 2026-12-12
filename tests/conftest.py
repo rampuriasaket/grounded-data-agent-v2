@@ -1,8 +1,7 @@
 """Tests run on a throwaway data folder, never on real data.
 
-The data folder is set BEFORE the app is imported (GDA_DATA_DIR). A session-wide pristine database is built once by importing
-tests/fixtures/legacy (a snapshot of the catalog, agents, ontology and live feed in the old file layout, which also exercises the
-importer); every test then starts from a fresh copy of it.
+The data folder is set BEFORE the app is imported (GDA_DATA_DIR). A session-wide pristine database is built once by
+the real first start (bootstrap.run: sample data and the shipped sample agents); every test then starts from a fresh copy of it.
 """
 import os
 import shutil
@@ -15,20 +14,14 @@ os.environ["GDA_CG_AUTOSYNC"] = "0"        # tests run the scheduled context gra
 
 import pytest  # noqa: E402
 
-FIXTURE = Path(__file__).parent / "fixtures" / "legacy"
 PRISTINE = _TMP / "pristine.db"
 
 
 @pytest.fixture(scope="session", autouse=True)
 def _pristine_db():
-    from app import bootstrap, db, importer
+    from app import bootstrap
     from app.config import META_DB
-    from app.seed import generate_retail_data
-    generate_retail_data.main()
-    db.migrate()
-    importer.import_legacy(FIXTURE)
-    db.meta_set("legacy_imported", "test")
-    bootstrap.link_retail_connection()
+    bootstrap.run()                      # the real first start: sample data, the shipped sample agents and catalog
     import sqlite3
     con = sqlite3.connect(META_DB)
     con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
@@ -45,12 +38,15 @@ def _reset():
         if p.exists():
             p.unlink()
     shutil.copy(PRISTINE, META_DB)
-    shutil.rmtree(_TMP / "graphs", ignore_errors=True)       # saved context graphs and what chats hold in memory belong to the database being replaced
+                                                              # saved context graphs are rows of the database, so they were replaced with it
     from app import agents, cgstore
     cgstore._mem.clear()
     cgstore._pending.clear()
     cgstore._all = False
     agents._chats.clear()
+    if agents._checkpointer is not None:                      # its connection belongs to the database file that was just replaced
+        agents._checkpointer.conn.close()
+        agents._checkpointer = None
 
 
 @pytest.fixture(autouse=True)

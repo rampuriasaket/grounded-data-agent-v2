@@ -1,1 +1,0 @@
-{"build": 23, "built_at": 1797043256.875995, "sources": {"agent": "810d0dc11f68c0a1bfa0e368a43b44160d52cfa5", "catalog": "57", "feedback": "97d170e1550e", "format": 5}, "reason": "the catalog or Data Ops changed, the graph format was upgraded", "nodes": 133, "edges": 292, "warnings": 0}

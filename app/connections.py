@@ -3,6 +3,8 @@
 Connections live in the app database. A saved password is encrypted with a key that is kept OUTSIDE the database (data/platform/.secret_key),
 and is never returned by any API. All access to a connected database is read-only (see app/connectors.py).
 """
+import logging
+import os
 import threading
 import time
 import uuid
@@ -19,10 +21,21 @@ _lock = threading.Lock()
 
 # ───────────────────────── connections (stored in the app database; passwords encrypted, never returned) ─────────────────────────
 def _fernet() -> Fernet:
+    """The key comes from GDA_SECRET_KEY (production: an environment variable or a Docker secret). Without it, a key file is generated and kept next to the
+    data for local use; a NEW key makes passwords saved under the old one unreadable, so that is logged."""
+    env = os.environ.get("GDA_SECRET_KEY")
+    if env:
+        try:
+            return Fernet(env.encode())
+        except ValueError:
+            raise RuntimeError("GDA_SECRET_KEY is not a valid key. Make one with: python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\"") from None
     PLATFORM_DIR.mkdir(parents=True, exist_ok=True)
     if not KEY_FILE.exists():
         KEY_FILE.write_bytes(Fernet.generate_key())
         KEY_FILE.chmod(0o600)
+        with db.tx() as c:
+            if c.execute("SELECT 1 FROM connections WHERE password_enc IS NOT NULL AND password_enc<>''").fetchone():
+                logging.getLogger("connections").warning("A new connection key was generated at %s, so saved connection passwords cannot be read. Set GDA_SECRET_KEY to the key they were saved with.", KEY_FILE)
     return Fernet(KEY_FILE.read_bytes())
 
 

@@ -12,8 +12,8 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.checkpoint.sqlite import SqliteSaver
 
 from app import cgstore, governance, provenance, store
-from app.config import CHECKPOINT_DB
-from app import dataops
+from app.config import META_DB
+from app import dataops, db
 from app.graph import KnowledgeGraph
 from app.tools import LAST_RUN, make_tools
 
@@ -41,8 +41,27 @@ def checkpointer():
     global _checkpointer
     with _cp_lock:
         if _checkpointer is None:
-            _checkpointer = SqliteSaver(sqlite3.connect(CHECKPOINT_DB, check_same_thread=False))
+            con = sqlite3.connect(META_DB, check_same_thread=False, timeout=30)      # conversation memory lives in the app database (tables checkpoints, writes)
+            con.execute("PRAGMA journal_mode=WAL")
+            _checkpointer = SqliteSaver(con)
+            _checkpointer.setup()
         return _checkpointer
+
+
+def prune_memory() -> int:
+    """Forget the model's memory of chats not used for `chat_retention_days` days (setting in app_meta; unset keeps everything). The chat history shown in the UI stays.
+    Returns how many chats were forgotten."""
+    days = db.meta_get("chat_retention_days")
+    if not days:
+        return 0
+    cp = checkpointer()
+    old = "SELECT id FROM chat_sessions WHERE updated_at < ?"
+    with cp.lock:
+        n = cp.conn.execute(f"SELECT COUNT(DISTINCT thread_id) FROM checkpoints WHERE thread_id IN ({old})", (time.time() - float(days) * 86400,)).fetchone()[0]
+        for t in ("checkpoints", "writes"):
+            cp.conn.execute(f"DELETE FROM {t} WHERE thread_id IN ({old})", (time.time() - float(days) * 86400,))
+        cp.conn.commit()
+    return n
 
 
 def _model(name: str, max_tokens=8192):

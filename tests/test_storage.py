@@ -1,59 +1,18 @@
-"""The app database: lossless storage, the one-time import of the old files, migrations, and first start."""
+"""The app database: lossless storage, migrations, and first start."""
 import json
 import os
-import shutil
 import sqlite3
 import subprocess
 import sys
 from pathlib import Path
 
-from app import bootstrap, catalog, connections, corpus, dataops, db, importer, store
+from app import bootstrap, catalog, connections, db, store
 
-FIXTURE = Path(__file__).parent / "fixtures" / "legacy"
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def _j(p):
     return json.loads(Path(p).read_text())
-
-
-def test_database_holds_what_the_old_files_held():
-    """Golden check: the old files (tests/fixtures/legacy) were imported; tables, columns, filters, joins, measures, glossary, agents and corpus read back equal,
-    except the retired attributes (classification, per-table ops, column PII). The old ops metadata and live feed became declared Data Ops."""
-    cat = catalog.load()
-    for p in sorted((FIXTURE / "catalog" / "tables").glob("*.json")):
-        old = _j(p)
-        for k in ("dimensions", "classification", "ops", "connection"):
-            old.pop(k, None)
-        old.setdefault("filters", [])
-        for c in old["columns"]:
-            c.pop("pii", None)
-        new = {k: v for k, v in cat["tables"][old["name"]].items() if k not in ("id", "connection")}
-        assert new == old, p.name
-    for part in ("joins", "measures", "glossary"):
-        assert cat[part] == _j(FIXTURE / "catalog" / f"{part}.json"), part
-    assert set(cat["tables"]) == {p.stem for p in (FIXTURE / "catalog" / "tables").glob("*.json")}
-    for p in (FIXTURE / "agents").glob("*/config.json"):
-        assert store.raw_config(p.parent.name) == _j(p), p.parent.name
-    for p in (FIXTURE / "agents").glob("*/corpus.json"):
-        assert corpus.load(p.parent.name) == _j(p)
-    # old ops metadata -> Data Ops: owner/team, the Slack channel as a channel, notes as instructions, the job as a link
-    jobs = {j["id"]: j for j in _j(FIXTURE / "catalog" / "jobs.json")}
-    for p in (FIXTURE / "catalog" / "tables").glob("*.json"):
-        t, o = _j(p), _j(p).get("ops") or {}
-        v = cat["dataops"]["tables"][t["name"]]
-        assert (v["owner"], v["team"]) == (o.get("owner", ""), o.get("team", "")) and v["channels"] == ([o["slack"]] if o.get("slack") else [])
-        assert v["instructions"] == "\n".join(o.get("notes") or []) and [j["name"] for j in v["jobs"]] == ([jobs[o["job"]]["name"]] if o.get("job") else [])
-    assert db.meta_get("as_of") == _j(FIXTURE / "platform" / "live_state.json")["as_of"]
-
-
-def test_the_old_live_feed_became_declared_health():
-    c = catalog.load()["dataops"]
-    health = {j["name"]: (j["health"], j["note"]) for j in c["jobs"]}
-    assert health["Hourly POS & Digital Refunds Ingestion"][0] == "CRITICAL-INC" and "INC-89211" in health["Hourly POS & Digital Refunds Ingestion"][1]    # open P1 incident
-    assert health["Daily Ad Spend Ingestion"][0] == "DEGRADED-DQ" and "INC-89304" in health["Daily Ad Spend Ingestion"][1]                                  # an open P3 incident
-    assert health["Daily Sales & Orders Mart Build"][0] == "HEALTHY" and c["tables"]["gold_refunds_mart"]["health"] == "CRITICAL-INC"                         # inherited from its job
-    assert c["tables"]["gold_refunds_mart"]["own_health"] == "HEALTHY" and c["tables"]["gold_orders_mart"]["health"] == "HEALTHY"
 
 
 def test_unknown_attributes_and_odd_types_are_never_lost():
@@ -96,23 +55,6 @@ def test_every_retail_table_is_tagged_with_a_connection():
     assert len(connections.list_connections()) == len(conns)
 
 
-def test_import_can_be_repeated_and_the_archive_moves_the_originals(tmp_path):
-    base = tmp_path / "data"
-    shutil.copytree(FIXTURE, base)
-    strip = lambda cat: {**{k: v for k, v in cat.items() if k != "dataops"}, "dataops": {"jobs": [j["name"] for j in cat["dataops"]["jobs"]], "tables": {n: (v["health"], v["owner"], [j["name"] for j in v["jobs"]]) for n, v in cat["dataops"]["tables"].items()}}}   # noqa: E731
-    before = strip(catalog.load())
-    importer.import_legacy(base)                                            # a second import adds nothing new
-    assert strip(catalog.load()) == before
-    agents_before = store.list_agent_ids()
-    importer.import_legacy(base)
-    assert store.list_agent_ids() == agents_before
-    from app import config
-    config.LEGACY_DIR = tmp_path / "legacy"
-    moved = importer.archive_legacy(base)
-    assert not (base / "catalog").exists() and not (base / "ontology.yaml").exists() and not any((base / "agents").glob("*/config.json")) if (base / "agents").exists() else True
-    assert (moved / "catalog" / "tables").is_dir() and (moved / "ontology.yaml").exists() and any((moved / "agents").glob("*/config.json"))
-
-
 def test_an_old_database_is_upgraded_in_place(tmp_path, monkeypatch):
     """A database from before migrations: agents without a config column, chat history present. Migration adds what is missing and keeps the rows."""
     old = tmp_path / "old.db"
@@ -126,7 +68,7 @@ def test_an_old_database_is_upgraded_in_place(tmp_path, monkeypatch):
     con.commit()
     con.close()
     monkeypatch.setattr(db, "META_DB", old)
-    assert db.migrate() == [1, 2, 3, 4, 5, 6, 7] and db.migrate() == []            # applied once (Data Ops, the context graph pointer, domains, knowledge, incidents and setup drafts included), then nothing to do
+    assert db.migrate() == [1, 2, 3, 4, 5, 6, 7, 8] and db.migrate() == []            # applied once (Data Ops, the context graph pointer, domains, knowledge, incidents and setup drafts included), then nothing to do
     c = sqlite3.connect(old)
     assert c.execute("SELECT name FROM agents").fetchone()[0] == "Old agent" and c.execute("SELECT title FROM chat_sessions").fetchone()[0] == "hello"
     assert "config" in {r[1] for r in c.execute("PRAGMA table_info(agents)")} and c.execute("SELECT COUNT(*) FROM catalog_tables").fetchone()[0] == 0

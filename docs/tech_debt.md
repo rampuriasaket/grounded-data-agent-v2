@@ -14,12 +14,12 @@ all agents and levels, and `tests/test_cgstore.py` keeps proving the tools work 
 - `provenance.py` reads `cfg["samples"]` (by position) to describe an answer's sources.
 - The agent's settings (name, instructions, guard, hidden columns) come from the config. That is intended: they are settings, not knowledge.
 
-**Consequence:** `kg.json` still stores a full copy of the config next to the graph. Once Data Ops and provenance read the graph, the copy can go.
+**Consequence:** the saved graph still stores a full copy of the config next to the graph. Once Data Ops and provenance read the graph, the copy can go.
 
 ## 1. Context graph rebuilds every agent on any catalog change (2026-11-12)
 
 **What happens now:** any catalog change (a table, join, filter, measure, glossary term, job or Data Ops status) schedules a rebuild of every agent's
-saved context graph and updates each `meta.json` and `cg_builds` pointer. The staleness check compares one global catalog version, so every agent looks
+saved context graph and updates each `cg_builds` row. The staleness check compares one global catalog version, so every agent looks
 out of date, including agents that do not use the changed item. Those agents get an identical graph with a new build number, and open chats reload
 and show the "context graph was refreshed" notice for no real reason.
 

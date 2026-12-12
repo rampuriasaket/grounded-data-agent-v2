@@ -1,6 +1,6 @@
 # The context graph
 
-Each agent has one **context graph** (NetworkX, metadata only; rows stay in the database). It is compiled from the agent's effective configuration (`catalog.effective`) by `KnowledgeGraph._build` in `app/graph.py`, saved under `data/graphs/<agent>/` with a pointer in the `cg_builds` table (`app/cgstore.py`), and loaded per chat. The agent's tools read only this graph.
+Each agent has one **context graph** (NetworkX, metadata only; rows stay in the database). It is compiled from the agent's effective configuration (`catalog.effective`) by `KnowledgeGraph._build` in `app/graph.py`, saved as one row per agent in the `cg_builds` table (`app/cgstore.py`: the build number, what it was built from, and the graph as JSON), and loaded per chat. The agent's tools read only this graph.
 
 ## Node and edge types (`app/schema.py`)
 

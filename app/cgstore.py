@@ -1,46 +1,44 @@
-"""The context graph (CG) of each agent, persisted.
+"""The context graph (CG) of each agent, persisted in the app database.
 
-One FULL graph per agent lives in data/graphs/<agent>/ (kg.json, meta.json). It is built from the agent's compiled configuration (the catalog tables it
-selected, its own additions, Data Ops). SQLite holds a pointer to the current
-build (table cg_builds), so the pointer, meta.json and kg.json always name the same build.
+One FULL graph per agent is one row of `cg_builds`: the build number, what it was built from, and the graph itself (`graph`, JSON). It is built from the
+agent's compiled configuration (the catalog tables it selected, its own additions, Data Ops). A build is one transaction, so the row is always whole.
 
 Keeping it in step
   * Trigger: any committed change to the catalog, an agent's settings, or Data Ops schedules a rebuild (debounced, in the background).
   * Check: every use compares what the graph was built from (agent settings, catalog version, feedback, builder format) with now, and rebuilds if they differ.
     So a missed trigger (a restore, a crash, a manual edit) cannot leave an agent answering from an old graph.
-  * A build writes the files first and updates the pointer last. A failed build keeps the last good graph.
+  * A failed build keeps the last good graph.
 
-Each chat holds its own copy in memory, loaded from the file. Before every question the chat compares the build it last saw with the current one and
+Each chat holds its own copy in memory, loaded from the row. Before every question the chat compares the build it last saw with the current one and
 reloads when they differ. There is no memory shared between chats or users.
 """
-import fcntl
 import json
 import logging
 import os
 import threading
 import time
 from collections import OrderedDict
-from contextlib import contextmanager
 
 from app import db
-from app.config import DATA_DIR
 
 log = logging.getLogger("cgstore")
 DEBOUNCE = 1.0
-FORMAT = 5                            # bump when the builder records something new in the graph, so saved graphs are rebuilt (2: joins keep their order, filters keep their description; 3: approved feedback becomes sample queries; 4: classes and relations are stored by permanent ID, Data Ops people become nodes)
+FORMAT = 6                            # bump when the builder records something new in the graph, so saved graphs are rebuilt (6: the graph is stored in the database)
 MAX_CHATS = 200                       # chats whose graph is held in memory (least recently used leave first)
 
 _locks: dict[str, threading.RLock] = {}
 _locks_guard = threading.Lock()
+
+
+def _lock(agent_id: str) -> threading.RLock:
+    """One build per agent at a time. (Two server processes on one database may both build; the result is the same and the last write wins.)"""
+    with _locks_guard:
+        return _locks.setdefault(agent_id, threading.RLock())
 _mem: "OrderedDict[tuple, tuple]" = OrderedDict()      # (session, agent) -> (build, full graph)
 _mem_lock = threading.Lock()
 
 
-# ───────────── files and pointer ─────────────
-def graph_dir(agent_id: str):
-    return DATA_DIR / "graphs" / agent_id
-
-
+# ───────────── the saved row ─────────────
 def sources(agent_id: str) -> dict:
     """What the graph is built from, as three short versions."""
     from app import catalog, corpus, store
@@ -48,8 +46,8 @@ def sources(agent_id: str) -> dict:
 
 
 def pointer(agent_id: str) -> dict | None:
-    with db.tx() as c:
-        r = c.execute("SELECT * FROM cg_builds WHERE agent_id=?", (agent_id,)).fetchone()
+    with db.tx() as c:                                           # not the graph itself: it is large and only `load` needs it
+        r = c.execute("SELECT agent_id, build, built_at, sources, reason, nodes, edges, error, graph IS NOT NULL AS has_graph FROM cg_builds WHERE agent_id=?", (agent_id,)).fetchone()
     if not r:
         return None
     d = dict(r)
@@ -57,12 +55,8 @@ def pointer(agent_id: str) -> dict | None:
     return d
 
 
-def _meta_file_ok(agent_id: str, build: int) -> bool:
-    try:
-        meta = json.loads((graph_dir(agent_id) / "meta.json").read_text())
-        return meta.get("build") == build and (graph_dir(agent_id) / "kg.json").exists()
-    except (OSError, ValueError):
-        return False
+def _current(ptr: dict | None, src: dict) -> bool:
+    return bool(ptr and ptr["has_graph"] and ptr["sources"] == src)
 
 
 def _reason(old: dict | None, new: dict) -> str:
@@ -77,32 +71,10 @@ def _reason(old: dict | None, new: dict) -> str:
         parts.append("approved feedback changed")
     if old.get("format") != new["format"]:
         parts.append("the graph format was upgraded")
-    return ", ".join(parts) or "the saved files were out of step with the database"
+    return ", ".join(parts) or "the saved graph was missing"
 
 
-def _atomic_write(path, text: str):
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(text)
-    os.replace(tmp, path)
-
-
-@contextmanager
-def _locked(agent_id: str):
-    """One build per agent at a time: a thread lock, and a file lock for a second server process."""
-    with _locks_guard:
-        lock = _locks.setdefault(agent_id, threading.RLock())
-    with lock:
-        d = graph_dir(agent_id)
-        d.mkdir(parents=True, exist_ok=True)
-        with open(d / ".lock", "w") as fh:
-            fcntl.flock(fh, fcntl.LOCK_EX)
-            try:
-                yield
-            finally:
-                fcntl.flock(fh, fcntl.LOCK_UN)
-
-
-def _build(agent_id: str, ptr: dict | None, src: dict) -> dict:
+def _build(agent_id: str, ptr: dict | None, src: dict) -> None:
     from app import catalog, store
     from app.graph import KnowledgeGraph
     cfg = catalog.effective(store.get_config(agent_id))         # always the full configuration
@@ -112,37 +84,30 @@ def _build(agent_id: str, ptr: dict | None, src: dict) -> dict:
     n = (ptr["build"] if ptr else 0) + 1
     now = time.time()
     reason = _reason(ptr["sources"] if ptr else None, src)
-    meta = {"build": n, "built_at": now, "sources": src, "reason": reason,
-            "nodes": kg.G.number_of_nodes(), "edges": kg.G.number_of_edges(), "warnings": len(kg.warnings)}
-    d = graph_dir(agent_id)
-    d.mkdir(parents=True, exist_ok=True)
-    _atomic_write(d / "kg.json", db.dumps({"build": n, **kg.to_bundle()}))
-    _atomic_write(d / "meta.json", db.dumps(meta))
-    with db.tx() as c:                                            # the pointer moves last
-        c.execute("""INSERT INTO cg_builds(agent_id,build,built_at,sources,reason,nodes,edges,error) VALUES(?,?,?,?,?,?,?,NULL)
+    with db.tx() as c:
+        c.execute("""INSERT INTO cg_builds(agent_id,build,built_at,sources,reason,nodes,edges,graph,error) VALUES(?,?,?,?,?,?,?,?,NULL)
                      ON CONFLICT(agent_id) DO UPDATE SET build=excluded.build, built_at=excluded.built_at, sources=excluded.sources, reason=excluded.reason,
-                     nodes=excluded.nodes, edges=excluded.edges, error=NULL""",
-                  (agent_id, n, now, db.dumps(src), reason, meta["nodes"], meta["edges"]))
-    return meta
+                     nodes=excluded.nodes, edges=excluded.edges, graph=excluded.graph, error=NULL""",
+                  (agent_id, n, now, db.dumps(src), reason, kg.G.number_of_nodes(), kg.G.number_of_edges(), db.dumps({"build": n, **kg.to_bundle()})))
 
 
 def ensure(agent_id: str, force: bool = False) -> dict:
     """The current build of an agent's graph: {build, built_at, reason, rebuilt, stale, error, ...}. Rebuilds only when what it was built from
-    changed (or the files are missing or out of step). If a rebuild fails the last good graph is kept and the result says so (stale, error)."""
+    changed (or the saved graph is missing). If a rebuild fails the last good graph is kept and the result says so (stale, error)."""
     def status(ptr, rebuilt, stale=False, error=None):
         return {**{k: ptr[k] for k in ("build", "built_at", "reason", "nodes", "edges")}, "rebuilt": rebuilt, "stale": stale, "error": error}
     ptr, src = pointer(agent_id), sources(agent_id)
-    if not force and ptr and ptr["sources"] == src and _meta_file_ok(agent_id, ptr["build"]):
+    if not force and _current(ptr, src):
         return status(ptr, False)
-    with _locked(agent_id):                                       # whoever got here first builds; the rest find it done
+    with _lock(agent_id):                                       # whoever got here first builds; the rest find it done
         ptr, src = pointer(agent_id), sources(agent_id)
-        if not force and ptr and ptr["sources"] == src and _meta_file_ok(agent_id, ptr["build"]):
+        if not force and _current(ptr, src):
             return status(ptr, False)
         try:
             _build(agent_id, ptr, src)
         except Exception as e:  # noqa: BLE001
             log.warning("context graph build failed for %s: %s", agent_id, e)
-            if ptr and _meta_file_ok(agent_id, ptr["build"]):
+            if ptr and ptr["has_graph"]:
                 with db.tx() as c:
                     c.execute("UPDATE cg_builds SET error=? WHERE agent_id=?", (str(e)[:500], agent_id))
                 return status(ptr, False, True, str(e))
@@ -151,10 +116,11 @@ def ensure(agent_id: str, force: bool = False) -> dict:
 
 
 def load(agent_id: str):
-    """(full graph, build number) read from the saved file. The build number is the one inside the file."""
+    """(full graph, build number) read from the saved row. The build number is the one inside the graph."""
     from app.graph import KnowledgeGraph
     ensure(agent_id)
-    b = json.loads((graph_dir(agent_id) / "kg.json").read_text())
+    with db.tx() as c:
+        b = json.loads(c.execute("SELECT graph FROM cg_builds WHERE agent_id=?", (agent_id,)).fetchone()["graph"])
     return KnowledgeGraph.from_bundle(b), b["build"]
 
 
@@ -169,7 +135,7 @@ def persisted_seen(session_id: str):
 
 
 def chat_graph(session_id: str, agent_id: str):
-    """(full graph, build, notice) for this chat. Loaded from the file into this chat's memory the first time, and reloaded only when the agent's current
+    """(full graph, build, notice) for this chat. Loaded from the database into this chat's memory the first time, and reloaded only when the agent's current
     build differs from the one this chat holds. `notice` says what changed (or None), to be shown to the user before the answer."""
     st = ensure(agent_id)
     key = (session_id, agent_id)
@@ -200,11 +166,11 @@ def forget_chat(session_id: str):
 
 
 def forget_agent(agent_id: str):
-    import shutil
     with _mem_lock:
         for k in [k for k in _mem if k[1] == agent_id]:
             _mem.pop(k, None)
-    shutil.rmtree(graph_dir(agent_id), ignore_errors=True)
+    with db.tx() as c:
+        c.execute("DELETE FROM cg_builds WHERE agent_id=?", (agent_id,))
 
 
 # ───────────── triggers ─────────────
@@ -267,7 +233,6 @@ def verify_all() -> dict:
 
 
 def _on_change(keys: set):
-    from app import store
     if "catalog_version" in keys:
         schedule(None)
     else:

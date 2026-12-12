@@ -28,9 +28,8 @@ def require_admin(x_admin: str | None = Header(default=None)):
 
 @app.on_event("startup")
 def startup():
-    report = bootstrap.run()
-    if report.get("imported"):
-        print("Imported the old file-based state into the database:", report["imported"], "| originals moved to", report["archived_to"])
+    bootstrap.run()
+    agents.prune_memory()
     cgstore.verify_all()          # every agent's saved context graph matches what it should be built from, or is rebuilt
 
 

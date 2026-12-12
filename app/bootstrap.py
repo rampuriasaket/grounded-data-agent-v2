@@ -1,17 +1,16 @@
 """Startup: bring the app database up to date and make sure a fresh install has something to show.
 
 1. Apply migrations (app/db.py).
-2. First start after the move to the database: import the old JSON/YAML state from data/ once, then archive the originals.
-3. Sample retail data and the shipped sample setup (agents, catalog, Data Ops) on a brand-new install.
-4. Give every catalog table that lives in the sample retail.db a connection (the tag shown in the Catalog list).
+2. Sample retail data and the shipped sample setup (agents, catalog, Data Ops) on a brand-new install.
+3. Give every catalog table that lives in the sample retail.db a connection (the tag shown in the Catalog list).
 """
 import sqlite3
 import time
 import uuid
 from pathlib import Path
 
-from app import catalog, connections, db, demo_bundle, importer, store
-from app.config import DATA_DIR, RETAIL_DB
+from app import catalog, connections, db, demo_bundle, store
+from app.config import RETAIL_DB
 
 
 def relocate_sample_connections() -> None:
@@ -54,11 +53,6 @@ def link_retail_connection() -> None:
 
 def run() -> dict:
     report: dict = {"migrations": db.migrate()}
-    if db.meta_get("legacy_imported") is None:
-        if importer.legacy_present(DATA_DIR):
-            report["imported"] = importer.import_legacy(DATA_DIR)
-            report["archived_to"] = str(importer.archive_legacy(DATA_DIR))
-        db.meta_set("legacy_imported", str(time.time()))
     if not RETAIL_DB.exists():
         from app.seed import generate_retail_data
         generate_retail_data.main()
